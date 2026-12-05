@@ -1520,6 +1520,33 @@
       : null;
 
     let cloudSyncTimer = null;
+    const CLIENT_SESSION_ID = 'sess_' + Math.random().toString(36).slice(2, 10);
+    let lastCloudUpdatedAt = null;
+
+    async function hashSecret(value) {
+      const trimmed = String(value ?? '').trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('sha256:')) return trimmed;
+      if (typeof crypto === 'undefined' || !crypto.subtle || typeof TextEncoder === 'undefined') {
+        return trimmed;
+      }
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(trimmed));
+        const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        return 'sha256:' + hex;
+      } catch (e) {
+        console.warn('SHA-256 hashing unavailable, falling back:', e);
+        return trimmed;
+      }
+    }
+
+    async function verifySecret(plain, stored) {
+      if (!stored) return false;
+      if (String(stored).startsWith('sha256:')) {
+        return (await hashSecret(plain)) === stored;
+      }
+      return plain === stored;
+    }
 
     function setCloudSyncStatus(status, text) {
       const el = document.getElementById('cloud-sync-pill');
@@ -1546,7 +1573,8 @@
         currentShift: state.currentShift,
         closedShifts: state.closedShifts,
         auditLog: state.auditLog.slice(0, 250),
-        orderCounter: state.orderCounter
+        orderCounter: state.orderCounter,
+        _lastClientId: CLIENT_SESSION_ID
       };
     }
 
@@ -1566,6 +1594,31 @@
       ensureOrderSlot(state.activeTarget);
     }
 
+    function refreshCurrentView() {
+      populateTableSelect();
+      updateOccupiedTablesBadge();
+      updateWorkerCountBadges();
+      if (state.currentUser) {
+        const refreshedUser = state.users.find(u => u.id === state.currentUser.id && u.active);
+        if (refreshedUser) state.currentUser = refreshedUser;
+        applyRoleUI();
+        const tabs = ['pos', 'tables', 'shift', 'menu', 'reports', 'users', 'settings'];
+        const visibleTab = tabs.find(t => {
+          const el = document.getElementById(`view-${t}`);
+          return el && !el.classList.contains('hidden');
+        }) || 'pos';
+        if (visibleTab === 'pos') { populateTableSelect(); renderCategoryPills(); renderMenuGrid(); renderCart(); }
+        else if (visibleTab === 'tables') renderTablesGrid();
+        else if (visibleTab === 'shift') renderShiftView();
+        else if (visibleTab === 'menu') renderMenuManagement();
+        else if (visibleTab === 'reports') renderAdminReports();
+        else if (visibleTab === 'users') renderUsersManagement();
+        else if (visibleTab === 'settings') renderSettingsForm();
+      } else {
+        renderLoginScreen();
+      }
+    }
+
     async function pushStateToCloud(payload) {
       if (!supabaseClient) {
         setCloudSyncStatus('offline', '☁️ أوفلاين');
@@ -1573,10 +1626,31 @@
       }
       setCloudSyncStatus('syncing', '☁️ جاري الحفظ...');
       try {
+        const { data: remoteRow, error: checkErr } = await supabaseClient
+          .from('pos_state')
+          .select('updated_at, data')
+          .eq('id', CLOUD_ROW_ID)
+          .maybeSingle();
+        if (checkErr) throw checkErr;
+
+        const remoteUpdatedAt = remoteRow ? remoteRow.updated_at : null;
+        const remoteClientId = remoteRow && remoteRow.data ? remoteRow.data._lastClientId : null;
+        if (
+          remoteUpdatedAt &&
+          remoteUpdatedAt !== lastCloudUpdatedAt &&
+          remoteClientId !== CLIENT_SESSION_ID
+        ) {
+          await loadCloudState();
+          showToast('تم تحديث البيانات من جهاز آخر، أعد المحاولة', 'info');
+          return;
+        }
+
+        const nowIso = new Date().toISOString();
         const { error } = await supabaseClient
           .from('pos_state')
-          .upsert({ id: CLOUD_ROW_ID, data: payload, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+          .upsert({ id: CLOUD_ROW_ID, data: payload, updated_at: nowIso }, { onConflict: 'id' });
         if (error) throw error;
+        lastCloudUpdatedAt = nowIso;
         setCloudSyncStatus('synced', '☁️ متصل بالسحابة');
       } catch (e) {
         console.error('Supabase sync error:', e);
@@ -1593,28 +1667,17 @@
       try {
         const { data, error } = await supabaseClient
           .from('pos_state')
-          .select('data')
+          .select('data, updated_at')
           .eq('id', CLOUD_ROW_ID)
           .maybeSingle();
 
         if (error) throw error;
 
         if (data && data.data) {
+          lastCloudUpdatedAt = data.updated_at || null;
           applyParsedState(data.data);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(buildPersistPayload()));
-          populateTableSelect();
-          updateOccupiedTablesBadge();
-          updateWorkerCountBadges();
-          if (state.currentUser) {
-            const refreshedUser = state.users.find(u => u.id === state.currentUser.id && u.active);
-            if (refreshedUser) state.currentUser = refreshedUser;
-            applyRoleUI();
-            renderCategoryPills();
-            renderMenuGrid();
-            renderCart();
-          } else {
-            renderLoginScreen();
-          }
+          refreshCurrentView();
           setCloudSyncStatus('synced', '☁️ متصل بالسحابة');
         } else {
           // First run: seed cloud database with current state
@@ -1624,6 +1687,41 @@
         console.error('Supabase load error:', e);
         setCloudSyncStatus('offline', '☁️ أوفلاين');
       }
+    }
+
+    function initCloudRealtime() {
+      if (!supabaseClient) return;
+      try {
+        supabaseClient
+          .channel('pos_state_sync')
+          .on(
+            'postgres_changes',
+            { event: 'UPDATE', schema: 'public', table: 'pos_state', filter: 'id=eq.' + CLOUD_ROW_ID },
+            (payload) => {
+              const newRow = payload && payload.new;
+              if (!newRow || !newRow.data) return;
+              if (newRow.data._lastClientId === CLIENT_SESSION_ID) return;
+              lastCloudUpdatedAt = newRow.updated_at || lastCloudUpdatedAt;
+              applyParsedState(newRow.data);
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(buildPersistPayload()));
+              } catch (e) {
+                console.error('Save state error:', e);
+              }
+              refreshCurrentView();
+              setCloudSyncStatus('synced', '☁️ متصل بالسحابة');
+            }
+          )
+          .subscribe();
+      } catch (e) {
+        console.error('Supabase realtime error:', e);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          loadCloudState();
+        }
+      });
     }
 
     function saveState() {
@@ -1844,22 +1942,39 @@
       const pending = state.users.filter(u => u.active && !u.signupCompleted);
       const wrap = document.getElementById('signup-pending-worker-wrap');
       const sel = document.getElementById('signup-pending-worker-select');
+      const errEl = document.getElementById('signup-error-msg');
+      const submitBtn = document.querySelector('#login-panel-signup button[type="submit"]');
+      const nameInput = document.getElementById('signup-name');
+      const ageInput = document.getElementById('signup-age');
       if (!wrap || !sel) return;
+
+      if (nameInput) nameInput.readOnly = true;
+      if (ageInput) ageInput.readOnly = true;
 
       if (!pending.length) {
         wrap.classList.add('hidden');
-        sel.innerHTML = '<option value="">-- تسجيل عامل جديد --</option>';
+        sel.innerHTML = '';
+        if (nameInput) nameInput.value = '';
+        if (ageInput) ageInput.value = '';
+        if (errEl) errEl.textContent = 'لا توجد حسابات بانتظار التسجيل. اطلب من المدير إضافة اسمك أولاً.';
+        if (submitBtn) submitBtn.disabled = true;
         return;
       }
 
       wrap.classList.remove('hidden');
-      sel.innerHTML = `<option value="">-- تسجيل عامل جديد غير مدرج --</option>` +
-        pending.map(w => `<option value="${w.id}">${escapeHtml(w.name)}${w.age ? ` (${w.age} سنة)` : ''} — بانتظار إكمال التسجيل</option>`).join('');
+      if (errEl) errEl.textContent = '';
+      if (submitBtn) submitBtn.disabled = false;
+
+      sel.innerHTML = pending
+        .map(w => `<option value="${w.id}">${escapeHtml(w.name)}${w.age ? ` (${w.age} سنة)` : ''} — بانتظار إكمال التسجيل</option>`)
+        .join('');
 
       if (preselectId && pending.some(w => String(w.id) === String(preselectId))) {
         sel.value = String(preselectId);
-        onSelectPendingWorker();
+      } else if (!sel.value || !pending.some(w => String(w.id) === String(sel.value))) {
+        sel.value = String(pending[0].id);
       }
+      onSelectPendingWorker();
     }
 
     function onSelectPendingWorker() {
@@ -1868,16 +1983,19 @@
       const ageInput = document.getElementById('signup-age');
       const workerId = sel ? sel.value : '';
 
+      if (nameInput) nameInput.readOnly = true;
+      if (ageInput) ageInput.readOnly = true;
+
       if (!workerId) {
-        nameInput.value = '';
-        ageInput.value = '';
+        if (nameInput) nameInput.value = '';
+        if (ageInput) ageInput.value = '';
         return;
       }
 
-      const worker = state.users.find(u => String(u.id) === String(workerId));
+      const worker = state.users.find(u => String(u.id) === String(workerId) && u.active && !u.signupCompleted);
       if (worker) {
-        nameInput.value = worker.name || '';
-        ageInput.value = worker.age || '';
+        if (nameInput) nameInput.value = worker.name || '';
+        if (ageInput) ageInput.value = worker.age || '';
         if (worker.phone) {
           setSignupContactType('phone');
           document.getElementById('signup-contact').value = worker.phone;
@@ -1885,6 +2003,9 @@
           setSignupContactType('email');
           document.getElementById('signup-contact').value = worker.email;
         }
+      } else {
+        if (nameInput) nameInput.value = '';
+        if (ageInput) ageInput.value = '';
       }
     }
 
@@ -2006,7 +2127,7 @@
       showToast(`أهلاً بك، ${user.name}`);
     }
 
-    function attemptLogin() {
+    async function attemptLogin() {
       const pin = document.getElementById('login-pin-input').value.trim();
       const user = state.users.find(u => u.id === state.loginSelectedUserId && u.active);
       if (!user) return;
@@ -2024,16 +2145,25 @@
         return;
       }
 
-      if (pin !== user.pin) {
+      const pinOk = await verifySecret(pin, user.pin);
+      if (!pinOk) {
         document.getElementById('login-error-msg').textContent = 'الرمز السري (PIN) غير صحيح!';
         document.getElementById('login-pin-input').value = '';
         return;
       }
 
+      if (!String(user.pin).startsWith('sha256:')) {
+        const hashedPin = await hashSecret(pin);
+        if (hashedPin !== user.pin) {
+          user.pin = hashedPin;
+          saveState();
+        }
+      }
+
       completeUserLogin(user, 'PIN');
     }
 
-    function attemptCredentialLogin(e) {
+    async function attemptCredentialLogin(e) {
       e.preventDefault();
       const identifierRaw = document.getElementById('login-identifier-input').value.trim();
       const password = document.getElementById('login-password-input').value;
@@ -2059,36 +2189,45 @@
         return;
       }
 
-      if (!matched.password || matched.password !== password) {
+      const passOk = matched.password ? await verifySecret(password, matched.password) : false;
+      if (!passOk) {
         errEl.textContent = 'كلمة المرور غير صحيحة!';
         return;
+      }
+
+      if (!String(matched.password).startsWith('sha256:')) {
+        const hashedPass = await hashSecret(password);
+        if (hashedPass !== matched.password) {
+          matched.password = hashedPass;
+          saveState();
+        }
       }
 
       document.getElementById('login-password-input').value = '';
       completeUserLogin(matched, matched.phone && normalizePhone(matched.phone) === normPhone ? 'رقم الهاتف' : 'البريد الإلكتروني');
     }
 
-    function completeWorkerSignup(e) {
+    async function completeWorkerSignup(e) {
       e.preventDefault();
       const errEl = document.getElementById('signup-error-msg');
       errEl.textContent = '';
 
       const pendingSelect = document.getElementById('signup-pending-worker-select');
       const selectedWorkerId = pendingSelect ? pendingSelect.value : '';
-      const name = document.getElementById('signup-name').value.trim();
-      const age = parseInt(document.getElementById('signup-age').value, 10);
+      const targetUser = selectedWorkerId
+        ? state.users.find(u => String(u.id) === String(selectedWorkerId) && u.active && !u.signupCompleted)
+        : null;
+
+      if (!targetUser) {
+        errEl.textContent = 'لا توجد حسابات بانتظار التسجيل. اطلب من المدير إضافة اسمك أولاً.';
+        return;
+      }
+
+      const name = targetUser.name;
+      const age = targetUser.age;
       const contact = document.getElementById('signup-contact').value.trim();
       const password = document.getElementById('signup-password').value;
       const confirmPassword = document.getElementById('signup-password-confirm').value;
-
-      if (!name) {
-        errEl.textContent = 'يرجى إدخال اسم العامل';
-        return;
-      }
-      if (!age || age < 14 || age > 90) {
-        errEl.textContent = 'يرجى إدخال عمر صحيح (من 14 إلى 90 سنة)';
-        return;
-      }
 
       let phone = '';
       let email = '';
@@ -2115,46 +2254,18 @@
         return;
       }
 
-      const ignoreId = selectedWorkerId ? Number(selectedWorkerId) : null;
-      const dupErr = findDuplicateContact(phone, email, ignoreId);
+      const dupErr = findDuplicateContact(phone, email, targetUser.id);
       if (dupErr) {
         errEl.textContent = dupErr;
         return;
       }
 
-      let targetUser = null;
-      if (selectedWorkerId) {
-        targetUser = state.users.find(u => String(u.id) === String(selectedWorkerId));
-      }
-
-      if (targetUser) {
-        targetUser.name = name;
-        targetUser.age = age;
-        if (phone) targetUser.phone = phone;
-        if (email) targetUser.email = email;
-        targetUser.password = password;
-        targetUser.signupCompleted = true;
-        targetUser.active = true;
-        logAudit('إكمال تسجيل عامل', `أكمل العامل ${name} (${age} سنة) تسجيله عبر ${phone || email}`, name);
-      } else {
-        const newId = Date.now();
-        targetUser = normalizeUserRecord({
-          id: newId,
-          name,
-          age,
-          username: `worker_${String(newId).slice(-4)}`,
-          phone,
-          email,
-          password,
-          pin: '',
-          role: 'cashier',
-          active: true,
-          isMain: false,
-          signupCompleted: true
-        });
-        state.users.push(targetUser);
-        logAudit('تسجيل عامل جديد', `سجّل العامل ${name} (${age} سنة) عبر ${phone || email}`, name);
-      }
+      if (phone) targetUser.phone = phone;
+      if (email) targetUser.email = email;
+      targetUser.password = await hashSecret(password);
+      targetUser.signupCompleted = true;
+      targetUser.active = true;
+      logAudit('إكمال تسجيل عامل', `أكمل العامل ${name} (${age} سنة) تسجيله عبر ${phone || email}`, name);
 
       saveState();
       document.getElementById('signup-name').value = '';
@@ -2232,11 +2343,34 @@
       setTimeout(() => document.getElementById('admin-override-pin-input').focus(), 100);
     }
 
-    function verifyAdminPinOverride() {
+    async function verifyAdminPinOverride() {
       const pin = document.getElementById('admin-override-pin-input').value.trim();
-      const adminUser = state.users.find(u =>
-        u.role === 'admin' && u.active && ((u.pin && u.pin === pin) || (u.password && u.password === pin))
-      );
+      let adminUser = null;
+      for (const u of state.users) {
+        if (u.role !== 'admin' || !u.active) continue;
+        if (u.pin && await verifySecret(pin, u.pin)) {
+          if (!String(u.pin).startsWith('sha256:')) {
+            const hashedPin = await hashSecret(pin);
+            if (hashedPin !== u.pin) {
+              u.pin = hashedPin;
+              saveState();
+            }
+          }
+          adminUser = u;
+          break;
+        }
+        if (u.password && await verifySecret(pin, u.password)) {
+          if (!String(u.password).startsWith('sha256:')) {
+            const hashedPass = await hashSecret(pin);
+            if (hashedPass !== u.password) {
+              u.password = hashedPass;
+              saveState();
+            }
+          }
+          adminUser = u;
+          break;
+        }
+      }
       if (!adminUser) {
         document.getElementById('admin-pin-error').textContent = 'رمز الأدمن غير صحيح!';
         return;
@@ -3026,6 +3160,11 @@
     }
 
     function openCheckoutModal() {
+      if (!state.currentShift) {
+        showToast('يجب فتح الوردية أولاً قبل إتمام الدفع', 'error');
+        switchTab('shift');
+        return;
+      }
       const order = getCurrentOrder();
       if (!order.items.length) return showToast('السلة فارغة', 'error');
       const totals = calculateOrderTotals(order);
@@ -3068,6 +3207,12 @@
     }
 
     function completePayment() {
+      if (!state.currentShift) {
+        closeModal('modal-checkout');
+        showToast('يجب فتح الوردية أولاً قبل إتمام الدفع', 'error');
+        switchTab('shift');
+        return;
+      }
       const order = getCurrentOrder();
       const totals = calculateOrderTotals(order);
       const method = state.selectedPaymentMethod;
@@ -3496,7 +3641,9 @@
       document.getElementById('worker-role').value = 'cashier';
       document.getElementById('worker-phone').value = '';
       document.getElementById('worker-email').value = '';
-      document.getElementById('worker-password').value = '';
+      const passInput = document.getElementById('worker-password');
+      passInput.value = '';
+      passInput.placeholder = '4 أحرف فأكثر';
       document.getElementById('worker-self-signup-toggle').checked = true;
       toggleWorkerCredFields();
     }
@@ -3514,17 +3661,20 @@
       document.getElementById('worker-role').value = u.role || 'cashier';
       document.getElementById('worker-phone').value = u.phone || '';
       document.getElementById('worker-email').value = u.email || '';
-      document.getElementById('worker-password').value = u.password || '';
+      const passInput = document.getElementById('worker-password');
+      passInput.value = '';
+      passInput.placeholder = 'اتركه فارغاً للإبقاء على كلمة المرور الحالية';
       const hasDirect = Boolean(u.phone || u.email || u.password);
       document.getElementById('worker-self-signup-toggle').checked = !hasDirect;
       toggleWorkerCredFields();
       renderWorkerSetupList();
     }
 
-    function saveWorkerSetupForm(e) {
+    async function saveWorkerSetupForm(e) {
       e.preventDefault();
       const editIdRaw = document.getElementById('worker-edit-id').value;
       const editId = editIdRaw ? Number(editIdRaw) : null;
+      const existingUser = editId ? state.users.find(u => u.id === editId) : null;
       const name = document.getElementById('worker-name').value.trim();
       const age = parseInt(document.getElementById('worker-age').value, 10);
       const role = document.getElementById('worker-role').value;
@@ -3551,7 +3701,12 @@
         if (email && !isValidEmail(email)) {
           return showToast('البريد الإلكتروني غير صحيح', 'error');
         }
-        if (!password || password.length < 4) {
+        const needsPassword = !existingUser || !existingUser.password;
+        if (password) {
+          if (password.length < 4) {
+            return showToast('كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل', 'error');
+          }
+        } else if (needsPassword) {
           return showToast('كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل', 'error');
         }
         const dupErr = findDuplicateContact(phone, email, editId);
@@ -3559,7 +3714,7 @@
       }
 
       if (editId) {
-        const existing = state.users.find(u => u.id === editId);
+        const existing = existingUser;
         if (!existing) return;
         existing.name = name;
         existing.age = age;
@@ -3567,7 +3722,9 @@
         if (!selfSignup) {
           existing.phone = phone;
           existing.email = email;
-          existing.password = password;
+          if (password) {
+            existing.password = await hashSecret(password);
+          }
           existing.signupCompleted = true;
         } else if (!existing.pin && !existing.password) {
           existing.signupCompleted = false;
@@ -3576,6 +3733,7 @@
         showToast(`تم تحديث حساب ${name}`);
       } else {
         const newId = Date.now();
+        const hashedPassword = (!selfSignup && password) ? await hashSecret(password) : '';
         const newUser = normalizeUserRecord({
           id: newId,
           name,
@@ -3583,7 +3741,7 @@
           username: `worker_${String(newId).slice(-4)}`,
           phone: selfSignup ? '' : phone,
           email: selfSignup ? '' : email,
-          password: selfSignup ? '' : password,
+          password: hashedPassword,
           pin: '',
           role,
           active: true,
@@ -3622,7 +3780,7 @@
         if (u.email) contactParts.push(`📧 ${escapeHtml(u.email)}`);
         const contactText = contactParts.length
           ? contactParts.join(' • ')
-          : (!u.signupCompleted ? '⏳ بانتظار تسجيل العامل بالهاتف أو الإيميل' : `PIN: ${escapeHtml(u.pin || '—')}`);
+          : (!u.signupCompleted ? '⏳ بانتظار تسجيل العامل بالهاتف أو الإيميل' : (u.pin ? '🔒 PIN مفعّل' : 'بدون PIN'));
 
         return `
           <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
@@ -3651,7 +3809,7 @@
       }).join('');
     }
 
-    function addUserAccount(e) {
+    async function addUserAccount(e) {
       e.preventDefault();
       const name = document.getElementById('new-user-name').value.trim();
       const age = parseInt(document.getElementById('new-user-age').value, 10);
@@ -3674,6 +3832,8 @@
 
       const newId = Date.now();
       const signupCompleted = Boolean((password && (phone || email)) || pin);
+      const hashedPassword = password ? await hashSecret(password) : '';
+      const hashedPin = pin ? await hashSecret(pin) : '';
 
       state.users.push(normalizeUserRecord({
         id: newId,
@@ -3682,8 +3842,8 @@
         username: `worker_${String(newId).slice(-4)}`,
         phone,
         email,
-        password,
-        pin,
+        password: hashedPassword,
+        pin: hashedPin,
         role,
         active: true,
         isMain: false,
@@ -3706,7 +3866,7 @@
         : `تم إعداد حساب ${name} (${age} سنة) — بانتظار تسجيله بالهاتف أو الإيميل`);
     }
 
-    function updateUserPin(id, newPin) {
+    async function updateUserPin(id, newPin) {
       const cleaned = String(newPin || '').trim();
       const u = state.users.find(x => x.id === id);
       if (!u) return;
@@ -3718,7 +3878,7 @@
         renderUsersManagement();
         return showToast('لا يمكن ترك الأدمن الأساسي بدون رمز سري أو كلمة مرور', 'error');
       }
-      u.pin = cleaned;
+      u.pin = cleaned ? await hashSecret(cleaned) : '';
       if (cleaned) u.signupCompleted = true;
       logAudit('تغيير رمز سري', `تحديث PIN للمستخدم ${u.name}`);
       saveState();
@@ -3786,7 +3946,10 @@
                 ${u.password
                   ? `<span class="text-[11px] font-extrabold text-emerald-700">🔑 كلمة مرور مفعّلة</span>`
                   : `<span class="text-[11px] font-bold text-slate-400">بدون كلمة مرور</span>`}
-                <input type="text" value="${escapeHtml(u.pin)}" placeholder="PIN" maxlength="6" dir="ltr" onchange="updateUserPin(${u.id}, this.value)" class="w-20 px-2 py-1 rounded-lg border border-slate-300 font-mono font-bold text-xs text-center" />
+                ${u.pin
+                  ? `<span class="text-[11px] font-extrabold text-amber-700">🔒 PIN مفعّل</span>`
+                  : `<span class="text-[11px] font-bold text-slate-400">بدون PIN</span>`}
+                <input type="password" value="" placeholder="PIN جديد" maxlength="6" dir="ltr" onchange="updateUserPin(${u.id}, this.value); this.value='';" class="w-24 px-2 py-1 rounded-lg border border-slate-300 font-mono font-bold text-xs text-center" />
               </div>
             </td>
             <td class="py-3 px-3">
@@ -3860,6 +4023,7 @@
       updateOccupiedTablesBadge();
       renderLoginScreen();
       loadCloudState();
+      initCloudRealtime();
     });
   </script>
 </body>
