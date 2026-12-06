@@ -726,7 +726,28 @@
 
       <!-- ==================== TAB 5: REPORTS & AUDIT LOG (ADMIN ONLY) ==================== -->
       <section id="view-reports" class="hidden space-y-5">
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="setReportFilterPreset('today')" id="rep-filter-today" class="rep-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">اليوم</button>
+            <button type="button" onclick="setReportFilterPreset('yesterday')" id="rep-filter-yesterday" class="rep-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">أمس</button>
+            <button type="button" onclick="setReportFilterPreset('week')" id="rep-filter-week" class="rep-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">هذا الأسبوع</button>
+            <button type="button" onclick="setReportFilterPreset('month')" id="rep-filter-month" class="rep-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">هذا الشهر</button>
+            <button type="button" onclick="setReportFilterPreset('all')" id="rep-filter-all" class="rep-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">الكل</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <label for="rep-date-from" class="text-xs font-bold text-slate-500">من</label>
+              <input type="date" id="rep-date-from" onchange="onReportCustomDateChange()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white outline-none focus:border-amber-500" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label for="rep-date-to" class="text-xs font-bold text-slate-500">إلى</label>
+              <input type="date" id="rep-date-to" onchange="onReportCustomDateChange()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white outline-none focus:border-amber-500" />
+            </div>
+            <button type="button" onclick="exportReportsCSV()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">📥 تصدير Excel (CSV)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs font-bold text-slate-500">إجمالي المبيعات</p>
             <p id="rep-total-sales" class="text-lg font-black text-slate-900 mt-1">0 ج.م</p>
@@ -751,6 +772,11 @@
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs font-bold text-slate-500">المصروفات النثرية</p>
             <p id="rep-expenses" class="text-lg font-black text-rose-600 mt-1">0 ج.م</p>
+          </div>
+          <div class="bg-purple-50 p-4 rounded-2xl border border-purple-200 shadow-sm">
+            <p class="text-xs font-bold text-purple-800">ضيافة الإدارة</p>
+            <p id="rep-comps-cost" class="text-lg font-black text-purple-900 mt-1">0 ج.م</p>
+            <p id="rep-comps-meta" class="text-[11px] font-bold text-purple-600 mt-0.5">0 طلب (قيمة 0 ج.م)</p>
           </div>
         </div>
 
@@ -1316,13 +1342,13 @@
 
   <!-- ==================== MODAL: CHECKOUT ==================== -->
   <div id="modal-checkout" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
-      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <h3 class="font-extrabold text-base flex items-center gap-2"><span>💳</span> إتمام الدفع</h3>
         <button onclick="closeModal('modal-checkout')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
       </div>
 
-      <div class="p-5 space-y-4">
+      <div class="p-5 space-y-4 overflow-y-auto">
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center">
           <p class="text-xs font-bold text-amber-800">المبلغ المطلوب سداده</p>
           <p id="checkout-total-display" class="text-3xl font-black text-amber-700 mt-1">0.00 ج.م</p>
@@ -1330,10 +1356,11 @@
 
         <div>
           <p class="text-xs font-extrabold text-slate-500 mb-2">طريقة الدفع:</p>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="selectPaymentMethod('كاش')" id="pay-btn-cash" class="py-3 rounded-xl font-extrabold text-sm border-2 border-amber-600 bg-amber-50 text-amber-900 transition">💵 كاش</button>
-            <button type="button" onclick="selectPaymentMethod('فيزا')" id="pay-btn-visa" class="py-3 rounded-xl font-extrabold text-sm border-2 border-slate-200 bg-white text-slate-700 transition">💳 فيزا</button>
-            <button type="button" onclick="selectPaymentMethod('إنستا باي')" id="pay-btn-instapay" class="py-3 rounded-xl font-extrabold text-sm border-2 border-slate-200 bg-white text-slate-700 transition">📱 إنستا باي</button>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" onclick="selectPaymentMethod('كاش')" id="pay-btn-cash" class="py-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-amber-600 bg-amber-50 text-amber-900 transition">💵 كاش</button>
+            <button type="button" onclick="selectPaymentMethod('فيزا')" id="pay-btn-visa" class="py-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-200 bg-white text-slate-700 transition">💳 فيزا</button>
+            <button type="button" onclick="selectPaymentMethod('إنستا باي')" id="pay-btn-instapay" class="py-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-200 bg-white text-slate-700 transition">📱 إنستا باي</button>
+            <button type="button" onclick="selectPaymentMethod('مختلط')" id="pay-btn-mixed" class="py-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-200 bg-white text-slate-700 transition">🔀 مختلط</button>
           </div>
         </div>
 
@@ -1354,9 +1381,37 @@
             <span id="cash-change-display" class="text-xl font-black text-emerald-600">0.00 ج.م</span>
           </div>
         </div>
+
+        <div id="mixed-payment-section" class="hidden space-y-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">💵 كاش</label>
+              <input type="number" id="mixed-cash-input" min="0" step="any" placeholder="0" oninput="calculateMixedPayment()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-black text-slate-900 bg-white outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">💳 فيزا</label>
+              <input type="number" id="mixed-visa-input" min="0" step="any" placeholder="0" oninput="calculateMixedPayment()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-black text-slate-900 bg-white outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">📱 إنستا باي</label>
+              <input type="number" id="mixed-instapay-input" min="0" step="any" placeholder="0" oninput="calculateMixedPayment()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-black text-slate-900 bg-white outline-none focus:border-amber-500" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+            <span id="mixed-status-label" class="text-xs font-bold text-slate-600">المتبقي:</span>
+            <span id="mixed-status-display" class="text-base font-black text-rose-600">0.00 ج.م</span>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-dashed border-slate-200 space-y-2">
+          <input type="text" id="comp-reason-input" placeholder="سبب الضيافة (مثلاً: ضيف الإدارة)" class="w-full px-3 py-2 rounded-xl border border-purple-200 bg-purple-50/40 text-xs font-bold text-slate-800 outline-none focus:border-purple-400" />
+          <button type="button" onclick="requestCompOrder()" class="w-full py-2.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-extrabold text-xs border border-purple-300 transition">
+            🎁 تسجيل كضيافة إدارة (مجاني)
+          </button>
+        </div>
       </div>
 
-      <div class="p-4 bg-slate-50 border-t border-slate-200">
+      <div class="p-4 bg-slate-50 border-t border-slate-200 shrink-0">
         <button onclick="completePayment()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-md transition">
           ✅ تأكيد الدفع وإصدار الفاتورة
         </button>
@@ -1547,7 +1602,10 @@
       pendingAdminAction: null,
       pendingSplitCheckout: null,
       pendingTransferTarget: null,
-      splitDraft: []
+      splitDraft: [],
+      reportFilterPreset: 'all',
+      reportDateFrom: '',
+      reportDateTo: ''
     };
 
     function normalizeUserRecord(u) {
@@ -3574,6 +3632,22 @@
       return getCurrentOrder();
     }
 
+    function getOrderPaymentBreakdown(ord) {
+      if (!ord || ord.isComp || ord.voided) return { cash: 0, visa: 0, instapay: 0 };
+      if (ord.paymentBreakdown && typeof ord.paymentBreakdown === 'object') {
+        return {
+          cash: Number(ord.paymentBreakdown.cash) || 0,
+          visa: Number(ord.paymentBreakdown.visa) || 0,
+          instapay: Number(ord.paymentBreakdown.instapay) || 0
+        };
+      }
+      const total = Number(ord.total) || 0;
+      if (ord.paymentMethod === 'كاش') return { cash: total, visa: 0, instapay: 0 };
+      if (ord.paymentMethod === 'فيزا') return { cash: 0, visa: total, instapay: 0 };
+      if (ord.paymentMethod === 'إنستا باي') return { cash: 0, visa: 0, instapay: total };
+      return { cash: 0, visa: 0, instapay: 0 };
+    }
+
     function openCheckoutModal() {
       if (!state.currentShift) {
         state.pendingSplitCheckout = null;
@@ -3586,20 +3660,56 @@
       const totals = calculateOrderTotals(order);
       document.getElementById('checkout-total-display').textContent = formatEGP(totals.total);
       document.getElementById('cash-received-input').value = Math.ceil(totals.total);
+      document.getElementById('mixed-cash-input').value = '';
+      document.getElementById('mixed-visa-input').value = '';
+      document.getElementById('mixed-instapay-input').value = '';
+      document.getElementById('comp-reason-input').value = '';
       selectPaymentMethod('كاش');
       calculateChange();
+      calculateMixedPayment();
       openModal('modal-checkout');
     }
 
     function selectPaymentMethod(method) {
       state.selectedPaymentMethod = method;
-      const map = { 'كاش': 'pay-btn-cash', 'فيزا': 'pay-btn-visa', 'إنستا باي': 'pay-btn-instapay' };
+      const map = { 'كاش': 'pay-btn-cash', 'فيزا': 'pay-btn-visa', 'إنستا باي': 'pay-btn-instapay', 'مختلط': 'pay-btn-mixed' };
       Object.entries(map).forEach(([m, id]) => {
         document.getElementById(id).className = m === method
-          ? 'py-3 rounded-xl font-extrabold text-sm border-2 border-amber-600 bg-amber-50 text-amber-900 transition'
-          : 'py-3 rounded-xl font-extrabold text-sm border-2 border-slate-200 bg-white text-slate-700 transition';
+          ? 'py-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-amber-600 bg-amber-50 text-amber-900 transition'
+          : 'py-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-200 bg-white text-slate-700 transition';
       });
       document.getElementById('cash-payment-section').classList.toggle('hidden', method !== 'كاش');
+      document.getElementById('mixed-payment-section').classList.toggle('hidden', method !== 'مختلط');
+      if (method === 'مختلط') calculateMixedPayment();
+    }
+
+    function calculateMixedPayment() {
+      const totals = calculateOrderTotals(getCheckoutOrder());
+      const mCash = Math.max(0, Number(document.getElementById('mixed-cash-input').value) || 0);
+      const mVisa = Math.max(0, Number(document.getElementById('mixed-visa-input').value) || 0);
+      const mInstapay = Math.max(0, Number(document.getElementById('mixed-instapay-input').value) || 0);
+      const digital = mVisa + mInstapay;
+      const sum = mCash + digital;
+      const diff = sum - totals.total;
+      const labelEl = document.getElementById('mixed-status-label');
+      const valEl = document.getElementById('mixed-status-display');
+      if (digital > totals.total + 0.01) {
+        labelEl.textContent = 'تنبيه:';
+        valEl.textContent = 'الفيزا وإنستا باي تتجاوز الإجمالي';
+        valEl.className = 'text-xs font-black text-rose-600';
+      } else if (diff < -0.01) {
+        labelEl.textContent = 'المتبقي:';
+        valEl.textContent = formatEGP(Math.abs(diff));
+        valEl.className = 'text-base font-black text-rose-600';
+      } else if (diff > 0.01) {
+        labelEl.textContent = 'الباقي للعميل (كاش):';
+        valEl.textContent = formatEGP(diff);
+        valEl.className = 'text-base font-black text-emerald-600';
+      } else {
+        labelEl.textContent = 'الحالة:';
+        valEl.textContent = 'المبلغ مطابق تماماً';
+        valEl.className = 'text-sm font-black text-emerald-600';
+      }
     }
 
     function setQuickCash(val) {
@@ -3634,11 +3744,32 @@
       const totals = calculateOrderTotals(order);
       const method = state.selectedPaymentMethod;
       let paid = totals.total, change = 0;
+      let paymentBreakdown = { cash: 0, visa: 0, instapay: 0 };
 
       if (method === 'كاش') {
         paid = Number(document.getElementById('cash-received-input').value) || 0;
         if (paid < totals.total - 0.01) return showToast('المبلغ المدفوع أقل من المطلوب', 'error');
         change = Math.max(0, paid - totals.total);
+        paymentBreakdown = { cash: totals.total, visa: 0, instapay: 0 };
+      } else if (method === 'فيزا') {
+        paymentBreakdown = { cash: 0, visa: totals.total, instapay: 0 };
+      } else if (method === 'إنستا باي') {
+        paymentBreakdown = { cash: 0, visa: 0, instapay: totals.total };
+      } else if (method === 'مختلط') {
+        const mCash = Math.max(0, Number(document.getElementById('mixed-cash-input').value) || 0);
+        const mVisa = Math.max(0, Number(document.getElementById('mixed-visa-input').value) || 0);
+        const mInstapay = Math.max(0, Number(document.getElementById('mixed-instapay-input').value) || 0);
+        const sum = mCash + mVisa + mInstapay;
+        if (mVisa + mInstapay > totals.total + 0.01) {
+          return showToast('مبلغ الفيزا وإنستا باي لا يمكن أن يتجاوز الإجمالي', 'error');
+        }
+        if (sum < totals.total - 0.01) {
+          return showToast('إجمالي المبلغ المدفوع أقل من المطلوب', 'error');
+        }
+        paid = sum;
+        change = Math.max(0, sum - totals.total);
+        const cashRecorded = Math.max(0, mCash - change);
+        paymentBreakdown = { cash: cashRecorded, visa: mVisa, instapay: mInstapay };
       }
 
       const completed = {
@@ -3654,6 +3785,7 @@
         discount: totals.discount,
         total: totals.total,
         paymentMethod: method,
+        paymentBreakdown,
         paidAmount: paid,
         changeAmount: change,
         voided: false,
@@ -3690,8 +3822,90 @@
       showReceiptModal(completed);
     }
 
+    function requestCompOrder() {
+      if (!state.currentShift) {
+        closeModal('modal-checkout');
+        showToast('يجب فتح الوردية أولاً قبل تسجيل الضيافة', 'error');
+        switchTab('shift');
+        return;
+      }
+      const order = getCheckoutOrder();
+      if (!order.items.length) return showToast('السلة فارغة', 'error');
+      requireAdminApproval('تسجيل الطلب كضيافة إدارة (مجاني)', (adminUser) => completeCompOrder(adminUser));
+    }
+
+    function completeCompOrder(adminUser) {
+      if (!state.currentShift) {
+        closeModal('modal-checkout');
+        showToast('يجب فتح الوردية أولاً قبل تسجيل الضيافة', 'error');
+        switchTab('shift');
+        return;
+      }
+      const split = state.pendingSplitCheckout;
+      const order = getCheckoutOrder();
+      if (!order.items.length) return showToast('السلة فارغة', 'error');
+      const totals = calculateOrderTotals(order);
+      const compReason = (document.getElementById('comp-reason-input').value || '').trim();
+
+      const completed = {
+        orderNo: state.orderCounter++,
+        shiftId: state.currentShift ? state.currentShift.id : null,
+        timestamp: Date.now(),
+        cashierName: state.currentUser.name,
+        target: split ? `${getTargetLabel(split.sourceTarget)} (حساب منفصل)` : getTargetLabel(state.activeTarget),
+        items: JSON.parse(JSON.stringify(order.items)),
+        isComp: true,
+        compReason,
+        compApprovedBy: adminUser.name,
+        compOriginalValue: totals.subtotal + totals.service,
+        subtotal: totals.subtotal,
+        totalCost: totals.totalCost,
+        service: 0,
+        discount: 0,
+        total: 0,
+        paymentMethod: 'ضيافة',
+        paymentBreakdown: { cash: 0, visa: 0, instapay: 0 },
+        paidAmount: 0,
+        changeAmount: 0,
+        voided: false,
+        voidedBy: null
+      };
+
+      state.completedOrders.unshift(completed);
+      if (split) {
+        const srcOrder = state.openOrders[split.sourceTarget];
+        if (srcOrder && srcOrder.items) {
+          split.items.forEach(paidIt => {
+            const match = srcOrder.items.find(x => x.sig === paidIt.sig);
+            if (match) {
+              match.qty -= paidIt.qty;
+              match.sentToBarQty = Math.min(match.sentToBarQty || 0, Math.max(0, match.qty));
+            }
+          });
+          srcOrder.items = srcOrder.items.filter(it => it.qty > 0);
+          if (!srcOrder.items.length) {
+            srcOrder.openedAt = null;
+            srcOrder.discountVal = 0;
+          }
+        }
+        state.pendingSplitCheckout = null;
+      } else {
+        state.openOrders[state.activeTarget] = { items: [], discountVal: 0, discountType: 'fixed', openedAt: null };
+      }
+
+      logAudit('ضيافة إدارة', `فاتورة #${completed.orderNo} — القيمة الأصلية: ${formatEGP(completed.compOriginalValue)} | التكلفة: ${formatEGP(completed.totalCost)} | موافقة: ${adminUser.name}${compReason ? ` | السبب: ${compReason}` : ''}`);
+      saveState();
+      closeModal('modal-checkout');
+      renderCart();
+      populateTableSelect();
+      updateOccupiedTablesBadge();
+      showToast(`تم تسجيل ضيافة الإدارة #${completed.orderNo}`, 'info');
+      showReceiptModal(completed);
+    }
+
     function showReceiptModal(ord) {
       const s = state.settings;
+      const bd = getOrderPaymentBreakdown(ord);
       const html = `
         <div class="text-center border-b-2 border-dashed border-slate-800 pb-2.5 mb-2.5">
           <div class="text-2xl">☕</div>
@@ -3699,6 +3913,7 @@
           ${s.address ? `<p class="text-[10px]">${s.address}</p>` : ''}
           ${s.phone ? `<p class="text-[10px]" dir="ltr">${s.phone}</p>` : ''}
           ${ord.voided ? `<p class="mt-1 bg-rose-100 text-rose-800 font-black py-0.5">*** فاتورة ملغاة ***</p>` : ''}
+          ${ord.isComp ? `<p class="mt-1 bg-purple-100 text-purple-900 font-black py-0.5">*** ضيافة إدارة (مجاني) ***</p>` : ''}
           <div class="mt-2 text-[11px] flex justify-between font-bold">
             <span>فاتورة #${ord.orderNo}</span>
             <span>${ord.target}</span>
@@ -3737,9 +3952,19 @@
           ${ord.discount > 0 ? `<div class="flex justify-between"><span>الخصم:</span><span>-${formatEGP(ord.discount)}</span></div>` : ''}
           <div class="flex justify-between text-sm font-black pt-1 border-t border-slate-300"><span>الإجمالي النهائي:</span><span>${formatEGP(ord.total)}</span></div>
           <div class="flex justify-between pt-1"><span>طريقة الدفع:</span><span>${ord.paymentMethod}</span></div>
+          ${ord.isComp ? `
+            ${ord.compApprovedBy ? `<div class="flex justify-between text-[10px]"><span>موافقة الإدارة:</span><span>${ord.compApprovedBy}</span></div>` : ''}
+            ${ord.compReason ? `<div class="flex justify-between text-[10px]"><span>السبب:</span><span>${ord.compReason}</span></div>` : ''}
+          ` : ''}
           ${ord.paymentMethod === 'كاش' ? `
             <div class="flex justify-between"><span>المدفوع:</span><span>${formatEGP(ord.paidAmount)}</span></div>
             <div class="flex justify-between"><span>الباقي:</span><span>${formatEGP(ord.changeAmount)}</span></div>
+          ` : ''}
+          ${ord.paymentMethod === 'مختلط' ? `
+            ${bd.cash > 0 ? `<div class="flex justify-between text-[10px]"><span>• كاش:</span><span>${formatEGP(bd.cash)}</span></div>` : ''}
+            ${bd.visa > 0 ? `<div class="flex justify-between text-[10px]"><span>• فيزا:</span><span>${formatEGP(bd.visa)}</span></div>` : ''}
+            ${bd.instapay > 0 ? `<div class="flex justify-between text-[10px]"><span>• إنستا باي:</span><span>${formatEGP(bd.instapay)}</span></div>` : ''}
+            ${ord.changeAmount > 0 ? `<div class="flex justify-between text-[10px]"><span>الباقي (كاش):</span><span>${formatEGP(ord.changeAmount)}</span></div>` : ''}
           ` : ''}
         </div>
 
@@ -3771,10 +3996,14 @@
 
     function getActiveShiftStats() {
       if (!state.currentShift) return null;
-      const shiftOrders = state.completedOrders.filter(o => o.shiftId === state.currentShift.id && !o.voided);
-      const totalSales = shiftOrders.reduce((s, o) => s + o.total, 0);
-      const cashSales = shiftOrders.filter(o => o.paymentMethod === 'كاش').reduce((s, o) => s + o.total, 0);
-      const digitalSales = shiftOrders.filter(o => o.paymentMethod !== 'كاش').reduce((s, o) => s + o.total, 0);
+      const shiftOrders = state.completedOrders.filter(o => o.shiftId === state.currentShift.id && !o.voided && !o.isComp);
+      const totalSales = shiftOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      let cashSales = 0, digitalSales = 0;
+      shiftOrders.forEach(o => {
+        const bd = getOrderPaymentBreakdown(o);
+        cashSales += bd.cash;
+        digitalSales += bd.visa + bd.instapay;
+      });
       const totalExpenses = state.currentShift.expenses.reduce((s, e) => s + e.amount, 0);
       const expectedCash = state.currentShift.openingCash + cashSales - totalExpenses;
       return { shiftOrders, totalSales, cashSales, digitalSales, totalExpenses, expectedCash };
@@ -3824,7 +4053,9 @@
             <td class="py-2.5 px-3 font-extrabold">#${ord.orderNo}</td>
             <td class="py-2.5 px-3 text-xs">${formatDateTime(ord.timestamp)}</td>
             <td class="py-2.5 px-3 font-bold">${ord.target}</td>
-            <td class="py-2.5 px-3 text-xs font-bold">${ord.paymentMethod}</td>
+            <td class="py-2.5 px-3 text-xs font-bold">
+              ${ord.isComp ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">ضيافة</span>` : ord.paymentMethod}
+            </td>
             <td class="py-2.5 px-3 font-black text-amber-700">${formatEGP(ord.total)}</td>
             <td class="py-2.5 px-3 text-center flex items-center justify-center gap-1">
               <button onclick="reprintByOrderNo(${ord.orderNo})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-xs font-bold">🖨️</button>
@@ -3963,31 +4194,141 @@
       document.getElementById(`subtab-${name}`).className = 'rep-subtab px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-900 text-white transition';
     }
 
-    function renderAdminReports() {
-      const validOrders = state.completedOrders.filter(o => !o.voided);
-      const totalSales = validOrders.reduce((s, o) => s + o.total, 0);
-      const totalCOGS = validOrders.reduce((s, o) => s + (o.totalCost || 0), 0);
-      const cash = validOrders.filter(o => o.paymentMethod === 'كاش').reduce((s, o) => s + o.total, 0);
-      const visa = validOrders.filter(o => o.paymentMethod === 'فيزا').reduce((s, o) => s + o.total, 0);
-      const instapay = validOrders.filter(o => o.paymentMethod === 'إنستا باي').reduce((s, o) => s + o.total, 0);
+    function setReportFilterPreset(preset) {
+      state.reportFilterPreset = preset;
+      if (preset !== 'custom') {
+        state.reportDateFrom = '';
+        state.reportDateTo = '';
+        const fromEl = document.getElementById('rep-date-from');
+        const toEl = document.getElementById('rep-date-to');
+        if (fromEl) fromEl.value = '';
+        if (toEl) toEl.value = '';
+      }
+      renderAdminReports();
+    }
 
-      const closedExp = state.closedShifts.reduce((s, sh) => s + (sh.totalExpenses || 0), 0);
-      const activeExp = state.currentShift ? state.currentShift.expenses.reduce((s, e) => s + e.amount, 0) : 0;
+    function onReportCustomDateChange() {
+      state.reportDateFrom = document.getElementById('rep-date-from').value || '';
+      state.reportDateTo = document.getElementById('rep-date-to').value || '';
+      state.reportFilterPreset = (state.reportDateFrom || state.reportDateTo) ? 'custom' : 'all';
+      renderAdminReports();
+    }
+
+    function getReportDateBounds() {
+      const preset = state.reportFilterPreset || 'all';
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+      if (preset === 'today') {
+        return {
+          startTs: new Date(y, m, d, 0, 0, 0, 0).getTime(),
+          endTs: new Date(y, m, d, 23, 59, 59, 999).getTime()
+        };
+      }
+      if (preset === 'yesterday') {
+        return {
+          startTs: new Date(y, m, d - 1, 0, 0, 0, 0).getTime(),
+          endTs: new Date(y, m, d - 1, 23, 59, 59, 999).getTime()
+        };
+      }
+      if (preset === 'week') {
+        const daysSinceSat = (now.getDay() + 1) % 7;
+        return {
+          startTs: new Date(y, m, d - daysSinceSat, 0, 0, 0, 0).getTime(),
+          endTs: new Date(y, m, d - daysSinceSat + 6, 23, 59, 59, 999).getTime()
+        };
+      }
+      if (preset === 'month') {
+        return {
+          startTs: new Date(y, m, 1, 0, 0, 0, 0).getTime(),
+          endTs: new Date(y, m + 1, 0, 23, 59, 59, 999).getTime()
+        };
+      }
+      if (preset === 'custom') {
+        let startTs = null, endTs = null;
+        if (state.reportDateFrom) {
+          const [fy, fm, fd] = state.reportDateFrom.split('-').map(Number);
+          startTs = new Date(fy, fm - 1, fd, 0, 0, 0, 0).getTime();
+        }
+        if (state.reportDateTo) {
+          const [ty, tm, td] = state.reportDateTo.split('-').map(Number);
+          endTs = new Date(ty, tm - 1, td, 23, 59, 59, 999).getTime();
+        }
+        return { startTs, endTs };
+      }
+      return { startTs: null, endTs: null };
+    }
+
+    function isWithinReportBounds(ts, bounds) {
+      if (bounds.startTs !== null && ts < bounds.startTs) return false;
+      if (bounds.endTs !== null && ts > bounds.endTs) return false;
+      return true;
+    }
+
+    function getFilteredReportData() {
+      const bounds = getReportDateBounds();
+      const filteredOrders = state.completedOrders.filter(o => isWithinReportBounds(o.timestamp, bounds));
+      const paidOrders = filteredOrders.filter(o => !o.voided && !o.isComp);
+      const compOrders = filteredOrders.filter(o => !o.voided && o.isComp);
+      const filteredShifts = state.closedShifts.filter(sh => isWithinReportBounds(sh.closedAt, bounds));
+      const filteredActiveExpenses = state.currentShift
+        ? state.currentShift.expenses.filter(e => isWithinReportBounds(e.timestamp, bounds))
+        : [];
+      const filteredAudit = state.auditLog.filter(log => isWithinReportBounds(log.timestamp, bounds));
+
+      const totalSales = paidOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const paidCOGS = paidOrders.reduce((s, o) => s + (Number(o.totalCost) || 0), 0);
+      const compCOGS = compOrders.reduce((s, o) => s + (Number(o.totalCost) || 0), 0);
+      const compOriginalValue = compOrders.reduce((s, o) => s + (Number(o.compOriginalValue) || Number(o.subtotal) || 0), 0);
+
+      let cash = 0, visa = 0, instapay = 0;
+      paidOrders.forEach(o => {
+        const bd = getOrderPaymentBreakdown(o);
+        cash += bd.cash;
+        visa += bd.visa;
+        instapay += bd.instapay;
+      });
+
+      const closedExp = filteredShifts.reduce((s, sh) => s + (Number(sh.totalExpenses) || 0), 0);
+      const activeExp = filteredActiveExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const totalExp = closedExp + activeExp;
-      const netProfit = totalSales - totalCOGS - totalExp;
+      const netProfit = totalSales - paidCOGS - compCOGS - totalExp;
 
-      document.getElementById('rep-total-sales').textContent = formatEGP(totalSales);
-      document.getElementById('rep-orders-count').textContent = `${validOrders.length} فاتورة مكتملة`;
-      document.getElementById('rep-net-profit').textContent = formatEGP(netProfit);
-      document.getElementById('rep-cash').textContent = formatEGP(cash);
-      document.getElementById('rep-visa').textContent = formatEGP(visa);
-      document.getElementById('rep-instapay').textContent = formatEGP(instapay);
-      document.getElementById('rep-expenses').textContent = formatEGP(totalExp);
+      return {
+        filteredOrders, paidOrders, compOrders, filteredShifts, filteredAudit,
+        totalSales, paidCOGS, compCOGS, compOriginalValue, cash, visa, instapay, totalExp, netProfit
+      };
+    }
 
-      document.getElementById('rep-invoices-tbody').innerHTML = !state.completedOrders.length
-        ? `<tr><td colspan="8" class="py-8 text-center text-slate-400 font-bold">لا توجد فواتير مسجلة</td></tr>`
-        : state.completedOrders.map(ord => `
-          <tr class="${ord.voided ? 'bg-rose-50/50 text-slate-400' : 'hover:bg-slate-50'}">
+    function renderAdminReports() {
+      const presets = ['today', 'yesterday', 'week', 'month', 'all'];
+      presets.forEach(p => {
+        const btn = document.getElementById(`rep-filter-${p}`);
+        if (!btn) return;
+        btn.className = state.reportFilterPreset === p
+          ? 'rep-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition'
+          : 'rep-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+      const fromEl = document.getElementById('rep-date-from');
+      const toEl = document.getElementById('rep-date-to');
+      if (fromEl && fromEl.value !== (state.reportDateFrom || '')) fromEl.value = state.reportDateFrom || '';
+      if (toEl && toEl.value !== (state.reportDateTo || '')) toEl.value = state.reportDateTo || '';
+
+      const data = getFilteredReportData();
+
+      document.getElementById('rep-total-sales').textContent = formatEGP(data.totalSales);
+      document.getElementById('rep-orders-count').textContent = `${data.paidOrders.length} فاتورة مكتملة`;
+      document.getElementById('rep-net-profit').textContent = formatEGP(data.netProfit);
+      document.getElementById('rep-cash').textContent = formatEGP(data.cash);
+      document.getElementById('rep-visa').textContent = formatEGP(data.visa);
+      document.getElementById('rep-instapay').textContent = formatEGP(data.instapay);
+      document.getElementById('rep-expenses').textContent = formatEGP(data.totalExp);
+      document.getElementById('rep-comps-cost').textContent = formatEGP(data.compCOGS);
+      document.getElementById('rep-comps-meta').textContent = `${data.compOrders.length} طلب (قيمة ${formatEGP(data.compOriginalValue)})`;
+
+      document.getElementById('rep-invoices-tbody').innerHTML = !data.filteredOrders.length
+        ? `<tr><td colspan="8" class="py-8 text-center text-slate-400 font-bold">لا توجد فواتير في هذه الفترة</td></tr>`
+        : data.filteredOrders.map(ord => `
+          <tr class="${ord.voided ? 'bg-rose-50/50 text-slate-400' : ord.isComp ? 'bg-purple-50/40 hover:bg-purple-50' : 'hover:bg-slate-50'}">
             <td class="py-3 px-3 font-extrabold">#${ord.orderNo}</td>
             <td class="py-3 px-3 text-xs">${formatDateTime(ord.timestamp)}</td>
             <td class="py-3 px-3 font-bold">${ord.cashierName}</td>
@@ -3997,7 +4338,9 @@
             <td class="py-3 px-3">
               ${ord.voided
                 ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">ملغاة (${ord.voidedBy})</span>`
-                : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">مكتملة</span>`}
+                : ord.isComp
+                  ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800" title="${ord.compReason || ''}">ضيافة</span>`
+                  : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">مكتملة</span>`}
             </td>
             <td class="py-3 px-3 text-center flex items-center justify-center gap-1.5">
               <button onclick="reprintByOrderNo(${ord.orderNo})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-xs font-bold">🖨️ طباعة</button>
@@ -4007,30 +4350,30 @@
         `).join('');
 
       const counts = {};
-      validOrders.forEach(o => o.items.forEach(it => {
+      data.paidOrders.forEach(o => o.items.forEach(it => {
         if (!counts[it.name]) counts[it.name] = { qty: 0, rev: 0 };
         counts[it.name].qty += it.qty;
         counts[it.name].rev += it.unitPrice * it.qty;
       }));
       const sorted = Object.entries(counts).sort((a, b) => b[1].qty - a[1].qty).slice(0, 10);
       document.getElementById('rep-topitems-list').innerHTML = !sorted.length
-        ? `<p class="text-sm text-slate-400 font-bold text-center py-6">لا توجد مبيعات كافية بعد</p>`
-        : sorted.map(([name, data], idx) => `
+        ? `<p class="text-sm text-slate-400 font-bold text-center py-6">لا توجد مبيعات كافية في هذه الفترة</p>`
+        : sorted.map(([name, itemData], idx) => `
           <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
             <div class="flex items-center gap-3">
               <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center">${idx + 1}</span>
               <span class="font-extrabold text-slate-900">${name}</span>
             </div>
             <div class="text-left">
-              <span class="text-xs font-bold text-slate-500 ml-3">الكمية: ${data.qty}</span>
-              <span class="font-black text-amber-700">${formatEGP(data.rev)}</span>
+              <span class="text-xs font-bold text-slate-500 ml-3">الكمية: ${itemData.qty}</span>
+              <span class="font-black text-amber-700">${formatEGP(itemData.rev)}</span>
             </div>
           </div>
         `).join('');
 
-      document.getElementById('rep-shifts-tbody').innerHTML = !state.closedShifts.length
-        ? `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-bold">لا توجد ورديات مغلقة بعد</td></tr>`
-        : state.closedShifts.map(sh => `
+      document.getElementById('rep-shifts-tbody').innerHTML = !data.filteredShifts.length
+        ? `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-bold">لا توجد ورديات مغلقة في هذه الفترة</td></tr>`
+        : data.filteredShifts.map(sh => `
           <tr class="hover:bg-slate-50">
             <td class="py-3 px-3 font-extrabold">${sh.cashierName}</td>
             <td class="py-3 px-3 text-xs">${formatDateTime(sh.closedAt)}</td>
@@ -4043,9 +4386,9 @@
           </tr>
         `).join('');
 
-      document.getElementById('rep-audit-tbody').innerHTML = !state.auditLog.length
-        ? `<tr><td colspan="4" class="py-8 text-center text-slate-400 font-bold">سجل المراقبة فارغ</td></tr>`
-        : state.auditLog.map(log => `
+      document.getElementById('rep-audit-tbody').innerHTML = !data.filteredAudit.length
+        ? `<tr><td colspan="4" class="py-8 text-center text-slate-400 font-bold">لا توجد سجلات مراقبة في هذه الفترة</td></tr>`
+        : data.filteredAudit.map(log => `
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">${formatDateTime(log.timestamp)}</td>
             <td class="py-2.5 px-3 font-extrabold text-slate-900">${log.user}</td>
@@ -4053,6 +4396,74 @@
             <td class="py-2.5 px-3 text-xs font-medium text-slate-600">${log.details}</td>
           </tr>
         `).join('');
+    }
+
+    function exportReportsCSV() {
+      const data = getFilteredReportData();
+      const esc = (v) => {
+        const str = v === null || v === undefined ? '' : String(v);
+        return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+      };
+      const rows = [];
+      rows.push([
+        'رقم الفاتورة', 'التاريخ والوقت', 'الكاشير', 'النوع', 'طريقة الدفع',
+        'كاش', 'فيزا', 'إنستا باي', 'الإجمالي الفرعي', 'الخدمة', 'الخصم',
+        'الإجمالي النهائي', 'التكلفة', 'الحالة', 'ملاحظات الضيافة'
+      ]);
+
+      data.filteredOrders.forEach(ord => {
+        const bd = getOrderPaymentBreakdown(ord);
+        const status = ord.voided
+          ? `ملغاة (${ord.voidedBy || ''})`
+          : ord.isComp
+            ? 'ضيافة'
+            : 'مكتملة';
+        const compNotes = ord.isComp
+          ? [ord.compReason, ord.compApprovedBy ? `موافقة: ${ord.compApprovedBy}` : ''].filter(Boolean).join(' - ')
+          : '';
+        rows.push([
+          `#${ord.orderNo}`,
+          formatDateTime(ord.timestamp),
+          ord.cashierName || '',
+          ord.target || '',
+          ord.paymentMethod || '',
+          bd.cash.toFixed(2),
+          bd.visa.toFixed(2),
+          bd.instapay.toFixed(2),
+          (Number(ord.subtotal) || 0).toFixed(2),
+          (Number(ord.service) || 0).toFixed(2),
+          (Number(ord.discount) || 0).toFixed(2),
+          (Number(ord.total) || 0).toFixed(2),
+          (Number(ord.totalCost) || 0).toFixed(2),
+          status,
+          compNotes
+        ]);
+      });
+
+      rows.push([]);
+      rows.push(['إجمالي المبيعات', data.totalSales.toFixed(2)]);
+      rows.push(['الكاش', data.cash.toFixed(2)]);
+      rows.push(['الفيزا', data.visa.toFixed(2)]);
+      rows.push(['إنستا باي', data.instapay.toFixed(2)]);
+      rows.push(['تكلفة الضيافة', data.compCOGS.toFixed(2)]);
+      rows.push(['المصروفات', data.totalExp.toFixed(2)]);
+      rows.push(['صافي الربح', data.netProfit.toFixed(2)]);
+
+      const csvContent = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cafe-report-${yyyy}-${mm}-${dd}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير التقرير بنجاح');
     }
 
     // ==================== WORKER ACCOUNT SETUP MODAL & USERS MANAGEMENT (ADMIN) ====================
