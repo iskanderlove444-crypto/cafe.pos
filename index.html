@@ -371,6 +371,10 @@
           <button onclick="switchTab('menu')" id="tab-menu" class="nav-tab admin-only whitespace-nowrap px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 bg-slate-800 text-slate-200 hover:bg-slate-700">
             <span>📋</span> المنيو والأسعار
           </button>
+          <button onclick="switchTab('inventory')" id="tab-inventory" data-view="inventory" class="nav-tab admin-only whitespace-nowrap px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 bg-slate-800 text-slate-200 hover:bg-slate-700">
+            <span>📦</span> المخزن
+            <span id="inventory-low-stock-badge" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+          </button>
           <button onclick="switchTab('reports')" id="tab-reports" class="nav-tab admin-only whitespace-nowrap px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 bg-slate-800 text-slate-200 hover:bg-slate-700">
             <span>📊</span> التقارير والمراقبة
           </button>
@@ -722,6 +726,139 @@
               </form>
               <div id="manage-addons-list" class="space-y-2"></div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4.5: INVENTORY & RAW MATERIALS (ADMIN ONLY) ==================== -->
+      <section id="view-inventory" class="hidden space-y-5">
+        <!-- Header -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <span>📦</span> إدارة المخزن والخامات
+              <span id="inv-count-badge" class="text-xs font-extrabold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">0 خامة</span>
+            </h2>
+            <p class="text-sm text-slate-500">متابعة أرصدة الخامات، تسجيل التوريدات والهالك والجرد الدوري بدقة.</p>
+          </div>
+        </div>
+
+        <!-- Top KPI Row (4 Cards) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 mb-1">إجمالي الخامات</div>
+            <div id="inv-kpi-total" class="text-2xl font-black text-slate-900">0</div>
+          </div>
+          <div id="inv-kpi-low-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition">
+            <div id="inv-kpi-low-label" class="text-xs font-bold text-slate-500 mb-1">نواقص تحت الحد</div>
+            <div id="inv-kpi-low" class="text-2xl font-black text-slate-900">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 mb-1">قيمة المخزون الحالي</div>
+            <div id="inv-kpi-value" class="text-2xl font-black text-emerald-700">0.00 ج.م</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 mb-1">إجمالي الهالك المسجل</div>
+            <div id="inv-kpi-waste" class="text-2xl font-black text-rose-600">0.00 ج.م</div>
+          </div>
+        </div>
+
+        <!-- Add New Raw Material Form -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="font-extrabold text-sm text-slate-800">➕ إضافة خامة جديدة</h3>
+          <form onsubmit="addInventoryItem(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">اسم الخامة</label>
+              <input type="text" id="inv-form-name" required placeholder="مثلاً: بن إسبريسو، حليب كامل، أكواب 12 أونز" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">الوحدة</label>
+              <select id="inv-form-unit" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none focus:border-amber-500">
+                <option value="جم">جم</option>
+                <option value="مل">مل</option>
+                <option value="قطعة">قطعة</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">الرصيد الافتتاحي</label>
+              <input type="number" id="inv-form-stock" min="0" step="any" value="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">حد التنبيه</label>
+              <input type="number" id="inv-form-min" min="0" step="any" value="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">سعر الوحدة (ج.م)</label>
+              <input type="number" id="inv-form-cost" min="0" step="any" value="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-6 flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-sm transition">
+                + إضافة خامة
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Raw Materials Table -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-base text-slate-900">📋 قائمة الخامات والأرصدة</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-3 px-3 font-bold">الخامة</th>
+                  <th class="py-3 px-3 font-bold">الرصيد الحالي</th>
+                  <th class="py-3 px-3 font-bold">حد التنبيه</th>
+                  <th class="py-3 px-3 font-bold">آخر سعر وحدة</th>
+                  <th class="py-3 px-3 font-bold">قيمة الرصيد</th>
+                  <th class="py-3 px-3 font-bold">الحالة</th>
+                  <th class="py-3 px-3 font-bold text-center">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="inv-items-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Inventory Movements Log Table -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-900">🧾 سجل حركات المخزن</h3>
+              <p class="text-xs text-slate-500 mt-0.5">يعرض أحدث 100 حركة (توريد، هالك، جرد، واستهلاك بيع).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="inv-log-item-filter" onchange="renderInventoryLogs()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500">
+                <option value="all">كل الخامات</option>
+              </select>
+              <select id="inv-log-type-filter" onchange="renderInventoryLogs()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500">
+                <option value="all">الكل</option>
+                <option value="purchase">توريد</option>
+                <option value="waste">هالك</option>
+                <option value="adjust">جرد</option>
+                <option value="sale">استهلاك بيع</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-right">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-2.5 px-3 font-bold">التاريخ والوقت</th>
+                  <th class="py-2.5 px-3 font-bold">الخامة</th>
+                  <th class="py-2.5 px-3 font-bold">النوع</th>
+                  <th class="py-2.5 px-3 font-bold">التغير في الكمية</th>
+                  <th class="py-2.5 px-3 font-bold">سعر الوحدة</th>
+                  <th class="py-2.5 px-3 font-bold">القيمة</th>
+                  <th class="py-2.5 px-3 font-bold">المسؤول</th>
+                  <th class="py-2.5 px-3 font-bold">ملاحظات</th>
+                </tr>
+              </thead>
+              <tbody id="inv-logs-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -1495,6 +1632,97 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: INVENTORY STOCK MOVEMENT ==================== -->
+  <div id="modal-inv-move" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="inv-move-modal-title" class="font-extrabold text-base">حركة مخزون</h3>
+          <p id="inv-move-modal-subtitle" class="text-xs text-slate-300 mt-0.5">--</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-inv-move')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="submitInvMove(event)" class="p-5 space-y-4">
+        <div id="inv-move-qty-wrap">
+          <label id="inv-move-qty-label" class="block text-xs font-bold text-slate-600 mb-1">الكمية</label>
+          <input type="number" id="inv-move-qty" min="0.0001" step="any" oninput="updateInvMovePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
+        </div>
+
+        <div id="inv-move-cost-wrap" class="space-y-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">إجمالي تكلفة الشراء (ج.م)</label>
+            <input type="number" id="inv-move-total-cost" min="0" step="any" oninput="updateInvMovePreview()" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
+          </div>
+          <div id="inv-move-cost-preview" class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-extrabold text-amber-900">
+            سعر الوحدة الجديد: 0.0000 ج.م / جم
+          </div>
+        </div>
+
+        <div id="inv-move-actual-wrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-600 mb-1">الرصيد الفعلي بعد الجرد</label>
+          <input type="number" id="inv-move-actual" min="0" step="any" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
+        </div>
+
+        <div>
+          <label id="inv-move-note-label" class="block text-xs font-bold text-slate-600 mb-1">ملاحظة / المورد</label>
+          <input type="text" id="inv-move-note" placeholder="اختياري..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="submit" id="inv-move-submit-btn" class="flex-1 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-sm transition">
+            تأكيد العملية
+          </button>
+          <button type="button" onclick="closeModal('modal-inv-move')" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT INVENTORY ITEM ==================== -->
+  <div id="modal-inv-edit" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base">✏️ تعديل بيانات الخامة</h3>
+        <button type="button" onclick="closeModal('modal-inv-edit')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="saveEditInventoryItem(event)" class="p-5 space-y-4">
+        <input type="hidden" id="inv-edit-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">اسم الخامة</label>
+          <input type="text" id="inv-edit-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">الوحدة</label>
+            <select id="inv-edit-unit" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm bg-white outline-none focus:border-amber-500">
+              <option value="جم">جم</option>
+              <option value="مل">مل</option>
+              <option value="قطعة">قطعة</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">حد التنبيه</label>
+            <input type="number" id="inv-edit-min" min="0" step="any" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">سعر الوحدة (ج.م)</label>
+          <input type="number" id="inv-edit-cost" min="0" step="any" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-sm transition">
+            حفظ التعديلات
+          </button>
+          <button type="button" onclick="closeModal('modal-inv-edit')" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
   <div id="modal-confirm" class="fixed inset-0 bg-slate-900/60 z-[75] hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-center">
@@ -1605,6 +1833,8 @@
       currentShift: null,
       closedShifts: [],
       auditLog: [],
+      inventory: [],
+      inventoryLogs: [],
       orderCounter: 1001,
 
       // UI / Session State
@@ -1625,7 +1855,8 @@
       splitDraft: [],
       reportFilterPreset: 'all',
       reportDateFrom: '',
-      reportDateTo: ''
+      reportDateTo: '',
+      pendingInvMove: null
     };
 
     function normalizeUserRecord(u) {
@@ -1662,6 +1893,8 @@
           state.currentShift = parsed.currentShift || null;
           state.closedShifts = parsed.closedShifts || [];
           state.auditLog = parsed.auditLog || [];
+          state.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+          state.inventoryLogs = Array.isArray(parsed.inventoryLogs) ? parsed.inventoryLogs : [];
           state.orderCounter = parsed.orderCounter || 1001;
         } else {
           state.users = DEFAULT_USERS.map(normalizeUserRecord);
@@ -1669,6 +1902,8 @@
           state.menu = [...DEFAULT_MENU];
           state.tables = buildDefaultTables();
           state.modifiers = normalizeModifiers(null);
+          state.inventory = [];
+          state.inventoryLogs = [];
         }
       } catch (e) {
         console.error('Load state error:', e);
@@ -1677,8 +1912,11 @@
         state.menu = [...DEFAULT_MENU];
         state.tables = buildDefaultTables();
         state.modifiers = normalizeModifiers(null);
+        state.inventory = [];
+        state.inventoryLogs = [];
       }
       ensureOrderSlot(state.activeTarget);
+      updateInventoryLowStockBadge();
     }
 
     // ==================== SUPABASE CLOUD DATABASE CONFIG ====================
@@ -1744,6 +1982,8 @@
         currentShift: state.currentShift,
         closedShifts: state.closedShifts,
         auditLog: state.auditLog.slice(0, 250),
+        inventory: state.inventory,
+        inventoryLogs: state.inventoryLogs,
         orderCounter: state.orderCounter,
         _lastClientId: CLIENT_SESSION_ID
       };
@@ -1762,19 +2002,27 @@
       state.currentShift = parsed.currentShift || null;
       state.closedShifts = parsed.closedShifts || [];
       state.auditLog = parsed.auditLog || [];
+      state.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+      state.inventoryLogs = Array.isArray(parsed.inventoryLogs) ? parsed.inventoryLogs : [];
       state.orderCounter = parsed.orderCounter || 1001;
       ensureOrderSlot(state.activeTarget);
+      updateInventoryLowStockBadge();
+      const invView = document.getElementById('view-inventory');
+      if (invView && !invView.classList.contains('hidden')) {
+        renderInventory();
+      }
     }
 
     function refreshCurrentView() {
       populateTableSelect();
       updateOccupiedTablesBadge();
       updateWorkerCountBadges();
+      updateInventoryLowStockBadge();
       if (state.currentUser) {
         const refreshedUser = state.users.find(u => u.id === state.currentUser.id && u.active);
         if (refreshedUser) state.currentUser = refreshedUser;
         applyRoleUI();
-        const tabs = ['pos', 'tables', 'shift', 'menu', 'reports', 'users', 'settings'];
+        const tabs = ['pos', 'tables', 'shift', 'menu', 'inventory', 'reports', 'users', 'settings'];
         const visibleTab = tabs.find(t => {
           const el = document.getElementById(`view-${t}`);
           return el && !el.classList.contains('hidden');
@@ -1783,6 +2031,7 @@
         else if (visibleTab === 'tables') renderTablesGrid();
         else if (visibleTab === 'shift') renderShiftView();
         else if (visibleTab === 'menu') renderMenuManagement();
+        else if (visibleTab === 'inventory') renderInventory();
         else if (visibleTab === 'reports') renderAdminReports();
         else if (visibleTab === 'users') renderUsersManagement();
         else if (visibleTab === 'settings') renderSettingsForm();
@@ -2486,6 +2735,7 @@
       });
       updateShiftHeaderIndicator();
       updateWorkerCountBadges();
+      updateInventoryLowStockBadge();
     }
 
     function updateShiftHeaderIndicator() {
@@ -2557,13 +2807,13 @@
 
     // ==================== NAVIGATION ====================
     function switchTab(tabName) {
-      const adminTabs = ['menu', 'reports', 'users', 'settings'];
+      const adminTabs = ['menu', 'inventory', 'reports', 'users', 'settings'];
       if (adminTabs.includes(tabName) && state.currentUser.role !== 'admin') {
         showToast('هذه الصفحة متاحة للأدمن فقط', 'error');
         return;
       }
 
-      ['pos', 'tables', 'shift', 'menu', 'reports', 'users', 'settings'].forEach(t => {
+      ['pos', 'tables', 'shift', 'menu', 'inventory', 'reports', 'users', 'settings'].forEach(t => {
         document.getElementById(`view-${t}`).classList.add('hidden');
         const btn = document.getElementById(`tab-${t}`);
         if (btn) {
@@ -2583,6 +2833,7 @@
       if (tabName === 'tables') renderTablesGrid();
       if (tabName === 'shift') renderShiftView();
       if (tabName === 'menu') renderMenuManagement();
+      if (tabName === 'inventory') renderInventory();
       if (tabName === 'reports') renderAdminReports();
       if (tabName === 'users') renderUsersManagement();
       if (tabName === 'settings') renderSettingsForm();
@@ -5209,6 +5460,499 @@
       }, true);
     }
 
+    // ==================== INVENTORY & RAW MATERIALS (PHASE 1) ====================
+    function formatInvQty(val) {
+      const num = Number(val || 0);
+      return Number.isInteger(num) ? String(num) : String(Number(num.toFixed(3)));
+    }
+
+    function formatInvUnitCost(val) {
+      return `${Number(val || 0).toFixed(4)} ج.م`;
+    }
+
+    function updateInventoryLowStockBadge() {
+      const badge = document.getElementById('inventory-low-stock-badge');
+      if (!badge) return;
+      const items = Array.isArray(state.inventory) ? state.inventory : [];
+      const lowCount = items.filter(i => Number(i.stock) <= Number(i.minStock)).length;
+      badge.textContent = lowCount;
+      badge.classList.toggle('hidden', lowCount === 0);
+    }
+
+    function renderInventory() {
+      const items = Array.isArray(state.inventory) ? state.inventory : [];
+      const logs = Array.isArray(state.inventoryLogs) ? state.inventoryLogs : [];
+
+      const totalCount = items.length;
+      const lowCount = items.filter(i => Number(i.stock) <= Number(i.minStock)).length;
+      const totalValue = items.reduce((sum, i) => sum + Math.max(0, Number(i.stock) || 0) * (Number(i.unitCost) || 0), 0);
+      const totalWaste = logs
+        .filter(l => l.type === 'waste')
+        .reduce((sum, l) => sum + Math.abs(Number(l.totalValue) || 0), 0);
+
+      const countBadge = document.getElementById('inv-count-badge');
+      if (countBadge) countBadge.textContent = `${totalCount} خامة`;
+
+      const kpiTotal = document.getElementById('inv-kpi-total');
+      if (kpiTotal) kpiTotal.textContent = totalCount;
+
+      const kpiLow = document.getElementById('inv-kpi-low');
+      const kpiLowCard = document.getElementById('inv-kpi-low-card');
+      const kpiLowLabel = document.getElementById('inv-kpi-low-label');
+      if (kpiLow) {
+        kpiLow.textContent = lowCount;
+        kpiLow.className = lowCount > 0 ? 'text-2xl font-black text-rose-600' : 'text-2xl font-black text-slate-900';
+      }
+      if (kpiLowCard) {
+        kpiLowCard.className = lowCount > 0
+          ? 'bg-rose-50 p-4 rounded-2xl border border-rose-300 shadow-sm transition'
+          : 'bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition';
+      }
+      if (kpiLowLabel) {
+        kpiLowLabel.className = lowCount > 0 ? 'text-xs font-bold text-rose-700 mb-1' : 'text-xs font-bold text-slate-500 mb-1';
+      }
+
+      const kpiValue = document.getElementById('inv-kpi-value');
+      if (kpiValue) kpiValue.textContent = formatEGP(totalValue);
+
+      const kpiWaste = document.getElementById('inv-kpi-waste');
+      if (kpiWaste) kpiWaste.textContent = formatEGP(totalWaste);
+
+      updateInventoryLowStockBadge();
+
+      const tbody = document.getElementById('inv-items-tbody');
+      if (tbody) {
+        if (!items.length) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="py-8 text-center text-slate-400 font-bold">
+                لا توجد خامات مسجلة بعد. أضف أول خامة من النموذج أعلاه.
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = items.map(item => {
+            const stock = Number(item.stock) || 0;
+            const minStock = Number(item.minStock) || 0;
+            const unitCost = Number(item.unitCost) || 0;
+            const isLow = stock <= minStock;
+            const rowVal = Math.max(0, stock) * unitCost;
+            const safeId = escapeHtml(String(item.id));
+            return `
+              <tr class="${isLow ? 'bg-rose-50/40' : 'hover:bg-slate-50/70'} transition">
+                <td class="py-3 px-3 font-extrabold text-slate-900">${escapeHtml(item.name)}</td>
+                <td class="py-3 px-3 font-black ${isLow ? 'text-rose-600' : 'text-slate-800'}">
+                  ${formatInvQty(stock)} <span class="text-xs font-bold text-slate-500">${escapeHtml(item.unit)}</span>
+                </td>
+                <td class="py-3 px-3 font-bold text-slate-600">
+                  ${formatInvQty(minStock)} <span class="text-xs text-slate-400">${escapeHtml(item.unit)}</span>
+                </td>
+                <td class="py-3 px-3 font-bold text-slate-700">${formatInvUnitCost(unitCost)}</td>
+                <td class="py-3 px-3 font-extrabold text-emerald-700">${formatEGP(rowVal)}</td>
+                <td class="py-3 px-3">
+                  ${isLow
+                    ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700">قرب يخلص</span>'
+                    : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">متوفر</span>'
+                  }
+                </td>
+                <td class="py-3 px-3">
+                  <div class="flex flex-wrap items-center justify-center gap-1.5">
+                    <button type="button" onclick="openInvMoveModal('${safeId}', 'purchase')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold transition">
+                      ➕ توريد
+                    </button>
+                    <button type="button" onclick="openInvMoveModal('${safeId}', 'waste')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
+                      🗑️ هالك
+                    </button>
+                    <button type="button" onclick="openInvMoveModal('${safeId}', 'adjust')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold transition">
+                      ⚖️ جرد
+                    </button>
+                    <button type="button" onclick="openEditInventoryModal('${safeId}')" title="تعديل" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                      ✏️
+                    </button>
+                    <button type="button" onclick="deleteInventoryItem('${safeId}')" title="حذف" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                      ✕
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      const itemFilter = document.getElementById('inv-log-item-filter');
+      if (itemFilter) {
+        const prevVal = itemFilter.value || 'all';
+        const seen = new Map();
+        items.forEach(i => seen.set(String(i.id), i.name));
+        logs.forEach(l => {
+          if (l.itemId && !seen.has(String(l.itemId))) seen.set(String(l.itemId), l.itemName || String(l.itemId));
+        });
+        let opts = '<option value="all">كل الخامات</option>';
+        seen.forEach((name, id) => {
+          opts += `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`;
+        });
+        itemFilter.innerHTML = opts;
+        itemFilter.value = seen.has(prevVal) ? prevVal : 'all';
+      }
+
+      renderInventoryLogs();
+    }
+
+    function renderInventoryLogs() {
+      const tbody = document.getElementById('inv-logs-tbody');
+      if (!tbody) return;
+      const itemFilterVal = (document.getElementById('inv-log-item-filter')?.value) || 'all';
+      const typeFilterVal = (document.getElementById('inv-log-type-filter')?.value) || 'all';
+      const logs = Array.isArray(state.inventoryLogs) ? state.inventoryLogs : [];
+
+      const filtered = logs
+        .filter(l => (itemFilterVal === 'all' || String(l.itemId) === itemFilterVal))
+        .filter(l => (typeFilterVal === 'all' || l.type === typeFilterVal))
+        .slice(0, 100);
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-6 text-center text-slate-400 font-bold">
+              لا توجد حركات مخزون مطابقة للفلتر المحدد.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const typeBadgeMap = {
+        purchase: '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">توريد</span>',
+        waste: '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800">هالك</span>',
+        adjust: '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">جرد</span>',
+        sale: '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-800">استهلاك بيع</span>'
+      };
+
+      tbody.innerHTML = filtered.map(l => {
+        const delta = Number(l.qtyDelta) || 0;
+        const deltaPrefix = delta > 0 ? '+' : '';
+        const deltaClass = delta > 0 ? 'text-emerald-700' : delta < 0 ? 'text-rose-600' : 'text-slate-500';
+        const valNum = Number(l.totalValue) || 0;
+        const valDisplay = l.type === 'adjust' && valNum < 0
+          ? `-${formatEGP(Math.abs(valNum))}`
+          : formatEGP(Math.abs(valNum));
+        return `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="py-2.5 px-3 text-slate-500 font-medium whitespace-nowrap">${formatDateTime(l.timestamp)}</td>
+            <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(l.itemName)}</td>
+            <td class="py-2.5 px-3">${typeBadgeMap[l.type] || escapeHtml(l.type)}</td>
+            <td class="py-2.5 px-3 font-black ${deltaClass} whitespace-nowrap">${deltaPrefix}${formatInvQty(delta)} ${escapeHtml(l.unit || '')}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-700 whitespace-nowrap">${formatInvUnitCost(l.unitCost)}</td>
+            <td class="py-2.5 px-3 font-extrabold text-slate-800 whitespace-nowrap">${valDisplay}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-600">${escapeHtml(l.user || 'النظام')}</td>
+            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(l.note || '—')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function addInventoryItem(event) {
+      event.preventDefault();
+      const nameEl = document.getElementById('inv-form-name');
+      const unitEl = document.getElementById('inv-form-unit');
+      const stockEl = document.getElementById('inv-form-stock');
+      const minEl = document.getElementById('inv-form-min');
+      const costEl = document.getElementById('inv-form-cost');
+
+      const name = String(nameEl.value || '').trim();
+      const unit = ['جم', 'مل', 'قطعة'].includes(unitEl.value) ? unitEl.value : 'جم';
+      const stock = Math.max(0, Number(stockEl.value) || 0);
+      const minStock = Math.max(0, Number(minEl.value) || 0);
+      const unitCost = Math.max(0, Number(costEl.value) || 0);
+
+      if (!name) {
+        showToast('يرجى إدخال اسم الخامة', 'error');
+        return;
+      }
+
+      const now = Date.now();
+      const newItem = {
+        id: 'inv_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        unit,
+        stock,
+        minStock,
+        unitCost,
+        updatedAt: now
+      };
+
+      state.inventory.push(newItem);
+
+      if (stock > 0) {
+        state.inventoryLogs.unshift({
+          id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          timestamp: now,
+          itemId: newItem.id,
+          itemName: newItem.name,
+          unit: newItem.unit,
+          type: 'purchase',
+          qtyDelta: stock,
+          newStock: stock,
+          unitCost,
+          totalValue: stock * unitCost,
+          user: state.currentUser ? state.currentUser.name : 'النظام',
+          note: 'رصيد افتتاحي'
+        });
+      }
+
+      logAudit('إضافة خامة للمخزن', `إضافة "${name}" برصيد ${formatInvQty(stock)} ${unit} (حد التنبيه: ${formatInvQty(minStock)}، سعر الوحدة: ${formatInvUnitCost(unitCost)})`);
+      saveState();
+
+      nameEl.value = '';
+      stockEl.value = '0';
+      minEl.value = '0';
+      costEl.value = '0';
+      renderInventory();
+      showToast(`تمت إضافة الخامة "${name}" بنجاح`);
+    }
+
+    function openEditInventoryModal(itemId) {
+      const item = state.inventory.find(i => String(i.id) === String(itemId));
+      if (!item) return;
+      document.getElementById('inv-edit-id').value = item.id;
+      document.getElementById('inv-edit-name').value = item.name;
+      document.getElementById('inv-edit-unit').value = ['جم', 'مل', 'قطعة'].includes(item.unit) ? item.unit : 'جم';
+      document.getElementById('inv-edit-min').value = Number(item.minStock) || 0;
+      document.getElementById('inv-edit-cost').value = Number(item.unitCost) || 0;
+      openModal('modal-inv-edit');
+    }
+
+    function saveEditInventoryItem(event) {
+      event.preventDefault();
+      const id = document.getElementById('inv-edit-id').value;
+      const item = state.inventory.find(i => String(i.id) === String(id));
+      if (!item) return;
+
+      const name = String(document.getElementById('inv-edit-name').value || '').trim();
+      const unit = ['جم', 'مل', 'قطعة'].includes(document.getElementById('inv-edit-unit').value) ? document.getElementById('inv-edit-unit').value : 'جم';
+      const minStock = Math.max(0, Number(document.getElementById('inv-edit-min').value) || 0);
+      const unitCost = Math.max(0, Number(document.getElementById('inv-edit-cost').value) || 0);
+
+      if (!name) {
+        showToast('يرجى إدخال اسم الخامة', 'error');
+        return;
+      }
+
+      item.name = name;
+      item.unit = unit;
+      item.minStock = minStock;
+      item.unitCost = unitCost;
+      item.updatedAt = Date.now();
+
+      logAudit('تعديل خامة بالمخزن', `تحديث بيانات "${name}" (الوحدة: ${unit}، حد التنبيه: ${formatInvQty(minStock)}، سعر الوحدة: ${formatInvUnitCost(unitCost)})`);
+      saveState();
+      closeModal('modal-inv-edit');
+      renderInventory();
+      showToast('تم تحديث بيانات الخامة بنجاح');
+    }
+
+    function deleteInventoryItem(itemId) {
+      const item = state.inventory.find(i => String(i.id) === String(itemId));
+      if (!item) return;
+      showConfirm('حذف خامة من المخزن', `هل أنت متأكد من حذف الخامة "${item.name}" نهائياً من قائمة المخزن؟`, () => {
+        state.inventory = state.inventory.filter(i => String(i.id) !== String(itemId));
+        logAudit('حذف خامة من المخزن', `تم حذف الخامة "${item.name}" (آخر رصيد: ${formatInvQty(item.stock)} ${item.unit})`);
+        saveState();
+        renderInventory();
+        showToast(`تم حذف "${item.name}" من المخزن`);
+      });
+    }
+
+    function openInvMoveModal(itemId, mode) {
+      const item = state.inventory.find(i => String(i.id) === String(itemId));
+      if (!item) return;
+      state.pendingInvMove = { itemId: item.id, mode };
+
+      const titleEl = document.getElementById('inv-move-modal-title');
+      const subEl = document.getElementById('inv-move-modal-subtitle');
+      const qtyWrap = document.getElementById('inv-move-qty-wrap');
+      const qtyLabel = document.getElementById('inv-move-qty-label');
+      const qtyInput = document.getElementById('inv-move-qty');
+      const costWrap = document.getElementById('inv-move-cost-wrap');
+      const costInput = document.getElementById('inv-move-total-cost');
+      const actualWrap = document.getElementById('inv-move-actual-wrap');
+      const actualInput = document.getElementById('inv-move-actual');
+      const noteLabel = document.getElementById('inv-move-note-label');
+      const noteInput = document.getElementById('inv-move-note');
+      const submitBtn = document.getElementById('inv-move-submit-btn');
+
+      subEl.textContent = `${item.name} — الرصيد الحالي: ${formatInvQty(item.stock)} ${item.unit}`;
+      qtyInput.value = '';
+      costInput.value = '';
+      actualInput.value = Number(item.stock) || 0;
+      noteInput.value = '';
+
+      if (mode === 'purchase') {
+        titleEl.textContent = '➕ توريد / شراء جديد';
+        qtyWrap.classList.remove('hidden');
+        qtyInput.required = true;
+        qtyLabel.textContent = `الكمية المشتراة (${item.unit})`;
+        costWrap.classList.remove('hidden');
+        actualWrap.classList.add('hidden');
+        actualInput.required = false;
+        noteLabel.textContent = 'ملاحظة / المورد (اختياري)';
+        noteInput.placeholder = 'اسم المورد أو رقم الفاتورة...';
+        noteInput.required = false;
+        submitBtn.className = 'flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition';
+        submitBtn.textContent = 'تأكيد التوريد';
+        updateInvMovePreview();
+      } else if (mode === 'waste') {
+        titleEl.textContent = '🗑️ تسجيل هالك / تالف';
+        qtyWrap.classList.remove('hidden');
+        qtyInput.required = true;
+        qtyLabel.textContent = `الكمية المهدرة (${item.unit})`;
+        costWrap.classList.add('hidden');
+        actualWrap.classList.add('hidden');
+        actualInput.required = false;
+        noteLabel.textContent = 'سبب الهالك (مطلوب)';
+        noteInput.placeholder = 'مثلاً: انتهاء صلاحية، انسكاب، تلف تخزين...';
+        noteInput.required = true;
+        submitBtn.className = 'flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-sm transition';
+        submitBtn.textContent = 'تسجيل الهالك';
+      } else {
+        titleEl.textContent = '⚖️ جرد وتعديل رصيد';
+        qtyWrap.classList.add('hidden');
+        qtyInput.required = false;
+        costWrap.classList.add('hidden');
+        actualWrap.classList.remove('hidden');
+        actualInput.required = true;
+        noteLabel.textContent = 'السبب / ملاحظة';
+        noteInput.placeholder = 'مثلاً: جرد نهاية الأسبوع...';
+        noteInput.required = false;
+        submitBtn.className = 'flex-1 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-sm transition';
+        submitBtn.textContent = 'اعتماد الجرد';
+      }
+
+      openModal('modal-inv-move');
+      setTimeout(() => {
+        (mode === 'adjust' ? actualInput : qtyInput).focus();
+      }, 80);
+    }
+
+    function updateInvMovePreview() {
+      const previewEl = document.getElementById('inv-move-cost-preview');
+      if (!previewEl || !state.pendingInvMove) return;
+      const item = state.inventory.find(i => String(i.id) === String(state.pendingInvMove.itemId));
+      if (!item) return;
+      const qty = Number(document.getElementById('inv-move-qty').value) || 0;
+      const totalCost = Number(document.getElementById('inv-move-total-cost').value) || 0;
+      const nextUnitCost = (qty > 0 && totalCost > 0) ? (totalCost / qty) : (Number(item.unitCost) || 0);
+      previewEl.textContent = `سعر الوحدة الجديد: ${nextUnitCost.toFixed(4)} ج.م / ${item.unit}`;
+    }
+
+    function submitInvMove(event) {
+      event.preventDefault();
+      if (!state.pendingInvMove) return;
+      const { itemId, mode } = state.pendingInvMove;
+      const item = state.inventory.find(i => String(i.id) === String(itemId));
+      if (!item) return;
+
+      const note = String(document.getElementById('inv-move-note').value || '').trim();
+      const actor = state.currentUser ? state.currentUser.name : 'النظام';
+      const now = Date.now();
+
+      if (mode === 'purchase') {
+        const qty = Number(document.getElementById('inv-move-qty').value) || 0;
+        const totalCost = Math.max(0, Number(document.getElementById('inv-move-total-cost').value) || 0);
+        if (qty <= 0) {
+          showToast('يرجى إدخال كمية مشتراة أكبر من صفر', 'error');
+          return;
+        }
+        item.stock = (Number(item.stock) || 0) + qty;
+        if (totalCost > 0) {
+          item.unitCost = totalCost / qty;
+        }
+        item.updatedAt = now;
+        const logTotalVal = totalCost > 0 ? totalCost : qty * (Number(item.unitCost) || 0);
+        state.inventoryLogs.unshift({
+          id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          timestamp: now,
+          itemId: item.id,
+          itemName: item.name,
+          unit: item.unit,
+          type: 'purchase',
+          qtyDelta: qty,
+          newStock: item.stock,
+          unitCost: item.unitCost,
+          totalValue: logTotalVal,
+          user: actor,
+          note
+        });
+        logAudit('توريد مخزن', `توريد +${formatInvQty(qty)} ${item.unit} من "${item.name}" بتكلفة ${formatEGP(logTotalVal)} (سعر الوحدة: ${formatInvUnitCost(item.unitCost)})${note ? ' — ' + note : ''}`);
+        saveState();
+        showToast(`تم توريد ${formatInvQty(qty)} ${item.unit} إلى "${item.name}"`);
+      } else if (mode === 'waste') {
+        const qty = Number(document.getElementById('inv-move-qty').value) || 0;
+        if (qty <= 0) {
+          showToast('يرجى إدخال الكمية المهدرة أكبر من صفر', 'error');
+          return;
+        }
+        if (!note) {
+          showToast('يرجى كتابة سبب الهالك', 'error');
+          return;
+        }
+        item.stock = Math.max(0, (Number(item.stock) || 0) - qty);
+        item.updatedAt = now;
+        const wasteValue = qty * (Number(item.unitCost) || 0);
+        state.inventoryLogs.unshift({
+          id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          timestamp: now,
+          itemId: item.id,
+          itemName: item.name,
+          unit: item.unit,
+          type: 'waste',
+          qtyDelta: -qty,
+          newStock: item.stock,
+          unitCost: item.unitCost,
+          totalValue: wasteValue,
+          user: actor,
+          note
+        });
+        logAudit('تسجيل هالك مخزن', `هالك -${formatInvQty(qty)} ${item.unit} من "${item.name}" بقيمة ${formatEGP(wasteValue)} — السبب: ${note}`);
+        saveState();
+        showToast(`تم تسجيل هالك ${formatInvQty(qty)} ${item.unit} من "${item.name}"`);
+      } else {
+        const rawActual = document.getElementById('inv-move-actual').value;
+        const actualStock = Number(rawActual);
+        if (rawActual === '' || isNaN(actualStock) || actualStock < 0) {
+          showToast('يرجى إدخال رصيد فعلي صحيح (0 أو أكثر)', 'error');
+          return;
+        }
+        const prevStock = Number(item.stock) || 0;
+        const diff = actualStock - prevStock;
+        item.stock = actualStock;
+        item.updatedAt = now;
+        const diffValue = diff * (Number(item.unitCost) || 0);
+        state.inventoryLogs.unshift({
+          id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          timestamp: now,
+          itemId: item.id,
+          itemName: item.name,
+          unit: item.unit,
+          type: 'adjust',
+          qtyDelta: diff,
+          newStock: item.stock,
+          unitCost: item.unitCost,
+          totalValue: diffValue,
+          user: actor,
+          note
+        });
+        logAudit('جرد وتعديل مخزن', `جرد "${item.name}" من ${formatInvQty(prevStock)} إلى ${formatInvQty(actualStock)} ${item.unit} (الفرق: ${diff > 0 ? '+' : ''}${formatInvQty(diff)})${note ? ' — ' + note : ''}`);
+        saveState();
+        showToast(`تم اعتماد الجرد لـ "${item.name}"`);
+      }
+
+      state.pendingInvMove = null;
+      closeModal('modal-inv-move');
+      renderInventory();
+    }
+
     // ==================== INIT ====================
     function updateClock() {
       const el = document.getElementById('live-clock');
@@ -5223,6 +5967,7 @@
       updateClock();
       setInterval(updateClock, 30000);
       updateOccupiedTablesBadge();
+      updateInventoryLowStockBadge();
       renderLoginScreen();
       loadCloudState();
       initCloudRealtime();
