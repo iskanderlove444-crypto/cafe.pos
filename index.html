@@ -97,227 +97,178 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
 
-  <!-- ==================== 1. FULL-SCREEN LOGIN / SIGN-UP SCREEN ==================== -->
+  <!-- ==================== 1. FULL-SCREEN LOGIN SCREEN (PHONE + PASSWORD) ==================== -->
   <div id="login-screen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-coffee-900 to-slate-900 flex items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="max-w-4xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 my-auto">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden my-auto border border-slate-200/80">
 
-      <!-- Right Side: Account Selection & Branding -->
-      <div class="md:col-span-6 bg-slate-900 text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-coffee-700 flex items-center justify-center text-2xl shadow-lg">
-                ☕
-              </div>
-              <div>
-                <h1 id="login-cafe-name" class="text-xl sm:text-2xl font-black text-white">كافيه الأصالة</h1>
-                <p class="text-xs text-amber-400 font-bold">نظام نقاط البيع والإدارة المتكامل</p>
-              </div>
-            </div>
-
-            <!-- Dedicated Worker Accounts Setup Icon Button -->
-            <button
-              type="button"
-              onclick="openWorkerSetupFromLogin()"
-              title="إعداد حسابات العمال (الاسم والعمر)"
-              class="group relative w-11 h-11 rounded-2xl bg-amber-500/15 hover:bg-amber-500 border border-amber-500/40 text-amber-400 hover:text-slate-950 flex items-center justify-center transition shadow-md shrink-0"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-              </svg>
-              <span id="login-pending-workers-dot" class="hidden absolute -top-1 -left-1 w-4 h-4 rounded-full bg-emerald-500 text-[10px] font-black text-white flex items-center justify-center">0</span>
-            </button>
-          </div>
-
-          <div class="pt-2">
-            <div class="flex items-center justify-between mb-3">
-              <p class="text-xs font-bold text-slate-400">اختر حساب المستخدم للدخول:</p>
-              <button type="button" onclick="openWorkerSetupFromLogin()" class="text-[11px] font-extrabold text-amber-400 hover:text-amber-300 flex items-center gap-1 transition">
-                <span>👷</span> إعداد حسابات العمال
-              </button>
-            </div>
-            <div id="login-users-list" class="grid grid-cols-1 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
-          </div>
+      <!-- Branding Header -->
+      <div class="bg-slate-900 text-white p-6 text-center space-y-2.5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-500 to-coffee-700 flex items-center justify-center text-3xl shadow-lg">
+          ☕
         </div>
-
+        <div>
+          <h1 id="login-cafe-name" class="text-xl sm:text-2xl font-black text-white tracking-tight">ISKANDER'S CAFE</h1>
+          <p class="text-xs text-amber-400 font-bold mt-0.5">نظام نقاط البيع والإدارة المتكامل</p>
+        </div>
       </div>
 
-      <!-- Left Side: Sign In (PIN / Phone-Email Password) & Worker Sign Up -->
-      <div class="md:col-span-6 p-6 sm:p-8 flex flex-col justify-center bg-white space-y-4">
+      <!-- Body -->
+      <div class="p-6 sm:p-7 space-y-5 bg-white">
 
-        <!-- Main Mode Tabs: Sign In vs Worker Sign Up -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100">
-          <button type="button" id="auth-tab-signin" onclick="switchLoginMode('signin')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-sm transition">
-            🔓 تسجيل الدخول
-          </button>
-          <button type="button" id="auth-tab-signup" onclick="switchLoginMode('signup')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition">
-            👷 تسجيل عامل جديد
+        <!-- One-Time Legacy Admin Migration Banner -->
+        <div id="legacy-migration-banner" class="hidden rounded-2xl bg-amber-50 border-2 border-amber-300 p-3.5 space-y-2">
+          <div class="flex items-start gap-2.5">
+            <span class="text-lg shrink-0">⚠️</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-black text-amber-900">ترقية حساب الأدمن للدخول بالتليفون وكلمة المرور</p>
+              <p class="text-[11px] font-semibold text-amber-800 mt-0.5">يوجد حساب أدمن يعمل بالرمز السري القديم (PIN). قم بترقيته الآن لتفعيل الدخول الآمن.</p>
+            </div>
+          </div>
+          <button type="button" id="btn-toggle-legacy-migration" onclick="toggleLegacyMigrationMode()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow-sm transition">
+            🔄 ترقية حساب الأدمن الآن
           </button>
         </div>
 
-        <!-- ===== PANEL A: SIGN IN ===== -->
-        <div id="login-panel-signin" class="space-y-4">
-          <div class="text-center space-y-1">
-            <p class="text-xs font-bold text-slate-400">تسجيل الدخول بحساب</p>
-            <h2 id="login-selected-user-name" class="text-xl font-black text-slate-900">الأدمن (المدير)</h2>
-            <div class="flex items-center justify-center gap-2">
-              <span id="login-selected-user-role" class="inline-block text-xs font-extrabold px-3 py-0.5 rounded-full bg-amber-100 text-amber-800">أدمن</span>
-              <span id="login-selected-user-age" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600"></span>
-            </div>
-          </div>
-
-          <!-- Sign-In Method Sub-Switch -->
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="signin-method-pin" onclick="switchSignInMethod('pin')" class="py-2 rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-900 transition">
-              🔢 الرمز السري (PIN)
-            </button>
-            <button type="button" id="signin-method-password" onclick="switchSignInMethod('password')" class="py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 transition">
-              📱 هاتف / إيميل وكلمة مرور
-            </button>
-          </div>
-
-          <!-- Sub-Panel 1: Touch PIN Keypad -->
-          <div id="signin-pin-box" class="space-y-3">
-            <div class="space-y-1.5">
-              <input
-                type="password"
-                id="login-pin-input"
-                maxlength="6"
-                inputmode="numeric"
-                placeholder="أدخل الرمز السري (PIN)"
-                onkeydown="if(event.key==='Enter') attemptLogin()"
-                class="w-full text-center tracking-[0.6em] text-2xl font-black py-3 px-4 rounded-2xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-slate-900"
-              />
-              <p id="login-error-msg" class="text-center text-xs font-bold text-rose-600 min-h-[1rem]"></p>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2" dir="ltr">
-              <button type="button" onclick="appendLoginPin('1')" class="py-3 rounded-2xl bg-slate-100 hover:bg-amber-100 active:scale-95 text-xl font-black text-slate-800 transition">1</button>
-              <button type="button" onclick="appendLoginPin('2')" class="py-3 rounded-2xl bg-slate-100 hover:bg-amber-100 active:scale-95 text-xl font-black text-slate-800 transition">2</button>
-              <button type="button" onclick="appendLoginPin('3')" class="py-3 rounded-2xl bg-slate-100 hover:bg-amber-100 active:scale-95 text-xl font-black text-slate-800 transition">3</button>
-              <button type="button" onclick="appendLoginPin('4')" class="py-3 rounded-2xl bg-slate-100 hover:bg-amber-100 active:scale-95 text-xl font-black text-slate-800 transition">4</button>
-              <button type="button" onclick="appendLoginPin('5')" class="py-3 rounded-2xl bg-slate-100 hover:bg-amber-100 active:scale-95 text-xl font-black text-slate-800 transition">5</button>
-              <button type="button" onclick="appendLoginPin('6')" class="py-3 rounded-2xl bg-slate-100 hover:bg-amber-100 active:scale-95 text-xl font-black text-slate-800 transition">6</button>
-              <button type="button" onclick="appendLoginPin('7')" class="py-3 rounded-2xl bg-slate-100 hover:bg-amber-100 active:scale-95 text-xl font-black text-slate-800 transition">7</button>
-              <button type="button" onclick="appendLoginPin('8')" class="py-3 rounded-2xl bg-slate-100 hover:bg-amber-100 active:scale-95 text-xl font-black text-slate-800 transition">8</button>
-              <button type="button" onclick="appendLoginPin('9')" class="py-3 rounded-2xl bg-slate-100 hover:bg-amber-100 active:scale-95 text-xl font-black text-slate-800 transition">9</button>
-              <button type="button" onclick="clearLoginPin()" class="py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-sm font-extrabold text-rose-600 transition">مسح</button>
-              <button type="button" onclick="appendLoginPin('0')" class="py-3 rounded-2xl bg-slate-100 hover:bg-amber-100 active:scale-95 text-xl font-black text-slate-800 transition">0</button>
-              <button type="button" onclick="backspaceLoginPin()" class="py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-lg font-black text-slate-700 transition">⌫</button>
-            </div>
-
-            <button type="button" onclick="attemptLogin()" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-amber-600 to-coffee-700 hover:from-amber-700 hover:to-coffee-800 text-white font-extrabold text-base shadow-lg transition">
-              🔓 دخول للسيستم
-            </button>
-          </div>
-
-          <!-- Sub-Panel 2: Phone / Email + Password Login -->
-          <form id="signin-password-box" onsubmit="attemptCredentialLogin(event)" class="hidden space-y-3.5 pt-1">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف أو البريد الإلكتروني</label>
-              <input
-                type="text"
-                id="login-identifier-input"
-                required
-                dir="ltr"
-                placeholder="01012345678 أو worker@email.com"
-                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-sm font-bold text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
-              <div class="relative">
-                <input
-                  type="password"
-                  id="login-password-input"
-                  required
-                  placeholder="أدخل كلمة المرور"
-                  class="w-full px-4 py-3 pl-11 rounded-2xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-sm font-bold text-slate-900"
-                />
-                <button type="button" onclick="togglePasswordVisibility('login-password-input', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-sm font-bold" title="إظهار / إخفاء">👁️</button>
-              </div>
-            </div>
-
-            <p id="login-cred-error-msg" class="text-center text-xs font-bold text-rose-600 min-h-[1rem]"></p>
-
-            <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-amber-600 to-coffee-700 hover:from-amber-700 hover:to-coffee-800 text-white font-extrabold text-base shadow-lg transition">
-              🔓 تسجيل الدخول بالهاتف / الإيميل
-            </button>
-
-            <p class="text-center text-xs text-slate-500 font-semibold">
-              ليس لديك كلمة مرور بعد؟
-              <button type="button" onclick="switchLoginMode('signup')" class="text-amber-700 hover:underline font-extrabold">أكمل تسجيل حسابك الآن</button>
-            </p>
-          </form>
-        </div>
-
-        <!-- ===== PANEL B: WORKER SIGN UP ===== -->
-        <form id="login-panel-signup" onsubmit="completeWorkerSignup(event)" class="hidden space-y-3">
-          <div class="text-center space-y-0.5">
-            <h2 class="text-lg font-black text-slate-900">تسجيل حساب عامل</h2>
-            <p class="text-xs text-slate-500 font-semibold">سجّل برقم الهاتف أو البريد الإلكتروني واختر كلمة مرورك</p>
-          </div>
-
-          <!-- Pre-created pending worker picker (shown when admin pre-created workers) -->
-          <div id="signup-pending-worker-wrap" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-1.5">
-            <label class="block text-xs font-extrabold text-amber-900">📋 اختر اسمك (إذا أضافك المدير مسبقاً):</label>
-            <select id="signup-pending-worker-select" onchange="onSelectPendingWorker()" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-amber-500"></select>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="col-span-2">
-              <label class="block text-xs font-bold text-slate-600 mb-1">اسم العامل</label>
-              <input type="text" id="signup-name" required placeholder="الاسم الكامل" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none text-sm font-bold text-slate-900 bg-slate-50" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">العمر</label>
-              <input type="number" id="signup-age" required min="14" max="90" placeholder="24" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none text-sm font-bold text-center text-slate-900 bg-slate-50" />
-            </div>
-          </div>
-
-          <!-- Choose Phone or Email -->
+        <!-- ===== PANEL A: PHONE + PASSWORD LOGIN ===== -->
+        <form id="login-panel-signin" onsubmit="attemptPhonePasswordLogin(event)" class="space-y-4">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1.5">طريقة التسجيل:</label>
-            <div class="grid grid-cols-2 gap-2 mb-2">
-              <button type="button" id="signup-contact-type-phone" onclick="setSignupContactType('phone')" class="py-2 rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-900 transition">
-                📱 رقم الهاتف
-              </button>
-              <button type="button" id="signup-contact-type-email" onclick="setSignupContactType('email')" class="py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 transition">
-                📧 البريد الإلكتروني
-              </button>
-            </div>
+            <label for="login-phone-input" class="block text-xs font-extrabold text-slate-700 mb-1.5">رقم التليفون</label>
             <input
               type="tel"
-              id="signup-contact"
+              id="login-phone-input"
+              required
+              dir="ltr"
+              autocomplete="tel"
+              placeholder="01012345678"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-sm font-bold text-slate-900 text-left"
+            />
+          </div>
+
+          <div>
+            <label for="login-password-input" class="block text-xs font-extrabold text-slate-700 mb-1.5">كلمة المرور</label>
+            <div class="relative">
+              <input
+                type="password"
+                id="login-password-input"
+                required
+                autocomplete="current-password"
+                placeholder="أدخل كلمة المرور"
+                class="w-full px-4 py-3 pl-11 rounded-2xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-sm font-bold text-slate-900"
+              />
+              <button type="button" onclick="togglePasswordVisibility('login-password-input', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-base font-bold" title="إظهار / إخفاء">👁️</button>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" id="login-remember-phone" class="w-4 h-4 rounded accent-amber-600" />
+            <span class="text-xs font-bold text-slate-600">تذكر رقم التليفون على هذا الجهاز</span>
+          </label>
+
+          <p id="login-error-msg" class="text-center text-xs font-bold text-rose-600 min-h-[1rem]"></p>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-amber-600 to-coffee-700 hover:from-amber-700 hover:to-coffee-800 text-white font-extrabold text-base shadow-lg transition">
+            🔐 تسجيل الدخول
+          </button>
+
+          <p class="text-center text-xs text-slate-400 font-semibold pt-0.5">
+            نسيت كلمة المرور؟ تواصل مع الأدمن لإعادة التعيين
+          </p>
+        </form>
+
+        <!-- ===== PANEL B: ONE-TIME LEGACY ADMIN MIGRATION ===== -->
+        <form id="login-panel-migration" onsubmit="submitLegacyAdminMigration(event)" class="hidden space-y-3.5">
+          <div class="text-center space-y-1 pb-1 border-b border-slate-100">
+            <h2 class="text-base font-black text-slate-900">ترقية حساب الأدمن للدخول بالتليفون وكلمة المرور</h2>
+            <p class="text-[11px] text-slate-500 font-semibold">أدخل الرمز السري القديم للأدمن ثم حدّد بيانات الدخول الجديدة</p>
+          </div>
+
+          <div>
+            <label for="migrate-legacy-pin" class="block text-xs font-bold text-slate-600 mb-1">الرمز السري القديم للأدمن (PIN) *</label>
+            <input
+              type="password"
+              id="migrate-legacy-pin"
+              required
+              maxlength="6"
+              inputmode="numeric"
+              dir="ltr"
+              placeholder="••••"
+              class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-center tracking-[0.4em] text-base font-black text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label for="migrate-phone" class="block text-xs font-bold text-slate-600 mb-1">رقم التليفون *</label>
+            <input
+              type="tel"
+              id="migrate-phone"
               required
               dir="ltr"
               placeholder="01012345678"
-              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none text-sm font-bold text-slate-900 bg-slate-50"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-sm font-bold text-slate-900 text-left"
             />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور (اختيارك)</label>
+              <label for="migrate-email" class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني (اختياري)</label>
+              <input
+                type="email"
+                id="migrate-email"
+                dir="ltr"
+                placeholder="admin@cafe.com"
+                class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-xs font-bold text-slate-900 text-left"
+              />
+            </div>
+            <div>
+              <label for="migrate-job-title" class="block text-xs font-bold text-slate-600 mb-1">المسمى / الشيفت (اختياري)</label>
+              <input
+                type="text"
+                id="migrate-job-title"
+                placeholder="مدير الكافيه"
+                class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-xs font-bold text-slate-900"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="migrate-password" class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور الجديدة *</label>
               <div class="relative">
-                <input type="password" id="signup-password" required minlength="4" placeholder="4 أحرف فأكثر" class="w-full px-3.5 py-2.5 pl-9 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none text-sm font-bold text-slate-900 bg-slate-50" />
-                <button type="button" onclick="togglePasswordVisibility('signup-password', this)" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">👁️</button>
+                <input
+                  type="password"
+                  id="migrate-password"
+                  required
+                  minlength="6"
+                  placeholder="6 أحرف فأكثر"
+                  class="w-full px-3 py-2.5 pl-9 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-xs font-bold text-slate-900"
+                />
+                <button type="button" onclick="togglePasswordVisibility('migrate-password', this)" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">👁️</button>
               </div>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">تأكيد كلمة المرور</label>
+              <label for="migrate-password-confirm" class="block text-xs font-bold text-slate-600 mb-1">تأكيد كلمة المرور *</label>
               <div class="relative">
-                <input type="password" id="signup-password-confirm" required minlength="4" placeholder="أعد كتابة كلمة المرور" class="w-full px-3.5 py-2.5 pl-9 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none text-sm font-bold text-slate-900 bg-slate-50" />
-                <button type="button" onclick="togglePasswordVisibility('signup-password-confirm', this)" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">👁️</button>
+                <input
+                  type="password"
+                  id="migrate-password-confirm"
+                  required
+                  minlength="6"
+                  placeholder="أعد كتابة كلمة المرور"
+                  class="w-full px-3 py-2.5 pl-9 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-xs font-bold text-slate-900"
+                />
+                <button type="button" onclick="togglePasswordVisibility('migrate-password-confirm', this)" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">👁️</button>
               </div>
             </div>
           </div>
 
-          <p id="signup-error-msg" class="text-center text-xs font-bold text-rose-600 min-h-[1rem]"></p>
+          <p id="migrate-error-msg" class="text-center text-xs font-bold text-rose-600 min-h-[1rem]"></p>
 
           <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-sm shadow-lg transition">
-            ✅ إتمام التسجيل والدخول للسيستم
+            ✅ حفظ الترقية والدخول للنظام
+          </button>
+
+          <button type="button" onclick="toggleLegacyMigrationMode(false)" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            العودة لشاشة تسجيل الدخول
           </button>
         </form>
       </div>
@@ -333,7 +284,7 @@
 
         <!-- Brand & Current User Info -->
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-coffee-700 flex items-center justify-center text-xl shadow">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-coffee-700 flex items-center justify-center text-xl shadow shrink-0">
             ☕
           </div>
           <div>
@@ -346,9 +297,17 @@
                 ☁️ جاري الاتصال...
               </span>
             </div>
-            <div class="flex items-center gap-2 text-xs text-slate-300 mt-0.5">
-              <span id="header-user-name" class="font-bold text-white">--</span>
-              <span id="header-user-role" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">أدمن</span>
+            <div class="flex items-center gap-2 text-xs text-slate-300 mt-1">
+              <button
+                type="button"
+                onclick="openProfileModal()"
+                title="ملفي الشخصي"
+                class="group flex items-center gap-2 rounded-full bg-slate-800/80 hover:bg-slate-700/90 border border-slate-700 hover:border-amber-500/60 pl-2.5 pr-1 py-0.5 transition"
+              >
+                <span id="header-user-avatar" class="w-6 h-6 rounded-full bg-amber-500 text-slate-950 font-black text-[10px] flex items-center justify-center overflow-hidden shrink-0">أ</span>
+                <span id="header-user-name" class="font-bold text-white group-hover:text-amber-300 transition">--</span>
+                <span id="header-user-role" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">أدمن</span>
+              </button>
               <span id="live-clock" class="hidden md:inline text-slate-400">--:--</span>
             </div>
           </div>
@@ -385,17 +344,17 @@
             <span>⚙️</span> الإعدادات
           </button>
 
-          <!-- Dedicated Worker Account Setup Icon -->
+          <!-- Quick Shortcut to Users Management -->
           <button
-            onclick="openWorkerSetupModal()"
+            onclick="switchTab('users')"
             id="btn-header-worker-icon"
-            title="إعداد حسابات العمال (الاسم والعمر)"
+            title="إدارة حسابات العمال والمستخدمين"
             class="admin-only relative whitespace-nowrap px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-gradient-to-l from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow transition flex items-center gap-1.5"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
               <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
             </svg>
-            <span>إعداد عامل</span>
+            <span>إضافة مستخدم</span>
             <span id="header-workers-count-badge" class="bg-slate-950 text-amber-400 text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
           </button>
 
@@ -1022,6 +981,7 @@
       <!-- ==================== TAB 6: WORKERS & USERS MANAGEMENT (ADMIN ONLY) ==================== -->
       <section id="view-users" class="hidden space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Create / Edit User Form -->
           <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
@@ -1030,83 +990,97 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                   </svg>
                 </span>
-                <span>إعداد حساب عامل جديد</span>
+                <span id="user-form-heading">إضافة مستخدم / عامل جديد</span>
               </h2>
+              <button type="button" id="user-form-cancel-btn" onclick="resetUserAccountForm()" class="hidden text-xs font-extrabold text-rose-600 hover:underline">إلغاء التعديل</button>
             </div>
 
-            <form onsubmit="addUserAccount(event)" class="space-y-3">
-              <div class="grid grid-cols-3 gap-2.5">
-                <div class="col-span-2">
-                  <label class="block text-xs font-bold text-slate-600 mb-1">اسم العامل الكامل *</label>
-                  <input type="text" id="new-user-name" required placeholder="مثلاً: أحمد محمد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-amber-500" />
+            <form id="user-account-form" onsubmit="saveUserAccountForm(event)" class="space-y-3">
+              <input type="hidden" id="user-edit-id" value="" />
+              <input type="hidden" id="user-form-avatar-data" value="" />
+
+              <!-- Avatar Upload -->
+              <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div id="user-form-avatar-preview" class="w-14 h-14 rounded-full bg-slate-200 text-slate-600 font-black text-lg flex items-center justify-center overflow-hidden shrink-0 border-2 border-white shadow-sm">👤</div>
+                <div class="flex-1 min-w-0 space-y-1.5">
+                  <p class="text-xs font-extrabold text-slate-700">الصورة الشخصية (اختياري)</p>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <input type="file" id="user-form-avatar-input" accept="image/*" onchange="handleAdminUserAvatarChange(event)" class="hidden" />
+                    <button type="button" onclick="document.getElementById('user-form-avatar-input').click()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-amber-50 text-slate-700 text-[11px] font-extrabold transition">📷 رفع صورة</button>
+                    <button type="button" id="user-form-avatar-remove-btn" onclick="clearAdminUserAvatar()" class="hidden px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-extrabold transition">حذف الصورة</button>
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">العمر *</label>
-                  <input type="number" id="new-user-age" required min="14" max="90" placeholder="24" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-center outline-none focus:border-amber-500" />
-                </div>
+              </div>
+
+              <div>
+                <label for="user-form-name" class="block text-xs font-bold text-slate-600 mb-1">الاسم الكامل *</label>
+                <input type="text" id="user-form-name" required placeholder="مثلاً: أحمد محمد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
               </div>
 
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">الصلاحية</label>
-                  <select id="new-user-role" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none focus:border-amber-500">
-                    <option value="cashier">عامل / كاشير</option>
-                    <option value="admin">أدمن (مدير)</option>
+                  <label for="user-form-role" class="block text-xs font-bold text-slate-600 mb-1">الصلاحية *</label>
+                  <select id="user-form-role" onchange="toggleUserFormAdminFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none focus:border-amber-500">
+                    <option value="cashier">كاشير</option>
+                    <option value="admin">أدمن</option>
                   </select>
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">PIN سريع (اختياري)</label>
-                  <input type="text" id="new-user-pin" pattern="[0-9]{4,6}" maxlength="6" placeholder="مثلاً 1122" dir="ltr" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold outline-none focus:border-amber-500" />
+                  <label for="user-form-active" class="block text-xs font-bold text-slate-600 mb-1">حالة الحساب</label>
+                  <select id="user-form-active" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none focus:border-amber-500">
+                    <option value="true">نشط</option>
+                    <option value="false">موقوف</option>
+                  </select>
                 </div>
               </div>
 
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-                <p class="text-[11px] font-extrabold text-slate-600">بيانات التسجيل (اختياري — أو يتركها المدير ليكملها العامل عند التسجيل):</p>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-500 mb-1">رقم الهاتف</label>
-                  <input type="tel" id="new-user-phone" dir="ltr" placeholder="01012345678" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-500 mb-1">البريد الإلكتروني</label>
-                  <input type="email" id="new-user-email" dir="ltr" placeholder="worker@email.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-500 mb-1">كلمة المرور</label>
-                  <input type="password" id="new-user-password" minlength="4" placeholder="كلمة المرور (4 أحرف فأكثر)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
+              <div>
+                <label for="user-form-job-title" class="block text-xs font-bold text-slate-600 mb-1">المسمى / الشيفت (اختياري)</label>
+                <input type="text" id="user-form-job-title" placeholder="مثلاً: مدير الكافيه، كاشير صباحي، كاشير مسائي" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-amber-500" />
+              </div>
+
+              <div>
+                <label for="user-form-phone" class="block text-xs font-bold text-slate-600 mb-1">رقم التليفون *</label>
+                <input type="tel" id="user-form-phone" required dir="ltr" placeholder="01012345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-left outline-none focus:border-amber-500" />
+              </div>
+
+              <div>
+                <label for="user-form-email" class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني (اختياري)</label>
+                <input type="email" id="user-form-email" dir="ltr" placeholder="staff@cafe.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-left outline-none focus:border-amber-500" />
+              </div>
+
+              <div>
+                <label for="user-form-password" id="user-form-password-label" class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور *</label>
+                <div class="relative">
+                  <input type="password" id="user-form-password" minlength="6" placeholder="6 أحرف فأكثر" class="w-full px-3.5 py-2.5 pl-10 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-amber-500" />
+                  <button type="button" onclick="togglePasswordVisibility('user-form-password', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">👁️</button>
                 </div>
               </div>
 
-              <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-sm transition">
-                + إنشاء حساب العامل
+              <div id="user-form-approval-pin-wrap" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+                <label for="user-form-approval-pin" id="user-form-pin-label" class="block text-xs font-extrabold text-amber-900">رمز الموافقة السريع - 4 أرقام (للأدمن)</label>
+                <input type="password" id="user-form-approval-pin" maxlength="4" inputmode="numeric" dir="ltr" placeholder="مثلاً 1234" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm font-mono font-black text-center tracking-[0.4em] outline-none focus:border-amber-500" />
+                <p class="text-[11px] font-semibold text-amber-800">يُستخدم للموافقات السريعة داخل الوردية فقط (إلغاء فاتورة، ضيافة، خصم).</p>
+              </div>
+
+              <button type="submit" id="user-form-submit-btn" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-sm transition">
+                + إنشاء الحساب
               </button>
             </form>
           </div>
 
+          <!-- Users List / Cards -->
           <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-lg font-extrabold text-slate-900">حسابات العمال والمستخدمين</h2>
-              <button onclick="openWorkerSetupModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow-sm transition flex items-center gap-1.5">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                </svg>
-                <span>إعداد سريع لحساب عامل</span>
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">حسابات العمال والمستخدمين</h2>
+                <p id="users-manage-summary" class="text-xs font-semibold text-slate-500 mt-0.5"></p>
+              </div>
+              <button type="button" onclick="resetUserAccountForm(); document.getElementById('user-form-name').focus();" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow-sm transition">
+                + مستخدم جديد
               </button>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-right">
-                <thead>
-                  <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                    <th class="py-3 px-3 font-bold">الاسم والعمر</th>
-                    <th class="py-3 px-3 font-bold">الهاتف / الإيميل</th>
-                    <th class="py-3 px-3 font-bold">الصلاحية</th>
-                    <th class="py-3 px-3 font-bold">كلمة المرور / PIN</th>
-                    <th class="py-3 px-3 font-bold">الحالة</th>
-                    <th class="py-3 px-3 font-bold text-center">إجراء</th>
-                  </tr>
-                </thead>
-                <tbody id="users-manage-tbody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
+            <div id="users-manage-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
         </div>
       </section>
@@ -1360,116 +1334,157 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: WORKER ACCOUNT SETUP (ICON MODAL) ==================== -->
-  <div id="modal-worker-setup" class="fixed inset-0 bg-slate-900/70 z-[60] hidden items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+  <!-- ==================== MODAL: USER PROFILE (#modal-profile) ==================== -->
+  <div id="modal-profile" class="fixed inset-0 bg-slate-900/70 z-[65] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
       <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center shadow">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-            </svg>
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center text-lg font-black shadow">👤</div>
           <div>
-            <h3 class="font-extrabold text-base">إعداد حسابات العمال</h3>
-            <p class="text-[11px] text-amber-300 font-semibold">أضف العامل بالاسم والعمر، ويمكنه التسجيل بالهاتف أو الإيميل وكلمة مرور يختارها</p>
+            <h3 class="font-extrabold text-base">ملفي الشخصي</h3>
+            <p class="text-[11px] text-amber-300 font-semibold">إدارة الصورة الشخصية وبيانات الحساب والأمان</p>
           </div>
         </div>
-        <button onclick="closeModal('modal-worker-setup')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
+        <button type="button" onclick="closeModal('modal-profile')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5">
-        <!-- Setup New Worker Form -->
-        <form id="worker-setup-form" onsubmit="saveWorkerSetupForm(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3.5">
-          <input type="hidden" id="worker-edit-id" value="" />
-          <div class="flex items-center justify-between">
-            <h4 id="worker-form-title" class="font-extrabold text-sm text-slate-900">👷 إضافة عامل جديد</h4>
-            <button type="button" id="worker-cancel-edit-btn" onclick="resetWorkerSetupForm()" class="hidden text-xs font-bold text-rose-600 hover:underline">إلغاء التعديل</button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div class="sm:col-span-6">
-              <label class="block text-xs font-bold text-slate-600 mb-1">اسم العامل الكامل *</label>
-              <input type="text" id="worker-name" required placeholder="مثلاً: محمد خالد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold outline-none focus:border-amber-500" />
-            </div>
-            <div class="sm:col-span-3">
-              <label class="block text-xs font-bold text-slate-600 mb-1">العمر *</label>
-              <input type="number" id="worker-age" required min="14" max="90" placeholder="23" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-center outline-none focus:border-amber-500" />
-            </div>
-            <div class="sm:col-span-3">
-              <label class="block text-xs font-bold text-slate-600 mb-1">الصلاحية</label>
-              <select id="worker-role" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold outline-none focus:border-amber-500">
-                <option value="cashier">عامل / كاشير</option>
-                <option value="admin">أدمن / مدير</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Toggle: Self Sign-up vs Pre-set Credentials -->
-          <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
-            <label class="flex items-center gap-2.5 cursor-pointer">
-              <input type="checkbox" id="worker-self-signup-toggle" checked onchange="toggleWorkerCredFields()" class="w-4 h-4 accent-amber-600" />
-              <span class="text-xs font-extrabold text-slate-800">ترك العامل يكمل التسجيل بنفسه (برقم الهاتف أو البريد الإلكتروني وكلمة مرور من اختياره)</span>
-            </label>
-
-            <div id="worker-direct-creds-fields" class="hidden pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">رقم الهاتف</label>
-                <input type="tel" id="worker-phone" dir="ltr" placeholder="01012345678" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-amber-500" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">البريد الإلكتروني</label>
-                <input type="email" id="worker-email" dir="ltr" placeholder="worker@email.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-amber-500" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">كلمة المرور</label>
-                <input type="password" id="worker-password" minlength="4" placeholder="4 أحرف فأكثر" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-amber-500" />
+        <!-- Avatar & Identity Summary -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div id="profile-avatar-preview" class="w-20 h-20 rounded-full bg-amber-500 text-slate-950 font-black text-2xl flex items-center justify-center overflow-hidden shrink-0 border-4 border-white shadow-md">أ</div>
+          <div class="flex-1 text-center sm:text-right space-y-2 min-w-0">
+            <div>
+              <h4 id="profile-display-name" class="text-lg font-black text-slate-900 truncate">--</h4>
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 mt-1">
+                <span id="profile-display-role" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">أدمن</span>
+                <span id="profile-display-job-title" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">--</span>
               </div>
             </div>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <input type="file" id="profile-avatar-input" accept="image/*" onchange="handleProfileAvatarChange(event)" class="hidden" />
+              <button type="button" onclick="document.getElementById('profile-avatar-input').click()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">📷 تغيير الصورة</button>
+              <button type="button" id="profile-avatar-delete-btn" onclick="removeProfileAvatar()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold transition">حذف الصورة</button>
+            </div>
           </div>
+        </div>
 
-          <button type="submit" id="worker-submit-btn" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-sm transition">
-            ✅ حفظ وإعداد حساب العامل
+        <!-- Read-only Stats & Metadata -->
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold text-slate-500">تاريخ الإضافة</p>
+            <p id="profile-created-at" class="text-xs font-extrabold text-slate-800 mt-1">--</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold text-slate-500">آخر دخول</p>
+            <p id="profile-last-login" class="text-xs font-extrabold text-slate-800 mt-1">--</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+            <p class="text-[11px] font-bold text-amber-800">عدد الورديات</p>
+            <p id="profile-shifts-count" class="text-sm font-black text-amber-900 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <!-- Profile Contact Info Form -->
+        <form onsubmit="saveProfileInfo(event)" class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
+          <h4 class="font-extrabold text-sm text-slate-900">📋 بيانات التواصل</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="profile-phone" class="block text-xs font-bold text-slate-600 mb-1">رقم التليفون</label>
+              <input type="tel" id="profile-phone" dir="ltr" placeholder="01012345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-left outline-none focus:border-amber-500 read-only:bg-slate-100 read-only:text-slate-500 read-only:cursor-not-allowed" />
+              <p id="profile-phone-staff-hint" class="hidden text-[11px] font-semibold text-slate-400 mt-1">لتعديل رقم التليفون تواصل مع الأدمن</p>
+            </div>
+            <div>
+              <label for="profile-email" class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني</label>
+              <input type="email" id="profile-email" dir="ltr" placeholder="name@cafe.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-left outline-none focus:border-amber-500" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-sm transition">
+            💾 حفظ بيانات الملف الشخصي
           </button>
         </form>
 
-        <!-- Workers List -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h4 class="font-extrabold text-sm text-slate-800">قائمة حسابات العمال المسجلة:</h4>
-            <span id="worker-modal-summary" class="text-xs font-bold text-slate-500"></span>
+        <!-- Change Password Section -->
+        <form onsubmit="saveProfilePassword(event)" class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
+          <h4 class="font-extrabold text-sm text-slate-900">🔑 تغيير كلمة المرور</h4>
+          <div>
+            <label for="profile-current-password" class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور الحالية</label>
+            <div class="relative">
+              <input type="password" id="profile-current-password" required placeholder="أدخل كلمة المرور الحالية" class="w-full px-3.5 py-2.5 pl-10 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-amber-500" />
+              <button type="button" onclick="togglePasswordVisibility('profile-current-password', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">👁️</button>
+            </div>
           </div>
-          <div id="worker-setup-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
-        </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="profile-new-password" class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور الجديدة (6 أحرف فأكثر)</label>
+              <div class="relative">
+                <input type="password" id="profile-new-password" required minlength="6" placeholder="6 أحرف فأكثر" class="w-full px-3.5 py-2.5 pl-10 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-amber-500" />
+                <button type="button" onclick="togglePasswordVisibility('profile-new-password', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">👁️</button>
+              </div>
+            </div>
+            <div>
+              <label for="profile-confirm-password" class="block text-xs font-bold text-slate-600 mb-1">تأكيد كلمة المرور الجديدة</label>
+              <div class="relative">
+                <input type="password" id="profile-confirm-password" required minlength="6" placeholder="أعد كتابة كلمة المرور" class="w-full px-3.5 py-2.5 pl-10 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-amber-500" />
+                <button type="button" onclick="togglePasswordVisibility('profile-confirm-password', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">👁️</button>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs shadow-sm transition">
+            🔄 تحديث كلمة المرور
+          </button>
+        </form>
+
+        <!-- Admin Quick Approval PIN Section (Admin Only) -->
+        <form id="profile-admin-pin-section" onsubmit="saveProfileApprovalPin(event)" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
+          <div>
+            <h4 class="font-extrabold text-sm text-amber-950">🛡️ رمز الموافقة السريع للأدمن (4 أرقام)</h4>
+            <p class="text-[11px] font-semibold text-amber-800 mt-0.5">يُستخدم للموافقات السريعة داخل الوردية فقط (إلغاء فاتورة، ضيافة، خصم).</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="profile-pin-current-password" class="block text-xs font-bold text-amber-900 mb-1">كلمة المرور الحالية (للتأكيد)</label>
+              <input type="password" id="profile-pin-current-password" required placeholder="كلمة مرور الدخول" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white text-xs font-bold outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label for="profile-new-approval-pin" class="block text-xs font-bold text-amber-900 mb-1">رمز الموافقة السريع (4 أرقام)</label>
+              <input type="password" id="profile-new-approval-pin" required maxlength="4" inputmode="numeric" dir="ltr" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white text-sm font-mono font-black text-center tracking-[0.4em] outline-none focus:border-amber-500" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-sm transition">
+            🔐 تحديث رمز الموافقة السريع
+          </button>
+        </form>
       </div>
 
       <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
-        <p class="text-[11px] font-semibold text-slate-500">💡 يمكن للعمال إكمال تسجيلهم من شاشة الدخول عبر "تسجيل عامل جديد"</p>
-        <button onclick="closeModal('modal-worker-setup')" class="px-6 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">تم</button>
+        <p class="text-[11px] font-semibold text-slate-500">💡 يتم حفظ تعديلات الصورة وبيانات الحساب والمزامنة تلقائياً</p>
+        <button type="button" onclick="closeModal('modal-profile')" class="px-6 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">تم</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: ADMIN PIN OVERRIDE ==================== -->
+  <!-- ==================== MODAL: ADMIN 4-DIGIT QUICK APPROVAL PIN ==================== -->
   <div id="modal-admin-pin" class="fixed inset-0 bg-slate-900/70 z-[70] hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
       <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl">🔐</div>
       <div>
-        <h3 class="text-lg font-black text-slate-900">موافقة الأدمن مطلوبة</h3>
-        <p id="admin-pin-reason" class="text-xs text-slate-500 font-semibold mt-1">هذا الإجراء يتطلب إدخال الرمز السري للأدمن</p>
+        <h3 class="text-lg font-black text-slate-900">رمز موافقة الأدمن - 4 أرقام</h3>
+        <p id="admin-pin-reason" class="text-xs text-slate-500 font-semibold mt-1">هذا الإجراء يتطلب إدخال رمز الموافقة السريع للأدمن</p>
       </div>
       <input
         type="password"
         id="admin-override-pin-input"
-        maxlength="32"
-        placeholder="رمز الأدمن (PIN)"
+        maxlength="4"
+        inputmode="numeric"
+        dir="ltr"
+        placeholder="••••"
         onkeydown="if(event.key==='Enter') verifyAdminPinOverride()"
-        class="w-full text-center tracking-[0.5em] text-xl font-black py-3 px-4 rounded-xl border-2 border-slate-300 focus:border-amber-500 outline-none"
+        class="w-full text-center tracking-[0.6em] text-2xl font-black py-3 px-4 rounded-xl border-2 border-slate-300 focus:border-amber-500 outline-none"
       />
       <p id="admin-pin-error" class="text-xs font-bold text-rose-600 h-4"></p>
       <div class="flex gap-2">
-        <button onclick="verifyAdminPinOverride()" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">تأكيد</button>
-        <button onclick="closeModal('modal-admin-pin')" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">إلغاء</button>
+        <button type="button" onclick="verifyAdminPinOverride()" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">تأكيد</button>
+        <button type="button" onclick="closeModal('modal-admin-pin')" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">إلغاء</button>
       </div>
     </div>
   </div>
@@ -2075,8 +2090,8 @@
     const EMOJI_OPTIONS = ['☕', '🧊', '🍰', '🥐', '🥤', '🍔', '🍵', '🥭', '🍊', '🍫', '💧', '🥪', '🍨', '💨'];
 
     const DEFAULT_USERS = [
-      { id: 1, name: 'الأدمن (المدير)', age: 30, username: 'admin', phone: '', email: '', password: '', pin: '1234', role: 'admin', active: true, isMain: true, signupCompleted: true },
-      { id: 2, name: 'كاشير (عامل)', age: 24, username: 'cashier', phone: '', email: '', password: '', pin: '0000', role: 'cashier', active: true, isMain: false, signupCompleted: true }
+      { id: 1, name: 'الأدمن (المدير)', role: 'admin', jobTitle: 'مدير الكافيه', phone: '', email: '', passwordHash: '', approvalPinHash: '', pinHash: '1234', avatar: '', active: true, isMain: true, createdAt: Date.now(), lastLoginAt: null },
+      { id: 2, name: 'كاشير (عامل)', role: 'cashier', jobTitle: 'كاشير صباحي', phone: '', email: '', passwordHash: '', approvalPinHash: '', pinHash: '0000', avatar: '', active: true, isMain: false, createdAt: Date.now(), lastLoginAt: null }
     ];
 
     const DEFAULT_CATEGORIES = ['مشروبات ساخنة', 'مشروبات باردة', 'عصائر فريش', 'حلويات ومخبوزات', 'مياه ومشروبات'];
@@ -2149,6 +2164,8 @@
     }
 
     const STORAGE_KEY = 'cafe_pos_pro_v3';
+    const REMEMBERED_PHONE_KEY = 'cafe_remembered_phone';
+    const SESSION_UID_KEY = 'cafe_pos_session_uid';
 
     // ==================== STATE ====================
     let state = {
@@ -2171,10 +2188,7 @@
 
       // UI / Session State
       currentUser: null,
-      loginSelectedUserId: 1,
-      loginMode: 'signin',
-      signInMethod: 'pin',
-      signupContactType: 'phone',
+      legacyMigrationMode: false,
       activeTarget: 'takeaway',
       activeCategory: 'الكل',
       selectedPaymentMethod: 'كاش',
@@ -2227,21 +2241,52 @@
       return out;
     }
 
+    function normalizeDigits(val) {
+      return String(val ?? '')
+        .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+        .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0));
+    }
+
     function normalizeUserRecord(u) {
-      const hasCreds = Boolean((u.password && String(u.password).trim()) || (u.pin && String(u.pin).trim()));
+      if (!u || typeof u !== 'object') {
+        return {
+          id: Date.now(),
+          name: '',
+          role: 'cashier',
+          jobTitle: '',
+          phone: '',
+          email: '',
+          passwordHash: '',
+          approvalPinHash: '',
+          pinHash: '',
+          avatar: '',
+          active: true,
+          createdAt: Date.now(),
+          lastLoginAt: null,
+          isMain: false
+        };
+      }
+      const legacyPass = u.password ? String(u.password).trim() : '';
+      const passwordHash = u.passwordHash ? String(u.passwordHash).trim() : legacyPass;
+      const legacyPin = u.pinHash
+        ? String(u.pinHash).trim()
+        : (u.pin ? String(u.pin).trim() : '');
+      const approvalPinHash = u.approvalPinHash ? String(u.approvalPinHash).trim() : '';
       return {
         id: u.id,
-        name: u.name || '',
-        age: u.age !== undefined && u.age !== null && u.age !== '' ? Number(u.age) : null,
-        username: u.username || `worker_${u.id}`,
-        phone: u.phone ? String(u.phone).trim() : '',
-        email: u.email ? String(u.email).trim().toLowerCase() : '',
-        password: u.password ? String(u.password) : '',
-        pin: u.pin ? String(u.pin).trim() : '',
+        name: String(u.name || '').trim(),
         role: u.role === 'admin' ? 'admin' : 'cashier',
+        jobTitle: u.jobTitle ? String(u.jobTitle).trim() : '',
+        phone: normalizePhone(u.phone || ''),
+        email: u.email ? String(u.email).trim().toLowerCase() : '',
+        passwordHash,
+        approvalPinHash,
+        pinHash: legacyPin,
+        avatar: typeof u.avatar === 'string' ? u.avatar : '',
         active: u.active !== false,
-        isMain: Boolean(u.isMain),
-        signupCompleted: u.signupCompleted !== undefined ? Boolean(u.signupCompleted) : hasCreds
+        createdAt: Number(u.createdAt) || Date.now(),
+        lastLoginAt: u.lastLoginAt ? Number(u.lastLoginAt) : null,
+        isMain: Boolean(u.isMain)
       };
     }
 
@@ -2345,7 +2390,7 @@
 
     function buildPersistPayload() {
       return {
-        users: state.users,
+        users: state.users.map(normalizeUserRecord),
         categories: state.categories,
         menu: state.menu,
         tables: state.tables,
@@ -2397,22 +2442,26 @@
       updateWorkerCountBadges();
       updateInventoryLowStockBadge();
       if (state.currentUser) {
-        const refreshedUser = state.users.find(u => u.id === state.currentUser.id && u.active);
-        if (refreshedUser) state.currentUser = refreshedUser;
-        applyRoleUI();
-        const tabs = ['pos', 'tables', 'shift', 'menu', 'inventory', 'reports', 'users', 'settings'];
-        const visibleTab = tabs.find(t => {
-          const el = document.getElementById(`view-${t}`);
-          return el && !el.classList.contains('hidden');
-        }) || 'pos';
-        if (visibleTab === 'pos') { populateTableSelect(); renderCategoryPills(); renderMenuGrid(); renderCart(); }
-        else if (visibleTab === 'tables') renderTablesGrid();
-        else if (visibleTab === 'shift') renderShiftView();
-        else if (visibleTab === 'menu') renderMenuManagement();
-        else if (visibleTab === 'inventory') renderInventory();
-        else if (visibleTab === 'reports') renderAdminReports();
-        else if (visibleTab === 'users') renderUsersManagement();
-        else if (visibleTab === 'settings') renderSettingsForm();
+        const refreshedUser = state.users.find(u => u.id === state.currentUser.id && u.active !== false);
+        if (refreshedUser) {
+          state.currentUser = refreshedUser;
+          applyRoleUI();
+          const tabs = ['pos', 'tables', 'shift', 'menu', 'inventory', 'reports', 'users', 'settings'];
+          const visibleTab = tabs.find(t => {
+            const el = document.getElementById(`view-${t}`);
+            return el && !el.classList.contains('hidden');
+          }) || 'pos';
+          if (visibleTab === 'pos') { populateTableSelect(); renderCategoryPills(); renderMenuGrid(); renderCart(); }
+          else if (visibleTab === 'tables') renderTablesGrid();
+          else if (visibleTab === 'shift') renderShiftView();
+          else if (visibleTab === 'menu') renderMenuManagement();
+          else if (visibleTab === 'inventory') renderInventory();
+          else if (visibleTab === 'reports') renderAdminReports();
+          else if (visibleTab === 'users') renderUsersManagement();
+          else if (visibleTab === 'settings') renderSettingsForm();
+        } else {
+          logoutUser(true);
+        }
       } else {
         renderLoginScreen();
       }
@@ -2559,16 +2608,90 @@
     }
 
     function normalizePhone(val) {
-      return String(val || '').replace(/[\s\-()]/g, '').trim();
+      return normalizeDigits(val).replace(/[\s\-()+]/g, '').replace(/[^0-9]/g, '').trim();
     }
 
     function isValidPhone(val) {
       const cleaned = normalizePhone(val);
-      return /^\+?[0-9]{8,15}$/.test(cleaned);
+      return /^[0-9]{8,15}$/.test(cleaned);
     }
 
     function isValidEmail(val) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val || '').trim());
+    }
+
+    function getUserInitials(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return '؟';
+      if (parts.length === 1) return parts[0].slice(0, 2);
+      return (parts[0][0] || '') + (parts[1][0] || '');
+    }
+
+    function renderUserAvatarContent(user) {
+      if (user && user.avatar) {
+        return `<img src="${escapeHtml(user.avatar)}" alt="${escapeHtml(user.name || '')}" class="w-full h-full object-cover" />`;
+      }
+      return escapeHtml(getUserInitials(user && user.name));
+    }
+
+    function compressAvatarImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          reject(new Error('يرجى اختيار ملف صورة صالح'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('تعذر قراءة ملف الصورة'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('تعذر تحميل الصورة'));
+          img.onload = () => {
+            try {
+              const size = 160;
+              const canvas = document.createElement('canvas');
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext('2d');
+              const minDim = Math.min(img.width, img.height);
+              const sx = Math.max(0, (img.width - minDim) / 2);
+              const sy = Math.max(0, (img.height - minDim) / 2);
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, size, size);
+              ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+              resolve(dataUrl);
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function countUserShifts(user) {
+      if (!user) return 0;
+      let count = (state.closedShifts || []).filter(sh =>
+        sh && (sh.cashierName === user.name || sh.openedBy === user.name || sh.openedById === user.id || sh.closedById === user.id)
+      ).length;
+      if (state.currentShift && (state.currentShift.openedBy === user.name || state.currentShift.openedById === user.id)) {
+        count += 1;
+      }
+      return count;
+    }
+
+    function getActiveAdminsCount() {
+      return state.users.filter(u => u.role === 'admin' && u.active !== false).length;
+    }
+
+    function getLegacyUnmigratedAdmins() {
+      return state.users.filter(u =>
+        u.role === 'admin' &&
+        u.active !== false &&
+        (!u.passwordHash || !u.phone) &&
+        Boolean(u.pinHash || u.approvalPinHash)
+      );
     }
 
     function togglePasswordVisibility(inputId, btn) {
@@ -2594,17 +2717,9 @@
     }
 
     function updateWorkerCountBadges() {
-      const workersCount = state.users.filter(u => u.role === 'cashier' && u.active).length;
-      const pendingCount = state.users.filter(u => u.active && !u.signupCompleted).length;
-
+      const activeUsersCount = state.users.filter(u => u.active !== false).length;
       const headerBadge = document.getElementById('header-workers-count-badge');
-      if (headerBadge) headerBadge.textContent = workersCount;
-
-      const loginDot = document.getElementById('login-pending-workers-dot');
-      if (loginDot) {
-        loginDot.textContent = pendingCount;
-        loginDot.classList.toggle('hidden', pendingCount === 0);
-      }
+      if (headerBadge) headerBadge.textContent = activeUsersCount;
     }
 
     function formatEGP(val) {
@@ -2649,6 +2764,7 @@
 
     function closeModal(id) {
       const el = document.getElementById(id);
+      if (!el) return;
       el.classList.add('hidden');
       el.classList.remove('flex');
       if (id === 'modal-checkout') state.pendingSplitCheckout = null;
@@ -2665,261 +2781,91 @@
       openModal('modal-confirm');
     }
 
-    // ==================== AUTHENTICATION, LOGIN & WORKER SIGN-UP ====================
+    // ==================== AUTHENTICATION, PHONE+PASSWORD LOGIN & LEGACY MIGRATION ====================
     function renderLoginScreen() {
-      document.getElementById('login-cafe-name').textContent = state.settings.cafeName;
-      const activeUsers = state.users.filter(u => u.active);
-      if (!activeUsers.find(u => u.id === state.loginSelectedUserId) && activeUsers.length) {
-        state.loginSelectedUserId = activeUsers[0].id;
+      const cafeNameEl = document.getElementById('login-cafe-name');
+      if (cafeNameEl) cafeNameEl.textContent = state.settings.cafeName || "ISKANDER'S CAFE";
+
+      const legacyAdmins = getLegacyUnmigratedAdmins();
+      const hasAnyPhoneLoginUser = state.users.some(u => u.active !== false && u.phone && u.passwordHash);
+      const bannerEl = document.getElementById('legacy-migration-banner');
+      if (bannerEl) {
+        bannerEl.classList.toggle('hidden', legacyAdmins.length === 0);
       }
 
-      document.getElementById('login-users-list').innerHTML = activeUsers.map(u => {
-        const selected = u.id === state.loginSelectedUserId;
-        const contactLabel = u.phone || u.email || `@${u.username}`;
-        const ageTag = u.age ? ` • ${u.age} سنة` : '';
-        const isPending = !u.signupCompleted;
-        return `
-          <button
-            type="button"
-            onclick="selectLoginUser(${u.id})"
-            class="w-full p-3 rounded-2xl border-2 text-right flex items-center justify-between gap-2 transition ${
-              selected ? 'bg-amber-500/20 border-amber-500 text-white' : 'bg-slate-800/60 border-slate-700 text-slate-300 hover:border-slate-500'
-            }"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-xl shrink-0 ${u.role === 'admin' ? 'bg-amber-500 text-slate-950' : isPending ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-700 text-white'} flex items-center justify-center text-lg font-black">
-                ${u.role === 'admin' ? '👑' : isPending ? '👷' : '👤'}
-              </div>
-              <div class="min-w-0">
-                <p class="font-extrabold text-sm truncate">${escapeHtml(u.name)}</p>
-                <p class="text-[11px] text-slate-400 truncate">
-                  <span class="font-mono" dir="ltr">${escapeHtml(contactLabel)}</span><span>${ageTag}</span>
-                </p>
-              </div>
-            </div>
-            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0 ${
-              isPending
-                ? 'bg-emerald-500 text-slate-950'
-                : u.role === 'admin'
-                  ? 'bg-amber-500 text-slate-950'
-                  : 'bg-slate-700 text-slate-200'
-            }">
-              ${isPending ? 'أكمل التسجيل' : u.role === 'admin' ? 'أدمن' : 'كاشير'}
-            </span>
-          </button>
-        `;
-      }).join('');
-
-      const sel = activeUsers.find(u => u.id === state.loginSelectedUserId);
-      if (sel) {
-        document.getElementById('login-selected-user-name').textContent = sel.name;
-        const roleEl = document.getElementById('login-selected-user-role');
-        roleEl.textContent = sel.role === 'admin' ? 'أدمن (صلاحيات كاملة)' : 'عامل / كاشير';
-        roleEl.className = sel.role === 'admin'
-          ? 'inline-block text-xs font-extrabold px-3 py-0.5 rounded-full bg-amber-100 text-amber-800'
-          : 'inline-block text-xs font-extrabold px-3 py-0.5 rounded-full bg-blue-100 text-blue-800';
-
-        const ageEl = document.getElementById('login-selected-user-age');
-        if (sel.age) {
-          ageEl.textContent = `العمر: ${sel.age} سنة`;
-          ageEl.classList.remove('hidden');
-        } else {
-          ageEl.classList.add('hidden');
-        }
+      // If no user can log in with phone+password yet and a legacy admin exists, open migration mode automatically
+      if (legacyAdmins.length > 0 && !hasAnyPhoneLoginUser) {
+        state.legacyMigrationMode = true;
+      } else if (legacyAdmins.length === 0) {
+        state.legacyMigrationMode = false;
       }
 
-      document.getElementById('login-pin-input').value = '';
-      document.getElementById('login-error-msg').textContent = '';
-      document.getElementById('login-cred-error-msg').textContent = '';
-      document.getElementById('signup-error-msg').textContent = '';
-
-      populatePendingWorkersDropdown();
-      updateWorkerCountBadges();
-      applyLoginModeUI();
-      applySignInMethodUI();
-    }
-
-    function populatePendingWorkersDropdown(preselectId = '') {
-      const pending = state.users.filter(u => u.active && !u.signupCompleted);
-      const wrap = document.getElementById('signup-pending-worker-wrap');
-      const sel = document.getElementById('signup-pending-worker-select');
-      const errEl = document.getElementById('signup-error-msg');
-      const submitBtn = document.querySelector('#login-panel-signup button[type="submit"]');
-      const nameInput = document.getElementById('signup-name');
-      const ageInput = document.getElementById('signup-age');
-      if (!wrap || !sel) return;
-
-      if (nameInput) nameInput.readOnly = true;
-      if (ageInput) ageInput.readOnly = true;
-
-      if (!pending.length) {
-        wrap.classList.add('hidden');
-        sel.innerHTML = '';
-        if (nameInput) nameInput.value = '';
-        if (ageInput) ageInput.value = '';
-        if (errEl) errEl.textContent = 'لا توجد حسابات بانتظار التسجيل. اطلب من المدير إضافة اسمك أولاً.';
-        if (submitBtn) submitBtn.disabled = true;
-        return;
+      const signinPanel = document.getElementById('login-panel-signin');
+      const migratePanel = document.getElementById('login-panel-migration');
+      const toggleBtn = document.getElementById('btn-toggle-legacy-migration');
+      if (signinPanel) signinPanel.classList.toggle('hidden', state.legacyMigrationMode);
+      if (migratePanel) migratePanel.classList.toggle('hidden', !state.legacyMigrationMode);
+      if (toggleBtn) {
+        toggleBtn.textContent = state.legacyMigrationMode
+          ? '← العودة لشاشة تسجيل الدخول'
+          : '🔄 ترقية حساب الأدمن الآن';
       }
 
-      wrap.classList.remove('hidden');
+      const phoneInput = document.getElementById('login-phone-input');
+      const passInput = document.getElementById('login-password-input');
+      const rememberChk = document.getElementById('login-remember-phone');
+      const errEl = document.getElementById('login-error-msg');
+      const migErrEl = document.getElementById('migrate-error-msg');
+
       if (errEl) errEl.textContent = '';
-      if (submitBtn) submitBtn.disabled = false;
+      if (migErrEl) migErrEl.textContent = '';
+      if (passInput) passInput.value = '';
 
-      sel.innerHTML = pending
-        .map(w => `<option value="${w.id}">${escapeHtml(w.name)}${w.age ? ` (${w.age} سنة)` : ''} — بانتظار إكمال التسجيل</option>`)
-        .join('');
+      let rememberedPhone = '';
+      try {
+        rememberedPhone = localStorage.getItem(REMEMBERED_PHONE_KEY) || '';
+      } catch (e) {}
 
-      if (preselectId && pending.some(w => String(w.id) === String(preselectId))) {
-        sel.value = String(preselectId);
-      } else if (!sel.value || !pending.some(w => String(w.id) === String(sel.value))) {
-        sel.value = String(pending[0].id);
+      if (phoneInput) {
+        phoneInput.value = rememberedPhone;
       }
-      onSelectPendingWorker();
+      if (rememberChk) {
+        rememberChk.checked = Boolean(rememberedPhone);
+      }
+
+      updateWorkerCountBadges();
     }
 
-    function onSelectPendingWorker() {
-      const sel = document.getElementById('signup-pending-worker-select');
-      const nameInput = document.getElementById('signup-name');
-      const ageInput = document.getElementById('signup-age');
-      const workerId = sel ? sel.value : '';
-
-      if (nameInput) nameInput.readOnly = true;
-      if (ageInput) ageInput.readOnly = true;
-
-      if (!workerId) {
-        if (nameInput) nameInput.value = '';
-        if (ageInput) ageInput.value = '';
-        return;
-      }
-
-      const worker = state.users.find(u => String(u.id) === String(workerId) && u.active && !u.signupCompleted);
-      if (worker) {
-        if (nameInput) nameInput.value = worker.name || '';
-        if (ageInput) ageInput.value = worker.age || '';
-        if (worker.phone) {
-          setSignupContactType('phone');
-          document.getElementById('signup-contact').value = worker.phone;
-        } else if (worker.email) {
-          setSignupContactType('email');
-          document.getElementById('signup-contact').value = worker.email;
-        }
+    function toggleLegacyMigrationMode(forceVal) {
+      const legacyAdmins = getLegacyUnmigratedAdmins();
+      if (!legacyAdmins.length) {
+        state.legacyMigrationMode = false;
       } else {
-        if (nameInput) nameInput.value = '';
-        if (ageInput) ageInput.value = '';
+        state.legacyMigrationMode = typeof forceVal === 'boolean' ? forceVal : !state.legacyMigrationMode;
       }
-    }
-
-    function applyLoginModeUI() {
-      const isSignup = state.loginMode === 'signup';
-      document.getElementById('login-panel-signin').classList.toggle('hidden', isSignup);
-      document.getElementById('login-panel-signup').classList.toggle('hidden', !isSignup);
-
-      document.getElementById('auth-tab-signin').className = !isSignup
-        ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-sm transition'
-        : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition';
-
-      document.getElementById('auth-tab-signup').className = isSignup
-        ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow-sm transition'
-        : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition';
-    }
-
-    function switchLoginMode(mode) {
-      state.loginMode = mode === 'signup' ? 'signup' : 'signin';
-      document.getElementById('login-error-msg').textContent = '';
-      document.getElementById('login-cred-error-msg').textContent = '';
-      document.getElementById('signup-error-msg').textContent = '';
-      if (state.loginMode === 'signup') {
-        populatePendingWorkersDropdown();
+      const signinPanel = document.getElementById('login-panel-signin');
+      const migratePanel = document.getElementById('login-panel-migration');
+      const toggleBtn = document.getElementById('btn-toggle-legacy-migration');
+      if (signinPanel) signinPanel.classList.toggle('hidden', state.legacyMigrationMode);
+      if (migratePanel) migratePanel.classList.toggle('hidden', !state.legacyMigrationMode);
+      if (toggleBtn) {
+        toggleBtn.textContent = state.legacyMigrationMode
+          ? '← العودة لشاشة تسجيل الدخول'
+          : '🔄 ترقية حساب الأدمن الآن';
       }
-      applyLoginModeUI();
+      const errEl = document.getElementById('login-error-msg');
+      const migErrEl = document.getElementById('migrate-error-msg');
+      if (errEl) errEl.textContent = '';
+      if (migErrEl) migErrEl.textContent = '';
     }
 
-    function applySignInMethodUI() {
-      const isPass = state.signInMethod === 'password';
-      document.getElementById('signin-pin-box').classList.toggle('hidden', isPass);
-      document.getElementById('signin-password-box').classList.toggle('hidden', !isPass);
-
-      document.getElementById('signin-method-pin').className = !isPass
-        ? 'py-2 rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-900 transition'
-        : 'py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 transition';
-
-      document.getElementById('signin-method-password').className = isPass
-        ? 'py-2 rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-900 transition'
-        : 'py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 transition';
-    }
-
-    function switchSignInMethod(method) {
-      state.signInMethod = method === 'password' ? 'password' : 'pin';
-      document.getElementById('login-error-msg').textContent = '';
-      document.getElementById('login-cred-error-msg').textContent = '';
-      applySignInMethodUI();
-    }
-
-    function setSignupContactType(type) {
-      state.signupContactType = type === 'email' ? 'email' : 'phone';
-      const input = document.getElementById('signup-contact');
-      const phoneBtn = document.getElementById('signup-contact-type-phone');
-      const emailBtn = document.getElementById('signup-contact-type-email');
-
-      if (state.signupContactType === 'phone') {
-        input.type = 'tel';
-        input.placeholder = '01012345678';
-        phoneBtn.className = 'py-2 rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-900 transition';
-        emailBtn.className = 'py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 transition';
-      } else {
-        input.type = 'email';
-        input.placeholder = 'worker@example.com';
-        emailBtn.className = 'py-2 rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-900 transition';
-        phoneBtn.className = 'py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-600 transition';
-      }
-      input.value = '';
-      document.getElementById('signup-error-msg').textContent = '';
-    }
-
-    function selectLoginUser(userId) {
-      state.loginSelectedUserId = userId;
-      const user = state.users.find(u => u.id === userId && u.active);
-      if (user) {
-        if (!user.signupCompleted) {
-          state.loginMode = 'signup';
-          renderLoginScreen();
-          populatePendingWorkersDropdown(user.id);
-          return;
-        }
-        state.loginMode = 'signin';
-        if (user.password && !user.pin) {
-          state.signInMethod = 'password';
-          renderLoginScreen();
-          document.getElementById('login-identifier-input').value = user.phone || user.email || '';
-          document.getElementById('login-password-input').value = '';
-          return;
-        } else if (user.pin) {
-          state.signInMethod = 'pin';
-        }
-      }
-      renderLoginScreen();
-    }
-
-    function appendLoginPin(digit) {
-      const input = document.getElementById('login-pin-input');
-      if (input.value.length < 6) input.value += digit;
-      document.getElementById('login-error-msg').textContent = '';
-    }
-
-    function clearLoginPin() {
-      document.getElementById('login-pin-input').value = '';
-      document.getElementById('login-error-msg').textContent = '';
-    }
-
-    function backspaceLoginPin() {
-      const input = document.getElementById('login-pin-input');
-      input.value = input.value.slice(0, -1);
-    }
-
-    function completeUserLogin(user, methodLabel = '') {
+    function completeUserLogin(user, methodLabel = 'رقم التليفون وكلمة المرور') {
+      user.lastLoginAt = Date.now();
       state.currentUser = user;
-      logAudit('تسجيل دخول', `دخول المستخدم ${user.name} (${user.role === 'admin' ? 'أدمن' : 'عامل / كاشير'})${methodLabel ? ` — ${methodLabel}` : ''}`);
+      try {
+        sessionStorage.setItem(SESSION_UID_KEY, String(user.id));
+      } catch (e) {}
+      logAudit('تسجيل دخول', `دخول المستخدم ${user.name} (${user.role === 'admin' ? 'أدمن' : 'كاشير'})${methodLabel ? ` — ${methodLabel}` : ''}`);
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       applyRoleUI();
@@ -2928,181 +2874,179 @@
       showToast(`أهلاً بك، ${user.name}`);
     }
 
-    async function attemptLogin() {
-      const pin = document.getElementById('login-pin-input').value.trim();
-      const user = state.users.find(u => u.id === state.loginSelectedUserId && u.active);
-      if (!user) return;
-
-      if (!user.signupCompleted) {
-        state.loginMode = 'signup';
-        renderLoginScreen();
-        populatePendingWorkersDropdown(user.id);
-        showToast('يرجى إكمال تسجيل الحساب أولاً', 'info');
-        return;
-      }
-
-      if (!user.pin) {
-        document.getElementById('login-error-msg').textContent = 'هذا الحساب يستخدم الهاتف/الإيميل وكلمة المرور للدخول.';
-        return;
-      }
-
-      const pinOk = await verifySecret(pin, user.pin);
-      if (!pinOk) {
-        document.getElementById('login-error-msg').textContent = 'الرمز السري (PIN) غير صحيح!';
-        document.getElementById('login-pin-input').value = '';
-        return;
-      }
-
-      if (!String(user.pin).startsWith('sha256:')) {
-        const hashedPin = await hashSecret(pin);
-        if (hashedPin !== user.pin) {
-          user.pin = hashedPin;
-          saveState();
-        }
-      }
-
-      completeUserLogin(user, 'PIN');
-    }
-
-    async function attemptCredentialLogin(e) {
+    async function attemptPhonePasswordLogin(e) {
       e.preventDefault();
-      const identifierRaw = document.getElementById('login-identifier-input').value.trim();
+      const phoneRaw = document.getElementById('login-phone-input').value;
       const password = document.getElementById('login-password-input').value;
-      const errEl = document.getElementById('login-cred-error-msg');
+      const remember = Boolean(document.getElementById('login-remember-phone').checked);
+      const errEl = document.getElementById('login-error-msg');
       errEl.textContent = '';
 
-      if (!identifierRaw || !password) {
-        errEl.textContent = 'يرجى إدخال الهاتف أو الإيميل وكلمة المرور';
+      const normPhone = normalizePhone(phoneRaw);
+      if (!normPhone || !password) {
+        errEl.textContent = 'يرجى إدخال رقم التليفون وكلمة المرور';
         return;
       }
 
-      const normPhone = normalizePhone(identifierRaw);
-      const normEmail = identifierRaw.toLowerCase();
-
-      const matched = state.users.find(u =>
-        u.active &&
-        ((u.phone && normalizePhone(u.phone) === normPhone) ||
-         (u.email && u.email.toLowerCase() === normEmail))
-      );
-
+      const matched = state.users.find(u => u.phone && normalizePhone(u.phone) === normPhone);
       if (!matched) {
-        errEl.textContent = 'لا يوجد حساب نشط مسجل بهذا الرقم أو البريد الإلكتروني!';
+        errEl.textContent = 'رقم التليفون أو كلمة المرور غير صحيحة!';
         return;
       }
 
-      const passOk = matched.password ? await verifySecret(password, matched.password) : false;
+      if (matched.active === false) {
+        errEl.textContent = 'هذا الحساب موقوف حالياً. تواصل مع الأدمن لإعادة تفعيله.';
+        return;
+      }
+
+      if (!matched.passwordHash) {
+        errEl.textContent = 'لم يتم تعيين كلمة مرور لهذا الحساب بعد. تواصل مع الأدمن.';
+        return;
+      }
+
+      const passOk = await verifySecret(password, matched.passwordHash);
       if (!passOk) {
-        errEl.textContent = 'كلمة المرور غير صحيحة!';
+        errEl.textContent = 'رقم التليفون أو كلمة المرور غير صحيحة!';
         return;
       }
 
-      if (!String(matched.password).startsWith('sha256:')) {
-        const hashedPass = await hashSecret(password);
-        if (hashedPass !== matched.password) {
-          matched.password = hashedPass;
-          saveState();
-        }
+      // Upgrade any legacy plaintext password to SHA-256 hash transparently
+      if (!String(matched.passwordHash).startsWith('sha256:')) {
+        matched.passwordHash = await hashSecret(password);
       }
+
+      try {
+        if (remember) {
+          localStorage.setItem(REMEMBERED_PHONE_KEY, normPhone);
+        } else {
+          localStorage.removeItem(REMEMBERED_PHONE_KEY);
+        }
+      } catch (err) {}
 
       document.getElementById('login-password-input').value = '';
-      completeUserLogin(matched, matched.phone && normalizePhone(matched.phone) === normPhone ? 'رقم الهاتف' : 'البريد الإلكتروني');
+      completeUserLogin(matched, 'رقم التليفون وكلمة المرور');
     }
 
-    async function completeWorkerSignup(e) {
+    async function submitLegacyAdminMigration(e) {
       e.preventDefault();
-      const errEl = document.getElementById('signup-error-msg');
+      const errEl = document.getElementById('migrate-error-msg');
       errEl.textContent = '';
 
-      const pendingSelect = document.getElementById('signup-pending-worker-select');
-      const selectedWorkerId = pendingSelect ? pendingSelect.value : '';
-      const targetUser = selectedWorkerId
-        ? state.users.find(u => String(u.id) === String(selectedWorkerId) && u.active && !u.signupCompleted)
-        : null;
+      const legacyPin = normalizeDigits(document.getElementById('migrate-legacy-pin').value).trim();
+      const phone = normalizePhone(document.getElementById('migrate-phone').value);
+      const email = document.getElementById('migrate-email').value.trim().toLowerCase();
+      const jobTitle = document.getElementById('migrate-job-title').value.trim();
+      const newPass = document.getElementById('migrate-password').value;
+      const confirmPass = document.getElementById('migrate-password-confirm').value;
 
-      if (!targetUser) {
-        errEl.textContent = 'لا توجد حسابات بانتظار التسجيل. اطلب من المدير إضافة اسمك أولاً.';
+      if (!legacyPin) {
+        errEl.textContent = 'يرجى إدخال الرمز السري القديم للأدمن';
         return;
       }
-
-      const name = targetUser.name;
-      const age = targetUser.age;
-      const contact = document.getElementById('signup-contact').value.trim();
-      const password = document.getElementById('signup-password').value;
-      const confirmPassword = document.getElementById('signup-password-confirm').value;
-
-      let phone = '';
-      let email = '';
-      if (state.signupContactType === 'phone') {
-        if (!isValidPhone(contact)) {
-          errEl.textContent = 'يرجى إدخال رقم هاتف صحيح (8 إلى 15 رقماً)';
-          return;
-        }
-        phone = normalizePhone(contact);
-      } else {
-        if (!isValidEmail(contact)) {
-          errEl.textContent = 'يرجى إدخال بريد إلكتروني صحيح';
-          return;
-        }
-        email = contact.toLowerCase();
-      }
-
-      if (password.length < 4) {
-        errEl.textContent = 'كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل';
+      if (!isValidPhone(phone)) {
+        errEl.textContent = 'يرجى إدخال رقم تليفون صحيح (8 إلى 15 رقماً)';
         return;
       }
-      if (password !== confirmPassword) {
+      if (email && !isValidEmail(email)) {
+        errEl.textContent = 'يرجى إدخال بريد إلكتروني صحيح';
+        return;
+      }
+      if (newPass.length < 6) {
+        errEl.textContent = 'كلمة المرور الجديدة يجب أن تكون 6 أحرف أو أرقام على الأقل';
+        return;
+      }
+      if (newPass !== confirmPass) {
         errEl.textContent = 'كلمة المرور وتأكيد كلمة المرور غير متطابقتين';
         return;
       }
 
-      const dupErr = findDuplicateContact(phone, email, targetUser.id);
+      const legacyAdmins = getLegacyUnmigratedAdmins();
+      let targetAdmin = null;
+      for (const adm of legacyAdmins) {
+        const storedLegacyPin = adm.pinHash || adm.approvalPinHash;
+        if (storedLegacyPin && await verifySecret(legacyPin, storedLegacyPin)) {
+          targetAdmin = adm;
+          break;
+        }
+      }
+
+      if (!targetAdmin) {
+        errEl.textContent = 'الرمز السري القديم للأدمن غير صحيح!';
+        return;
+      }
+
+      const dupErr = findDuplicateContact(phone, email, targetAdmin.id);
       if (dupErr) {
         errEl.textContent = dupErr;
         return;
       }
 
-      if (phone) targetUser.phone = phone;
-      if (email) targetUser.email = email;
-      targetUser.password = await hashSecret(password);
-      targetUser.signupCompleted = true;
-      targetUser.active = true;
-      logAudit('إكمال تسجيل عامل', `أكمل العامل ${name} (${age} سنة) تسجيله عبر ${phone || email}`, name);
+      const hashedPass = await hashSecret(newPass);
+      const hashedApprovalPin = await hashSecret(legacyPin);
 
+      targetAdmin.phone = phone;
+      targetAdmin.email = email;
+      if (jobTitle) targetAdmin.jobTitle = jobTitle;
+      targetAdmin.passwordHash = hashedPass;
+      targetAdmin.approvalPinHash = hashedApprovalPin;
+      targetAdmin.pinHash = hashedApprovalPin;
+      targetAdmin.active = true;
+
+      try {
+        localStorage.setItem(REMEMBERED_PHONE_KEY, phone);
+      } catch (err) {}
+
+      // Clear form fields
+      document.getElementById('migrate-legacy-pin').value = '';
+      document.getElementById('migrate-phone').value = '';
+      document.getElementById('migrate-email').value = '';
+      document.getElementById('migrate-job-title').value = '';
+      document.getElementById('migrate-password').value = '';
+      document.getElementById('migrate-password-confirm').value = '';
+      state.legacyMigrationMode = false;
+
+      logAudit('ترقية حساب أدمن', `تمت ترقية حساب الأدمن ${targetAdmin.name} للدخول برقم التليفون (${phone}) وكلمة المرور وحفظ رمز الموافقة السريع`, targetAdmin.name);
       saveState();
-      document.getElementById('signup-name').value = '';
-      document.getElementById('signup-age').value = '';
-      document.getElementById('signup-contact').value = '';
-      document.getElementById('signup-password').value = '';
-      document.getElementById('signup-password-confirm').value = '';
-      state.loginMode = 'signin';
-      state.loginSelectedUserId = targetUser.id;
-      updateWorkerCountBadges();
-
-      showToast(`تم تسجيل حسابك بنجاح يا ${targetUser.name}!`);
-      completeUserLogin(targetUser, phone ? 'تسجيل جديد بالهاتف' : 'تسجيل جديد بالإيميل');
+      showToast('تمت ترقية حساب الأدمن بنجاح!');
+      completeUserLogin(targetAdmin, 'ترقية حساب أدمن');
     }
 
-    function openWorkerSetupFromLogin() {
-      requireAdminApproval('إعداد حسابات العمال (الاسم والعمر)', () => {
-        openWorkerSetupModal();
-      });
-    }
-
-    function logoutUser() {
-      if (state.currentUser) {
+    function logoutUser(silent = false) {
+      if (state.currentUser && !silent) {
         logAudit('تسجيل خروج', `خروج المستخدم ${state.currentUser.name}`);
       }
       state.currentUser = null;
-      state.loginMode = 'signin';
+      state.pendingAdminAction = null;
+      try {
+        sessionStorage.removeItem(SESSION_UID_KEY);
+      } catch (e) {}
+      const profileModal = document.getElementById('modal-profile');
+      if (profileModal && !profileModal.classList.contains('hidden')) {
+        closeModal('modal-profile');
+      }
+      const pinModal = document.getElementById('modal-admin-pin');
+      if (pinModal && !pinModal.classList.contains('hidden')) {
+        closeModal('modal-admin-pin');
+      }
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       renderLoginScreen();
     }
 
     function applyRoleUI() {
-      const isAdmin = state.currentUser && state.currentUser.role === 'admin';
-      document.getElementById('header-cafe-name').textContent = state.settings.cafeName;
+      if (!state.currentUser) return;
+      const isAdmin = state.currentUser.role === 'admin';
+      document.getElementById('header-cafe-name').textContent = state.settings.cafeName || "ISKANDER'S CAFE";
       document.getElementById('header-user-name').textContent = state.currentUser.name;
+
+      const avatarEl = document.getElementById('header-user-avatar');
+      if (avatarEl) {
+        avatarEl.innerHTML = renderUserAvatarContent(state.currentUser);
+        avatarEl.className = state.currentUser.avatar
+          ? 'w-7 h-7 rounded-full overflow-hidden shrink-0 ring-2 ring-amber-400/70'
+          : `w-7 h-7 rounded-full ${isAdmin ? 'bg-amber-500 text-slate-950' : 'bg-blue-500 text-white'} font-black text-[11px] flex items-center justify-center overflow-hidden shrink-0`;
+      }
+
       const roleBadge = document.getElementById('header-user-role');
       roleBadge.textContent = isAdmin ? 'أدمن' : 'كاشير';
       roleBadge.className = isAdmin
@@ -3131,9 +3075,13 @@
       }
     }
 
-    // ==================== ADMIN PIN OVERRIDE ====================
+    // ==================== ADMIN 4-DIGIT QUICK APPROVAL PIN (IN-SHIFT OVERRIDES) ====================
     function requireAdminApproval(reason, callback, forcePrompt = false) {
-      if (!forcePrompt && state.currentUser && state.currentUser.role === 'admin') {
+      if (!state.currentUser) {
+        showToast('يجب تسجيل الدخول أولاً', 'error');
+        return;
+      }
+      if (!forcePrompt && state.currentUser.role === 'admin') {
         callback(state.currentUser);
         return;
       }
@@ -3146,42 +3094,51 @@
     }
 
     async function verifyAdminPinOverride() {
-      const pin = document.getElementById('admin-override-pin-input').value.trim();
-      let adminUser = null;
-      for (const u of state.users) {
-        if (u.role !== 'admin' || !u.active) continue;
-        if (u.pin && await verifySecret(pin, u.pin)) {
-          if (!String(u.pin).startsWith('sha256:')) {
-            const hashedPin = await hashSecret(pin);
-            if (hashedPin !== u.pin) {
-              u.pin = hashedPin;
-              saveState();
-            }
-          }
-          adminUser = u;
-          break;
-        }
-        if (u.password && await verifySecret(pin, u.password)) {
-          if (!String(u.password).startsWith('sha256:')) {
-            const hashedPass = await hashSecret(pin);
-            if (hashedPass !== u.password) {
-              u.password = hashedPass;
-              saveState();
-            }
-          }
-          adminUser = u;
-          break;
-        }
-      }
-      if (!adminUser) {
-        document.getElementById('admin-pin-error').textContent = 'رمز الأدمن غير صحيح!';
+      const pinInput = document.getElementById('admin-override-pin-input');
+      const errEl = document.getElementById('admin-pin-error');
+      const pin = normalizeDigits(pinInput.value).trim();
+
+      if (!/^\d{4}$/.test(pin)) {
+        errEl.textContent = 'يرجى إدخال رمز موافقة مكون من 4 أرقام';
         return;
       }
-      closeModal('modal-admin-pin');
-      logAudit('موافقة أدمن (PIN)', `وافق ${adminUser.name} على: ${state.pendingAdminAction.reason}`, adminUser.name);
-      const cb = state.pendingAdminAction.callback;
+
+      let adminUser = null;
+      for (const u of state.users) {
+        if (u.role !== 'admin' || u.active === false) continue;
+        if (u.approvalPinHash && await verifySecret(pin, u.approvalPinHash)) {
+          if (!String(u.approvalPinHash).startsWith('sha256:')) {
+            u.approvalPinHash = await hashSecret(pin);
+            saveState();
+          }
+          adminUser = u;
+          break;
+        }
+        // Safe fallback to legacy pinHash if admin is not yet migrated
+        if (!u.approvalPinHash && u.pinHash && await verifySecret(pin, u.pinHash)) {
+          if (!String(u.pinHash).startsWith('sha256:')) {
+            u.pinHash = await hashSecret(pin);
+            saveState();
+          }
+          adminUser = u;
+          break;
+        }
+      }
+
+      if (!adminUser) {
+        errEl.textContent = 'رمز موافقة الأدمن غير صحيح!';
+        pinInput.value = '';
+        pinInput.focus();
+        return;
+      }
+
+      const pending = state.pendingAdminAction;
       state.pendingAdminAction = null;
-      cb(adminUser);
+      closeModal('modal-admin-pin');
+      if (pending) {
+        logAudit('موافقة أدمن (PIN)', `وافق الأدمن ${adminUser.name} على: ${pending.reason}`, adminUser.name);
+        pending.callback(adminUser);
+      }
     }
 
     // ==================== NAVIGATION ====================
@@ -4657,6 +4614,7 @@
         id: Date.now(),
         openedAt: Date.now(),
         openedBy: state.currentUser.name,
+        openedById: state.currentUser.id,
         openingCash: cash,
         expenses: []
       };
@@ -4790,7 +4748,10 @@
         id: state.currentShift.id,
         openedAt: state.currentShift.openedAt,
         closedAt: Date.now(),
+        openedBy: state.currentShift.openedBy,
+        openedById: state.currentShift.openedById || null,
         cashierName: state.currentUser.name,
+        closedById: state.currentUser.id,
         openingCash: state.currentShift.openingCash,
         totalSales: stats.totalSales,
         cashSales: stats.cashSales,
@@ -5423,353 +5384,535 @@
       }
     }
 
-    // ==================== WORKER ACCOUNT SETUP MODAL & USERS MANAGEMENT (ADMIN) ====================
-    function openWorkerSetupModal() {
-      resetWorkerSetupForm();
-      renderWorkerSetupList();
-      openModal('modal-worker-setup');
-    }
-
-    function toggleWorkerCredFields() {
-      const selfSignup = document.getElementById('worker-self-signup-toggle').checked;
-      document.getElementById('worker-direct-creds-fields').classList.toggle('hidden', selfSignup);
-    }
-
-    function resetWorkerSetupForm() {
-      document.getElementById('worker-edit-id').value = '';
-      document.getElementById('worker-form-title').textContent = '👷 إضافة عامل جديد';
-      document.getElementById('worker-submit-btn').textContent = '✅ حفظ وإعداد حساب العامل';
-      document.getElementById('worker-cancel-edit-btn').classList.add('hidden');
-      document.getElementById('worker-name').value = '';
-      document.getElementById('worker-age').value = '';
-      document.getElementById('worker-role').value = 'cashier';
-      document.getElementById('worker-phone').value = '';
-      document.getElementById('worker-email').value = '';
-      const passInput = document.getElementById('worker-password');
-      passInput.value = '';
-      passInput.placeholder = '4 أحرف فأكثر';
-      document.getElementById('worker-self-signup-toggle').checked = true;
-      toggleWorkerCredFields();
-    }
-
-    function editWorkerInModal(id) {
-      const u = state.users.find(x => x.id === id);
+    // ==================== USER PROFILE MODAL (#modal-profile) ====================
+    function openProfileModal() {
+      const u = state.currentUser;
       if (!u) return;
-      openModal('modal-worker-setup');
-      document.getElementById('worker-edit-id').value = u.id;
-      document.getElementById('worker-form-title').textContent = `✏️ تعديل حساب: ${u.name}`;
-      document.getElementById('worker-submit-btn').textContent = '💾 حفظ التعديلات';
-      document.getElementById('worker-cancel-edit-btn').classList.remove('hidden');
-      document.getElementById('worker-name').value = u.name || '';
-      document.getElementById('worker-age').value = u.age || '';
-      document.getElementById('worker-role').value = u.role || 'cashier';
-      document.getElementById('worker-phone').value = u.phone || '';
-      document.getElementById('worker-email').value = u.email || '';
-      const passInput = document.getElementById('worker-password');
-      passInput.value = '';
-      passInput.placeholder = 'اتركه فارغاً للإبقاء على كلمة المرور الحالية';
-      const hasDirect = Boolean(u.phone || u.email || u.password);
-      document.getElementById('worker-self-signup-toggle').checked = !hasDirect;
-      toggleWorkerCredFields();
-      renderWorkerSetupList();
-    }
+      const isAdmin = u.role === 'admin';
 
-    async function saveWorkerSetupForm(e) {
-      e.preventDefault();
-      const editIdRaw = document.getElementById('worker-edit-id').value;
-      const editId = editIdRaw ? Number(editIdRaw) : null;
-      const existingUser = editId ? state.users.find(u => u.id === editId) : null;
-      const name = document.getElementById('worker-name').value.trim();
-      const age = parseInt(document.getElementById('worker-age').value, 10);
-      const role = document.getElementById('worker-role').value;
-      const selfSignup = document.getElementById('worker-self-signup-toggle').checked;
+      renderProfileAvatarPreview(u);
+      document.getElementById('profile-display-name').textContent = u.name || '--';
+      const roleEl = document.getElementById('profile-display-role');
+      roleEl.textContent = isAdmin ? 'أدمن' : 'كاشير';
+      roleEl.className = isAdmin
+        ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800'
+        : 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800';
 
-      if (!name) return showToast('يرجى إدخال اسم العامل', 'error');
-      if (!age || age < 14 || age > 90) return showToast('يرجى إدخال عمر صحيح (14 - 90)', 'error');
-
-      let phone = '';
-      let email = '';
-      let password = '';
-
-      if (!selfSignup) {
-        phone = normalizePhone(document.getElementById('worker-phone').value);
-        email = document.getElementById('worker-email').value.trim().toLowerCase();
-        password = document.getElementById('worker-password').value;
-
-        if (!phone && !email) {
-          return showToast('أدخل رقم الهاتف أو البريد الإلكتروني (أو فعّل خيار إكمال العامل للتسجيل بنفسه)', 'error');
-        }
-        if (phone && !isValidPhone(phone)) {
-          return showToast('رقم الهاتف غير صحيح (8 إلى 15 رقماً)', 'error');
-        }
-        if (email && !isValidEmail(email)) {
-          return showToast('البريد الإلكتروني غير صحيح', 'error');
-        }
-        const needsPassword = !existingUser || !existingUser.password;
-        if (password) {
-          if (password.length < 4) {
-            return showToast('كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل', 'error');
-          }
-        } else if (needsPassword) {
-          return showToast('كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل', 'error');
-        }
-        const dupErr = findDuplicateContact(phone, email, editId);
-        if (dupErr) return showToast(dupErr, 'error');
+      const jobEl = document.getElementById('profile-display-job-title');
+      if (jobEl) {
+        jobEl.textContent = u.jobTitle ? u.jobTitle : 'بدون مسمى وظيفي';
       }
 
-      if (editId) {
-        const existing = existingUser;
-        if (!existing) return;
-        existing.name = name;
-        existing.age = age;
-        if (!existing.isMain) existing.role = role;
-        if (!selfSignup) {
-          existing.phone = phone;
-          existing.email = email;
-          if (password) {
-            existing.password = await hashSecret(password);
-          }
-          existing.signupCompleted = true;
-        } else if (!existing.pin && !existing.password) {
-          existing.signupCompleted = false;
+      document.getElementById('profile-created-at').textContent = u.createdAt ? formatDateTime(u.createdAt) : '--';
+      document.getElementById('profile-last-login').textContent = u.lastLoginAt ? formatDateTime(u.lastLoginAt) : 'الآن';
+      document.getElementById('profile-shifts-count').textContent = String(countUserShifts(u));
+
+      const phoneInput = document.getElementById('profile-phone');
+      const phoneHint = document.getElementById('profile-phone-staff-hint');
+      phoneInput.value = u.phone || '';
+      phoneInput.readOnly = !isAdmin;
+      if (phoneHint) phoneHint.classList.toggle('hidden', isAdmin);
+
+      document.getElementById('profile-email').value = u.email || '';
+
+      // Clear password & PIN fields
+      document.getElementById('profile-current-password').value = '';
+      document.getElementById('profile-new-password').value = '';
+      document.getElementById('profile-confirm-password').value = '';
+
+      const pinSection = document.getElementById('profile-admin-pin-section');
+      if (pinSection) {
+        pinSection.classList.toggle('hidden', !isAdmin);
+        document.getElementById('profile-pin-current-password').value = '';
+        document.getElementById('profile-new-approval-pin').value = '';
+      }
+
+      openModal('modal-profile');
+    }
+
+    function renderProfileAvatarPreview(u) {
+      const preview = document.getElementById('profile-avatar-preview');
+      const delBtn = document.getElementById('profile-avatar-delete-btn');
+      if (!preview) return;
+      const isAdmin = u && u.role === 'admin';
+      preview.innerHTML = renderUserAvatarContent(u);
+      preview.className = (u && u.avatar)
+        ? 'w-20 h-20 rounded-full overflow-hidden shrink-0 border-4 border-white shadow-md'
+        : `w-20 h-20 rounded-full ${isAdmin ? 'bg-amber-500 text-slate-950' : 'bg-blue-500 text-white'} font-black text-2xl flex items-center justify-center overflow-hidden shrink-0 border-4 border-white shadow-md`;
+      if (delBtn) delBtn.classList.toggle('hidden', !(u && u.avatar));
+    }
+
+    async function handleProfileAvatarChange(e) {
+      const file = e.target && e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file || !state.currentUser) return;
+      try {
+        const dataUrl = await compressAvatarImage(file);
+        state.currentUser.avatar = dataUrl;
+        const target = state.users.find(x => x.id === state.currentUser.id);
+        if (target) target.avatar = dataUrl;
+        renderProfileAvatarPreview(state.currentUser);
+        applyRoleUI();
+        renderUsersManagement();
+        logAudit('تحديث الصورة الشخصية', `قام ${state.currentUser.name} بتحديث صورته الشخصية`);
+        saveState();
+        showToast('تم تحديث الصورة الشخصية بنجاح');
+      } catch (err) {
+        showToast(err.message || 'تعذر معالجة الصورة', 'error');
+      }
+    }
+
+    function removeProfileAvatar() {
+      if (!state.currentUser || !state.currentUser.avatar) return;
+      state.currentUser.avatar = '';
+      const target = state.users.find(x => x.id === state.currentUser.id);
+      if (target) target.avatar = '';
+      renderProfileAvatarPreview(state.currentUser);
+      applyRoleUI();
+      renderUsersManagement();
+      logAudit('حذف الصورة الشخصية', `قام ${state.currentUser.name} بحذف صورته الشخصية`);
+      saveState();
+      showToast('تم حذف الصورة الشخصية', 'info');
+    }
+
+    function saveProfileInfo(e) {
+      e.preventDefault();
+      const u = state.currentUser;
+      if (!u) return;
+      const isAdmin = u.role === 'admin';
+      const newEmail = document.getElementById('profile-email').value.trim().toLowerCase();
+      const newPhone = isAdmin ? normalizePhone(document.getElementById('profile-phone').value) : u.phone;
+
+      if (isAdmin) {
+        if (!isValidPhone(newPhone)) {
+          return showToast('يرجى إدخال رقم تليفون صحيح (8 إلى 15 رقماً)', 'error');
         }
-        logAudit('تعديل حساب عامل', `تحديث بيانات ${name} (العمر: ${age})`);
-        showToast(`تم تحديث حساب ${name}`);
+      }
+      if (newEmail && !isValidEmail(newEmail)) {
+        return showToast('يرجى إدخال بريد إلكتروني صحيح', 'error');
+      }
+
+      const dupErr = findDuplicateContact(isAdmin ? newPhone : '', newEmail, u.id);
+      if (dupErr) return showToast(dupErr, 'error');
+
+      const target = state.users.find(x => x.id === u.id) || u;
+      if (isAdmin) {
+        target.phone = newPhone;
+        u.phone = newPhone;
+      }
+      target.email = newEmail;
+      u.email = newEmail;
+
+      logAudit('تحديث الملف الشخصي', `تحديث بيانات التواصل للمستخدم ${u.name}`);
+      saveState();
+      applyRoleUI();
+      renderUsersManagement();
+      showToast('تم حفظ بيانات الملف الشخصي بنجاح');
+    }
+
+    async function saveProfilePassword(e) {
+      e.preventDefault();
+      const u = state.currentUser;
+      if (!u) return;
+
+      const currentPass = document.getElementById('profile-current-password').value;
+      const newPass = document.getElementById('profile-new-password').value;
+      const confirmPass = document.getElementById('profile-confirm-password').value;
+
+      if (!currentPass || !u.passwordHash || !(await verifySecret(currentPass, u.passwordHash))) {
+        return showToast('كلمة المرور الحالية غير صحيحة!', 'error');
+      }
+      if (newPass.length < 6) {
+        return showToast('كلمة المرور الجديدة يجب أن تكون 6 أحرف أو أرقام على الأقل', 'error');
+      }
+      if (newPass !== confirmPass) {
+        return showToast('كلمة المرور الجديدة وتأكيدها غير متطابقتين', 'error');
+      }
+
+      const hashed = await hashSecret(newPass);
+      const target = state.users.find(x => x.id === u.id) || u;
+      target.passwordHash = hashed;
+      u.passwordHash = hashed;
+
+      document.getElementById('profile-current-password').value = '';
+      document.getElementById('profile-new-password').value = '';
+      document.getElementById('profile-confirm-password').value = '';
+
+      logAudit('تغيير كلمة المرور', `قام ${u.name} بتغيير كلمة مرور الدخول`);
+      saveState();
+      showToast('تم تحديث كلمة المرور بنجاح');
+    }
+
+    async function saveProfileApprovalPin(e) {
+      e.preventDefault();
+      const u = state.currentUser;
+      if (!u || u.role !== 'admin') return;
+
+      const currentPass = document.getElementById('profile-pin-current-password').value;
+      const newPin = normalizeDigits(document.getElementById('profile-new-approval-pin').value).trim();
+
+      if (!currentPass || !u.passwordHash || !(await verifySecret(currentPass, u.passwordHash))) {
+        return showToast('كلمة المرور الحالية غير صحيحة!', 'error');
+      }
+      if (!/^\d{4}$/.test(newPin)) {
+        return showToast('رمز الموافقة السريع يجب أن يتكون من 4 أرقام فقط', 'error');
+      }
+
+      const hashedPin = await hashSecret(newPin);
+      const target = state.users.find(x => x.id === u.id) || u;
+      target.approvalPinHash = hashedPin;
+      u.approvalPinHash = hashedPin;
+
+      document.getElementById('profile-pin-current-password').value = '';
+      document.getElementById('profile-new-approval-pin').value = '';
+
+      logAudit('تحديث رمز الموافقة السريع', `قام الأدمن ${u.name} بتحديث رمز الموافقة السريع (4 أرقام)`);
+      saveState();
+      showToast('تم تحديث رمز الموافقة السريع بنجاح');
+    }
+
+    // ==================== ADMIN USERS MANAGEMENT (#view-users) ====================
+    function openWorkerSetupModal() {
+      switchTab('users');
+    }
+
+    function toggleUserFormAdminFields() {
+      const role = document.getElementById('user-form-role').value;
+      const pinWrap = document.getElementById('user-form-approval-pin-wrap');
+      if (pinWrap) {
+        pinWrap.classList.toggle('hidden', role !== 'admin');
+      }
+    }
+
+    function renderAdminUserAvatarPreview(avatarData, name = '') {
+      const preview = document.getElementById('user-form-avatar-preview');
+      const removeBtn = document.getElementById('user-form-avatar-remove-btn');
+      if (!preview) return;
+      if (avatarData) {
+        preview.innerHTML = `<img src="${escapeHtml(avatarData)}" alt="${escapeHtml(name)}" class="w-full h-full object-cover" />`;
+      } else {
+        preview.textContent = name ? getUserInitials(name) : '👤';
+      }
+      if (removeBtn) removeBtn.classList.toggle('hidden', !avatarData);
+    }
+
+    async function handleAdminUserAvatarChange(e) {
+      const file = e.target && e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const dataUrl = await compressAvatarImage(file);
+        document.getElementById('user-form-avatar-data').value = dataUrl;
+        const nameVal = document.getElementById('user-form-name').value.trim();
+        renderAdminUserAvatarPreview(dataUrl, nameVal);
+      } catch (err) {
+        showToast(err.message || 'تعذر معالجة الصورة', 'error');
+      }
+    }
+
+    function clearAdminUserAvatar() {
+      document.getElementById('user-form-avatar-data').value = '';
+      const nameVal = document.getElementById('user-form-name').value.trim();
+      renderAdminUserAvatarPreview('', nameVal);
+    }
+
+    function resetUserAccountForm() {
+      document.getElementById('user-edit-id').value = '';
+      document.getElementById('user-form-avatar-data').value = '';
+      document.getElementById('user-form-heading').textContent = 'إضافة مستخدم / عامل جديد';
+      document.getElementById('user-form-submit-btn').textContent = '+ إنشاء الحساب';
+      document.getElementById('user-form-cancel-btn').classList.add('hidden');
+      document.getElementById('user-form-name').value = '';
+      document.getElementById('user-form-role').value = 'cashier';
+      document.getElementById('user-form-active').value = 'true';
+      document.getElementById('user-form-job-title').value = '';
+      document.getElementById('user-form-phone').value = '';
+      document.getElementById('user-form-email').value = '';
+      const passInput = document.getElementById('user-form-password');
+      passInput.value = '';
+      passInput.placeholder = '6 أحرف فأكثر';
+      document.getElementById('user-form-password-label').textContent = 'كلمة المرور *';
+      const pinInput = document.getElementById('user-form-approval-pin');
+      pinInput.value = '';
+      pinInput.placeholder = 'مثلاً 1234';
+      document.getElementById('user-form-pin-label').textContent = 'رمز الموافقة السريع - 4 أرقام (للأدمن)';
+      renderAdminUserAvatarPreview('', '');
+      toggleUserFormAdminFields();
+    }
+
+    function editUserAccount(id) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      document.getElementById('user-edit-id').value = String(u.id);
+      document.getElementById('user-form-avatar-data').value = u.avatar || '';
+      document.getElementById('user-form-heading').textContent = `تعديل حساب: ${u.name}`;
+      document.getElementById('user-form-submit-btn').textContent = '💾 حفظ التعديلات';
+      document.getElementById('user-form-cancel-btn').classList.remove('hidden');
+      document.getElementById('user-form-name').value = u.name || '';
+      document.getElementById('user-form-role').value = u.role || 'cashier';
+      document.getElementById('user-form-active').value = u.active === false ? 'false' : 'true';
+      document.getElementById('user-form-job-title').value = u.jobTitle || '';
+      document.getElementById('user-form-phone').value = u.phone || '';
+      document.getElementById('user-form-email').value = u.email || '';
+
+      const passInput = document.getElementById('user-form-password');
+      passInput.value = '';
+      if (u.passwordHash) {
+        document.getElementById('user-form-password-label').textContent = 'إعادة تعيين كلمة المرور (اختياري)';
+        passInput.placeholder = 'اتركه فارغاً للإبقاء على كلمة المرور الحالية';
+      } else {
+        document.getElementById('user-form-password-label').textContent = 'تعيين كلمة المرور الأولية *';
+        passInput.placeholder = '6 أحرف فأكثر (مطلوبة لاستكمال الحساب)';
+      }
+
+      const pinInput = document.getElementById('user-form-approval-pin');
+      pinInput.value = '';
+      document.getElementById('user-form-pin-label').textContent = u.approvalPinHash
+        ? 'تغيير رمز الموافقة السريع - 4 أرقام (اختياري)'
+        : 'رمز الموافقة السريع - 4 أرقام (للأدمن)';
+      pinInput.placeholder = u.approvalPinHash ? 'اتركه فارغاً للإبقاء على الحالي' : 'مثلاً 1234';
+
+      renderAdminUserAvatarPreview(u.avatar || '', u.name || '');
+      toggleUserFormAdminFields();
+      document.getElementById('user-form-name').focus();
+    }
+
+    async function saveUserAccountForm(e) {
+      e.preventDefault();
+      const editIdRaw = document.getElementById('user-edit-id').value;
+      const editId = editIdRaw ? Number(editIdRaw) : null;
+      const existing = editId ? state.users.find(x => x.id === editId) : null;
+
+      const name = document.getElementById('user-form-name').value.trim();
+      const role = document.getElementById('user-form-role').value === 'admin' ? 'admin' : 'cashier';
+      const active = document.getElementById('user-form-active').value !== 'false';
+      const jobTitle = document.getElementById('user-form-job-title').value.trim();
+      const phone = normalizePhone(document.getElementById('user-form-phone').value);
+      const email = document.getElementById('user-form-email').value.trim().toLowerCase();
+      const password = document.getElementById('user-form-password').value;
+      const approvalPin = normalizeDigits(document.getElementById('user-form-approval-pin').value).trim();
+      const avatar = document.getElementById('user-form-avatar-data').value || '';
+
+      if (!name) return showToast('يرجى إدخال الاسم', 'error');
+      if (!isValidPhone(phone)) return showToast('يرجى إدخال رقم تليفون صحيح (8 إلى 15 رقماً)', 'error');
+      if (email && !isValidEmail(email)) return showToast('البريد الإلكتروني غير صحيح', 'error');
+
+      const dupErr = findDuplicateContact(phone, email, editId);
+      if (dupErr) return showToast(dupErr, 'error');
+
+      const needsPassword = !existing || !existing.passwordHash;
+      if (password) {
+        if (password.length < 6) return showToast('كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل', 'error');
+      } else if (needsPassword) {
+        return showToast('يرجى تعيين كلمة مرور (6 أحرف أو أرقام على الأقل)', 'error');
+      }
+
+      if (role === 'admin') {
+        const needsApprovalPin = !existing || (!existing.approvalPinHash && !existing.pinHash);
+        if (approvalPin) {
+          if (!/^\d{4}$/.test(approvalPin)) return showToast('رمز الموافقة السريع يجب أن يتكون من 4 أرقام', 'error');
+        } else if (needsApprovalPin) {
+          return showToast('يرجى تعيين رمز موافقة سريع مكون من 4 أرقام للأدمن', 'error');
+        }
+      }
+
+      if (existing) {
+        // Protect currently logged-in user and last active admin from being disabled or demoted
+        const isCurrentUser = state.currentUser && existing.id === state.currentUser.id;
+        const isLastActiveAdmin = existing.role === 'admin' && existing.active !== false && getActiveAdminsCount() <= 1;
+        if (!active && (isCurrentUser || isLastActiveAdmin)) {
+          return showToast('لا يمكن إيقاف الحساب الحالي أو آخر أدمن نشط في النظام', 'error');
+        }
+        if (role !== 'admin' && isLastActiveAdmin) {
+          return showToast('لا يمكن تغيير صلاحية آخر أدمن نشط في النظام', 'error');
+        }
+
+        existing.name = name;
+        existing.role = role;
+        existing.active = active;
+        existing.jobTitle = jobTitle;
+        existing.phone = phone;
+        existing.email = email;
+        existing.avatar = avatar;
+        if (password) {
+          existing.passwordHash = await hashSecret(password);
+        }
+        if (role === 'admin' && approvalPin) {
+          existing.approvalPinHash = await hashSecret(approvalPin);
+        } else if (role !== 'admin') {
+          existing.approvalPinHash = '';
+        }
+
+        if (isCurrentUser) {
+          state.currentUser = existing;
+          applyRoleUI();
+        }
+        logAudit('تعديل حساب مستخدم', `تحديث بيانات ${name} (${role === 'admin' ? 'أدمن' : 'كاشير'}${jobTitle ? ` — ${jobTitle}` : ''})`);
+        showToast(`تم تحديث حساب ${name} بنجاح`);
       } else {
         const newId = Date.now();
-        const hashedPassword = (!selfSignup && password) ? await hashSecret(password) : '';
+        const passwordHash = await hashSecret(password);
+        const approvalPinHash = (role === 'admin' && approvalPin) ? await hashSecret(approvalPin) : '';
         const newUser = normalizeUserRecord({
           id: newId,
           name,
-          age,
-          username: `worker_${String(newId).slice(-4)}`,
-          phone: selfSignup ? '' : phone,
-          email: selfSignup ? '' : email,
-          password: hashedPassword,
-          pin: '',
           role,
-          active: true,
-          isMain: false,
-          signupCompleted: !selfSignup
+          jobTitle,
+          phone,
+          email,
+          passwordHash,
+          approvalPinHash,
+          pinHash: '',
+          avatar,
+          active,
+          createdAt: Date.now(),
+          lastLoginAt: null,
+          isMain: false
         });
         state.users.push(newUser);
-        logAudit('إعداد حساب عامل', `إضافة ${name} (العمر: ${age} سنة) — ${selfSignup ? 'بانتظار تسجيل العامل' : 'بيانات كاملة'}`);
-        showToast(selfSignup
-          ? `تم إعداد حساب ${name} (${age} سنة) — يمكنه الآن إكمال التسجيل بالهاتف أو الإيميل`
-          : `تم إنشاء حساب ${name} بنجاح`);
+        logAudit('إضافة مستخدم', `إنشاء حساب ${name} (${role === 'admin' ? 'أدمن' : 'كاشير'}${jobTitle ? ` — ${jobTitle}` : ''}) برقم ${phone}`);
+        showToast(`تم إنشاء حساب ${name} بنجاح`);
       }
 
       saveState();
-      resetWorkerSetupForm();
-      renderWorkerSetupList();
+      resetUserAccountForm();
       renderUsersManagement();
-      renderLoginScreen();
       updateWorkerCountBadges();
-    }
-
-    function renderWorkerSetupList() {
-      const container = document.getElementById('worker-setup-list');
-      const summaryEl = document.getElementById('worker-modal-summary');
-      if (!container) return;
-
-      const total = state.users.length;
-      const pending = state.users.filter(u => !u.signupCompleted).length;
-      if (summaryEl) {
-        summaryEl.textContent = `${total} حساب${pending ? ` • ${pending} بانتظار التسجيل` : ''}`;
-      }
-
-      container.innerHTML = state.users.map(u => {
-        const contactParts = [];
-        if (u.phone) contactParts.push(`📱 ${escapeHtml(u.phone)}`);
-        if (u.email) contactParts.push(`📧 ${escapeHtml(u.email)}`);
-        const contactText = contactParts.length
-          ? contactParts.join(' • ')
-          : (!u.signupCompleted ? '⏳ بانتظار تسجيل العامل بالهاتف أو الإيميل' : (u.pin ? '🔒 PIN مفعّل' : 'بدون PIN'));
-
-        return `
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-extrabold text-sm text-slate-900">${escapeHtml(u.name)}</span>
-                ${u.age ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-700">${u.age} سنة</span>` : ''}
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${u.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">
-                  ${u.role === 'admin' ? 'أدمن' : 'عامل / كاشير'}
-                </span>
-                ${!u.signupCompleted
-                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">بانتظار التسجيل</span>`
-                  : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${u.active ? 'bg-slate-900 text-white' : 'bg-rose-100 text-rose-700'}">${u.active ? 'مفعّل' : 'معطل'}</span>`}
-              </div>
-              <p class="text-[11px] font-bold text-slate-500 mt-1" dir="auto">${contactText}</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="editWorkerInModal(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-amber-50 text-slate-700 text-xs font-bold transition">✏️ تعديل</button>
-              ${!u.isMain ? `
-                <button type="button" onclick="toggleUserActive(${u.id})" class="px-2.5 py-1.5 rounded-lg ${u.active ? 'bg-slate-200 text-slate-700' : 'bg-emerald-100 text-emerald-800'} text-xs font-bold transition">${u.active ? 'تعطيل' : 'تفعيل'}</button>
-                <button type="button" onclick="deleteUserAccount(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">🗑️</button>
-              ` : `<span class="text-[11px] text-slate-400 font-bold px-1">أساسي</span>`}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function addUserAccount(e) {
-      e.preventDefault();
-      const name = document.getElementById('new-user-name').value.trim();
-      const age = parseInt(document.getElementById('new-user-age').value, 10);
-      const role = document.getElementById('new-user-role').value;
-      const pin = document.getElementById('new-user-pin').value.trim();
-      const phone = normalizePhone(document.getElementById('new-user-phone').value);
-      const email = document.getElementById('new-user-email').value.trim().toLowerCase();
-      const password = document.getElementById('new-user-password').value;
-
-      if (!name) return showToast('يرجى إدخال اسم العامل', 'error');
-      if (!age || age < 14 || age > 90) return showToast('يرجى إدخال عمر صحيح (14 - 90)', 'error');
-      if (pin && !/^\d{4,6}$/.test(pin)) return showToast('الرمز السري PIN يجب أن يكون 4 إلى 6 أرقام', 'error');
-      if (phone && !isValidPhone(phone)) return showToast('رقم الهاتف غير صحيح', 'error');
-      if (email && !isValidEmail(email)) return showToast('البريد الإلكتروني غير صحيح', 'error');
-      if (password && password.length < 4) return showToast('كلمة المرور يجب أن تكون 4 أحرف على الأقل', 'error');
-      if (password && !phone && !email) return showToast('أدخل رقم الهاتف أو البريد الإلكتروني عند تعيين كلمة مرور', 'error');
-
-      const dupErr = findDuplicateContact(phone, email);
-      if (dupErr) return showToast(dupErr, 'error');
-
-      const newId = Date.now();
-      const signupCompleted = Boolean((password && (phone || email)) || pin);
-      const hashedPassword = password ? await hashSecret(password) : '';
-      const hashedPin = pin ? await hashSecret(pin) : '';
-
-      state.users.push(normalizeUserRecord({
-        id: newId,
-        name,
-        age,
-        username: `worker_${String(newId).slice(-4)}`,
-        phone,
-        email,
-        password: hashedPassword,
-        pin: hashedPin,
-        role,
-        active: true,
-        isMain: false,
-        signupCompleted
-      }));
-
-      logAudit('إضافة عامل / مستخدم', `إنشاء حساب ${name} (العمر: ${age} سنة — ${role === 'admin' ? 'أدمن' : 'عامل / كاشير'})`);
-      document.getElementById('new-user-name').value = '';
-      document.getElementById('new-user-age').value = '';
-      document.getElementById('new-user-pin').value = '';
-      document.getElementById('new-user-phone').value = '';
-      document.getElementById('new-user-email').value = '';
-      document.getElementById('new-user-password').value = '';
-      saveState();
-      renderUsersManagement();
-      renderWorkerSetupList();
-      updateWorkerCountBadges();
-      showToast(signupCompleted
-        ? `تم إنشاء حساب ${name} بنجاح`
-        : `تم إعداد حساب ${name} (${age} سنة) — بانتظار تسجيله بالهاتف أو الإيميل`);
-    }
-
-    async function updateUserPin(id, newPin) {
-      const cleaned = String(newPin || '').trim();
-      const u = state.users.find(x => x.id === id);
-      if (!u) return;
-      if (cleaned && !/^\d{4,6}$/.test(cleaned)) {
-        renderUsersManagement();
-        return showToast('الرمز السري يجب أن يكون 4-6 أرقام', 'error');
-      }
-      if (!cleaned && u.isMain && !u.password) {
-        renderUsersManagement();
-        return showToast('لا يمكن ترك الأدمن الأساسي بدون رمز سري أو كلمة مرور', 'error');
-      }
-      u.pin = cleaned ? await hashSecret(cleaned) : '';
-      if (cleaned) u.signupCompleted = true;
-      logAudit('تغيير رمز سري', `تحديث PIN للمستخدم ${u.name}`);
-      saveState();
-      renderUsersManagement();
-      renderWorkerSetupList();
-      showToast(`تم تحديث الرمز السري لـ ${u.name}`);
     }
 
     function toggleUserActive(id) {
       const u = state.users.find(x => x.id === id);
-      if (!u || u.isMain) return;
-      u.active = !u.active;
-      logAudit('تغيير حالة مستخدم', `${u.active ? 'تفعيل' : 'تعطيل'} حساب ${u.name}`);
+      if (!u) return;
+      const isCurrentUser = state.currentUser && u.id === state.currentUser.id;
+      const isLastActiveAdmin = u.role === 'admin' && u.active !== false && getActiveAdminsCount() <= 1;
+      if (u.active !== false && (isCurrentUser || isLastActiveAdmin)) {
+        return showToast('لا يمكن إيقاف الحساب الحالي أو آخر أدمن نشط في النظام', 'error');
+      }
+      u.active = u.active === false ? true : false;
+      logAudit('تغيير حالة مستخدم', `${u.active ? 'تفعيل' : 'إيقاف'} حساب ${u.name}`);
       saveState();
       renderUsersManagement();
-      renderWorkerSetupList();
-      renderLoginScreen();
       updateWorkerCountBadges();
+      showToast(u.active ? `تم تفعيل حساب ${u.name}` : `تم إيقاف حساب ${u.name}`, 'info');
     }
 
     function deleteUserAccount(id) {
       const u = state.users.find(x => x.id === id);
-      if (!u || u.isMain) return;
-      showConfirm('حذف حساب العامل', `هل تريد حذف حساب "${u.name}" نهائياً؟`, () => {
+      if (!u) return;
+      const isCurrentUser = state.currentUser && u.id === state.currentUser.id;
+      const isLastActiveAdmin = u.role === 'admin' && u.active !== false && getActiveAdminsCount() <= 1;
+      if (isCurrentUser || isLastActiveAdmin) {
+        return showToast('لا يمكن حذف الحساب الحالي أو آخر أدمن نشط في النظام', 'error');
+      }
+      showConfirm('حذف حساب المستخدم', `هل تريد حذف حساب "${u.name}" نهائياً؟`, () => {
         state.users = state.users.filter(x => x.id !== id);
+        if (String(document.getElementById('user-edit-id').value) === String(id)) {
+          resetUserAccountForm();
+        }
         logAudit('حذف مستخدم', `حذف حساب ${u.name}`);
         saveState();
         renderUsersManagement();
-        renderWorkerSetupList();
-        renderLoginScreen();
         updateWorkerCountBadges();
         showToast('تم حذف الحساب', 'info');
       });
     }
 
     function renderUsersManagement() {
-      const tbody = document.getElementById('users-manage-tbody');
-      if (!tbody) return;
-      tbody.innerHTML = state.users.map(u => {
-        const contactHtml = [];
-        if (u.phone) contactHtml.push(`<p class="text-xs font-mono font-bold text-slate-700" dir="ltr">📱 ${escapeHtml(u.phone)}</p>`);
-        if (u.email) contactHtml.push(`<p class="text-xs font-mono text-slate-500" dir="ltr">📧 ${escapeHtml(u.email)}</p>`);
-        if (!contactHtml.length) {
-          contactHtml.push(u.signupCompleted
-            ? `<span class="text-xs text-slate-400 font-semibold">غير محدد</span>`
-            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">بانتظار التسجيل</span>`);
-        }
+      const listEl = document.getElementById('users-manage-list');
+      const summaryEl = document.getElementById('users-manage-summary');
+      if (!listEl) return;
+
+      const total = state.users.length;
+      const activeCount = state.users.filter(u => u.active !== false).length;
+      const legacyCount = state.users.filter(u => !u.phone || !u.passwordHash).length;
+      if (summaryEl) {
+        summaryEl.textContent = `${total} حساب (${activeCount} نشط)${legacyCount ? ` • ${legacyCount} يحتاج استكمال بيانات الدخول` : ''}`;
+      }
+
+      const activeAdmins = getActiveAdminsCount();
+
+      listEl.innerHTML = state.users.map(u => {
+        const isAdmin = u.role === 'admin';
+        const isActive = u.active !== false;
+        const isCurrentUser = state.currentUser && u.id === state.currentUser.id;
+        const isProtected = isCurrentUser || (isAdmin && isActive && activeAdmins <= 1);
+        const needsCredentials = !u.phone || !u.passwordHash;
+        const avatarBg = u.avatar
+          ? 'border-2 border-amber-400/60'
+          : (isAdmin ? 'bg-amber-500 text-slate-950' : 'bg-blue-500 text-white');
 
         return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-3">
-              <p class="font-extrabold text-slate-900">${escapeHtml(u.name)}</p>
-              <p class="text-[11px] font-bold text-slate-500">${u.age ? `العمر: ${u.age} سنة` : `<span class="font-mono text-slate-400" dir="ltr">@${escapeHtml(u.username)}</span>`}</p>
-            </td>
-            <td class="py-3 px-3 space-y-0.5">
-              ${contactHtml.join('')}
-            </td>
-            <td class="py-3 px-3">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${u.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">
-                ${u.role === 'admin' ? 'أدمن' : 'عامل / كاشير'}
-              </span>
-            </td>
-            <td class="py-3 px-3">
-              <div class="flex flex-col gap-1">
-                ${u.password
-                  ? `<span class="text-[11px] font-extrabold text-emerald-700">🔑 كلمة مرور مفعّلة</span>`
-                  : `<span class="text-[11px] font-bold text-slate-400">بدون كلمة مرور</span>`}
-                ${u.pin
-                  ? `<span class="text-[11px] font-extrabold text-amber-700">🔒 PIN مفعّل</span>`
-                  : `<span class="text-[11px] font-bold text-slate-400">بدون PIN</span>`}
-                <input type="password" value="" placeholder="PIN جديد" maxlength="6" dir="ltr" onchange="updateUserPin(${u.id}, this.value); this.value='';" class="w-24 px-2 py-1 rounded-lg border border-slate-300 font-mono font-bold text-xs text-center" />
+          <div class="p-4 rounded-2xl border ${isActive ? 'border-slate-200 bg-slate-50/70' : 'border-rose-200 bg-rose-50/40'} flex flex-col justify-between gap-3 transition hover:shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-12 h-12 rounded-full ${avatarBg} font-black text-base flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+                ${renderUserAvatarContent(u)}
               </div>
-            </td>
-            <td class="py-3 px-3">
-              <button onclick="toggleUserActive(${u.id})" ${u.isMain ? 'disabled' : ''} class="px-2.5 py-1 rounded-full text-xs font-bold ${u.active ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'} ${u.isMain ? 'opacity-60 cursor-not-allowed' : ''}">
-                ${u.active ? 'نشط' : 'معطل'}
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(u.name)}</p>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isAdmin ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">
+                    ${isAdmin ? 'أدمن' : 'كاشير'}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                    ${isActive ? 'نشط' : 'موقوف'}
+                  </span>
+                  ${isCurrentUser ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 text-white">أنت</span>` : ''}
+                </div>
+
+                ${u.jobTitle ? `<p class="text-xs font-bold text-slate-600">🏷️ ${escapeHtml(u.jobTitle)}</p>` : ''}
+
+                <div class="space-y-0.5 pt-0.5">
+                  <p class="text-xs font-mono font-bold text-slate-700" dir="ltr">📱 ${u.phone ? escapeHtml(u.phone) : 'غير مسجل'}</p>
+                  ${u.email ? `<p class="text-[11px] font-mono text-slate-500 truncate" dir="ltr">📧 ${escapeHtml(u.email)}</p>` : ''}
+                </div>
+
+                ${needsCredentials ? `
+                  <div class="pt-1">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                      ⚠️ يحتاج استكمال بيانات الدخول
+                    </span>
+                  </div>
+                ` : ''}
+
+                <p class="text-[11px] font-semibold text-slate-400 pt-0.5">
+                  آخر دخول: ${u.lastLoginAt ? formatDateTime(u.lastLoginAt) : 'لم يسجل دخول بعد'}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5 pt-2.5 border-t border-slate-200/80">
+              <button type="button" onclick="editUserAccount(${u.id})" class="flex-1 py-1.5 px-2.5 rounded-xl bg-white border border-slate-300 hover:bg-amber-50 hover:border-amber-400 text-slate-800 text-xs font-extrabold transition">
+                ✏️ تعديل
               </button>
-            </td>
-            <td class="py-3 px-3 text-center">
-              <div class="flex items-center justify-center gap-1.5">
-                <button onclick="editWorkerInModal(${u.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 text-xs font-bold">✏️ تعديل</button>
-                ${u.isMain
-                  ? `<span class="text-xs text-slate-400 font-bold">أساسي</span>`
-                  : `<button onclick="deleteUserAccount(${u.id})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">🗑️ حذف</button>`}
-              </div>
-            </td>
-          </tr>
+              <button
+                type="button"
+                onclick="toggleUserActive(${u.id})"
+                ${isProtected && isActive ? 'disabled' : ''}
+                class="py-1.5 px-2.5 rounded-xl text-xs font-extrabold transition ${
+                  isProtected && isActive
+                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                    : isActive
+                      ? 'bg-slate-200 hover:bg-slate-300 text-slate-700'
+                      : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800'
+                }"
+              >
+                ${isActive ? 'إيقاف' : 'تفعيل'}
+              </button>
+              <button
+                type="button"
+                onclick="deleteUserAccount(${u.id})"
+                ${isProtected ? 'disabled' : ''}
+                title="${isProtected ? 'لا يمكن حذف الحساب الحالي أو آخر أدمن نشط' : 'حذف الحساب'}"
+                class="py-1.5 px-2.5 rounded-xl text-xs font-extrabold transition ${
+                  isProtected
+                    ? 'bg-slate-100 text-slate-300 cursor-not-allowed'
+                    : 'bg-rose-50 hover:bg-rose-100 text-rose-600'
+                }"
+              >
+                🗑️
+              </button>
+            </div>
+          </div>
         `;
       }).join('');
     }
