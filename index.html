@@ -1236,6 +1236,16 @@
           </div>
         </div>
 
+        <div class="bg-amber-50 p-5 rounded-2xl border border-amber-300 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-sm text-amber-900">🧹 مسح بيانات التجارب (بدء التشغيل الفعلي)</h3>
+            <p class="text-xs text-amber-800 mt-1">احذف الفواتير والورديات وحركات المخزن والموردين التجريبية مع الحفاظ الكامل على المستخدمين والمنيو والوصفات والإعدادات.</p>
+          </div>
+          <button type="button" onclick="openClearTestDataModal()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition shadow-sm">
+            🧹 اختيار ومسح بيانات التجارب
+          </button>
+        </div>
+
         <div class="bg-rose-50 p-5 rounded-2xl border border-rose-200 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-extrabold text-sm text-rose-900">إعادة ضبط بيانات التجربة</h3>
@@ -2290,6 +2300,81 @@
 
       <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
         <button type="button" onclick="closeModal('modal-supplier-statement')" class="px-6 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CLEAR TEST DATA (SELECTIVE) ==================== -->
+  <div id="modal-clear-test-data" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base flex items-center gap-2"><span>🧹</span> مسح بيانات التجارب</h3>
+        <button type="button" onclick="closeModal('modal-clear-test-data')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-900 font-bold flex items-start gap-2">
+          <span>🛡️</span>
+          <span>لن يتم المساس بحسابات المستخدمين أو المنيو أو الوصفات أو الترابيزات أو إعدادات الكافيه.</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-600">اختر البيانات المطلوب مسحها:</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleClearTestDataOptions(true)" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold transition">تحديد الكل</button>
+            <button type="button" onclick="toggleClearTestDataOptions(false)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">إلغاء التحديد</button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-amber-300 bg-slate-50/70 cursor-pointer transition">
+            <input type="checkbox" id="clear-opt-sales" class="mt-1 w-4 h-4 accent-amber-600 rounded shrink-0" />
+            <div class="space-y-0.5">
+              <div class="text-sm font-extrabold text-slate-900">🧾 الفواتير والورديات والطلبات المفتوحة</div>
+              <div class="text-xs text-slate-500">يمسح الفواتير المكتملة والوردية الحالية والسابقة والطلبات المفتوحة ويعيد رقم الفواتير إلى #1001</div>
+            </div>
+          </label>
+
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <label class="flex items-start gap-3 p-3.5 hover:bg-amber-50/40 cursor-pointer transition">
+              <input type="checkbox" id="clear-opt-inv-logs" class="mt-1 w-4 h-4 accent-amber-600 rounded shrink-0" />
+              <div class="space-y-0.5">
+                <div class="text-sm font-extrabold text-slate-900">📦 سجل حركات المخزن والجرد الدوري</div>
+                <div class="text-xs text-slate-500">يمسح سجل الحركات وسجل الجرد الشامل فقط مع بقاء قائمة الخامات</div>
+              </div>
+            </label>
+            <label class="flex items-center gap-2.5 pr-10 pl-3.5 py-2.5 bg-white border-t border-slate-100 hover:bg-amber-50/40 cursor-pointer transition">
+              <input type="checkbox" id="clear-opt-inv-zero" class="w-4 h-4 accent-amber-600 rounded shrink-0" />
+              <span class="text-xs font-bold text-slate-700">تصفير أرصدة الخامات الحالية إلى 0</span>
+            </label>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <label class="flex items-start gap-3 p-3.5 hover:bg-amber-50/40 cursor-pointer transition">
+              <input type="checkbox" id="clear-opt-supplier-tx" class="mt-1 w-4 h-4 accent-amber-600 rounded shrink-0" />
+              <div class="space-y-0.5">
+                <div class="text-sm font-extrabold text-slate-900">🚚 معاملات ومديونيات الموردين</div>
+                <div class="text-xs text-slate-500">يمسح سجل المشتريات والمدفوعات والمديونيات</div>
+              </div>
+            </label>
+            <label class="flex items-center gap-2.5 pr-10 pl-3.5 py-2.5 bg-white border-t border-slate-100 hover:bg-amber-50/40 cursor-pointer transition">
+              <input type="checkbox" id="clear-opt-suppliers-list" class="w-4 h-4 accent-amber-600 rounded shrink-0" />
+              <span class="text-xs font-bold text-slate-700">حذف قائمة الموردين المسجلين أيضاً</span>
+            </label>
+          </div>
+
+          <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-amber-300 bg-slate-50/70 cursor-pointer transition">
+            <input type="checkbox" id="clear-opt-audit" class="w-4 h-4 accent-amber-600 rounded shrink-0" />
+            <div class="text-sm font-extrabold text-slate-900">🛡️ سجل المراقبة (Audit Log)</div>
+          </label>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-clear-test-data')" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">إلغاء</button>
+        <button type="button" onclick="submitClearTestData()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition shadow-sm">
+          🗑️ تنفيذ المسح المحدد
+        </button>
       </div>
     </div>
   </div>
@@ -6276,6 +6361,99 @@
       } finally {
         input.value = '';
       }
+    }
+
+    const CLEAR_TEST_DATA_CHECKBOX_IDS = [
+      'clear-opt-sales',
+      'clear-opt-inv-logs',
+      'clear-opt-inv-zero',
+      'clear-opt-supplier-tx',
+      'clear-opt-suppliers-list',
+      'clear-opt-audit'
+    ];
+
+    function toggleClearTestDataOptions(checked) {
+      CLEAR_TEST_DATA_CHECKBOX_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.checked = Boolean(checked);
+      });
+    }
+
+    function openClearTestDataModal() {
+      toggleClearTestDataOptions(false);
+      openModal('modal-clear-test-data');
+    }
+
+    function submitClearTestData() {
+      const clearSales = Boolean(document.getElementById('clear-opt-sales')?.checked);
+      const clearInvLogs = Boolean(document.getElementById('clear-opt-inv-logs')?.checked);
+      const clearInvZero = Boolean(document.getElementById('clear-opt-inv-zero')?.checked);
+      const clearSupplierTx = Boolean(document.getElementById('clear-opt-supplier-tx')?.checked);
+      const clearSuppliersList = Boolean(document.getElementById('clear-opt-suppliers-list')?.checked);
+      const clearAudit = Boolean(document.getElementById('clear-opt-audit')?.checked);
+
+      if (!clearSales && !clearInvLogs && !clearInvZero && !clearSupplierTx && !clearSuppliersList && !clearAudit) {
+        showToast('اختر بنداً واحداً على الأقل للمسح', 'error');
+        return;
+      }
+
+      const selectedLabels = [];
+      if (clearSales) selectedLabels.push('الفواتير والورديات والطلبات المفتوحة');
+      if (clearInvLogs) selectedLabels.push('سجل حركات المخزن والجرد الدوري');
+      if (clearInvZero) selectedLabels.push('تصفير أرصدة الخامات الحالية إلى 0');
+      if (clearSupplierTx) selectedLabels.push('معاملات ومديونيات الموردين');
+      if (clearSuppliersList) selectedLabels.push('قائمة الموردين المسجلين');
+      if (clearAudit) selectedLabels.push('سجل المراقبة');
+
+      requireAdminApproval('مسح بيانات التجارب المحددة', (adminUser) => {
+        showConfirm(
+          'تأكيد مسح بيانات التجارب',
+          `سيتم مسح البنود التالية نهائياً: ${selectedLabels.join('، ')}. لن يتم المساس بالمستخدمين أو المنيو أو الوصفات أو الترابيزات أو الإعدادات. هل أنت متأكد؟`,
+          () => {
+            if (clearSales) {
+              state.completedOrders = [];
+              state.openOrders = {};
+              state.currentShift = null;
+              state.closedShifts = [];
+              state.orderCounter = 1001;
+              state.activeTarget = 'takeaway';
+              ensureOrderSlot('takeaway');
+            }
+            if (clearInvLogs) {
+              state.inventoryLogs = [];
+              state.stocktakeHistory = [];
+            }
+            if (clearInvZero && Array.isArray(state.inventory)) {
+              const now = Date.now();
+              state.inventory.forEach(item => {
+                item.stock = 0;
+                item.updatedAt = now;
+              });
+            }
+            if (clearSupplierTx) {
+              state.supplierTransactions = [];
+            }
+            if (clearSuppliersList) {
+              state.suppliers = [];
+              state.supplierTransactions = [];
+            }
+            if (clearAudit) {
+              state.auditLog = [];
+            } else {
+              logAudit('مسح بيانات التجارب', `تم مسح: ${selectedLabels.join('، ')}`, adminUser ? adminUser.name : null);
+            }
+
+            saveState();
+            closeModal('modal-clear-test-data');
+            updateShiftHeaderIndicator();
+            updateOccupiedTablesBadge();
+            updateInventoryLowStockBadge();
+            updateSuppliersDebtBadge();
+            refreshCurrentView();
+            showToast('تم مسح بيانات التجارب المحددة ومزامنة التحديث بنجاح');
+          }
+        );
+      }, true);
     }
 
     function resetDemoDataPrompt() {
