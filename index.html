@@ -974,6 +974,24 @@
           </form>
         </div>
 
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span>💾</span> النسخ الاحتياطي للبيانات
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">قم بتحميل نسخة احتياطية كاملة بصيغة JSON أو استعادة نسخة سابقة في أي وقت.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition shadow-sm">
+              ⬇️ تحميل نسخة احتياطية (JSON)
+            </button>
+            <label for="backup-restore-input" class="cursor-pointer px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold transition">
+              ⬆️ استعادة نسخة احتياطية (JSON)
+            </label>
+            <input type="file" id="backup-restore-input" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </div>
+        </div>
+
         <div class="bg-rose-50 p-5 rounded-2xl border border-rose-200 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-extrabold text-sm text-rose-900">إعادة ضبط بيانات التجربة</h3>
@@ -2483,8 +2501,8 @@
     }
 
     // ==================== ADMIN PIN OVERRIDE ====================
-    function requireAdminApproval(reason, callback) {
-      if (state.currentUser && state.currentUser.role === 'admin') {
+    function requireAdminApproval(reason, callback, forcePrompt = false) {
+      if (!forcePrompt && state.currentUser && state.currentUser.role === 'admin') {
         callback(state.currentUser);
         return;
       }
@@ -4840,18 +4858,83 @@
       showToast('تم حفظ إعدادات الكافيه');
     }
 
-    function resetDemoDataPrompt() {
-      showConfirm('إعادة ضبط البيانات', 'سيتم مسح جميع الفواتير وإرجاع المنيو والترابيزات للوضع الافتراضي (محلياً وعلى قاعدة البيانات). هل أنت متأكد؟', async () => {
-        localStorage.removeItem(STORAGE_KEY);
-        if (supabaseClient) {
-          try {
-            await supabaseClient.from('pos_state').delete().eq('id', CLOUD_ROW_ID);
-          } catch (e) {
-            console.error('Cloud reset error:', e);
-          }
+    function exportBackupJSON() {
+      const payload = buildPersistPayload();
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const filename = `cafe-backup-${yyyy}-${mm}-${dd}.json`;
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      logAudit('نسخة احتياطية', 'تم تحميل نسخة احتياطية للبيانات');
+      showToast('تم تحميل النسخة الاحتياطية بنجاح');
+    }
+
+    async function importBackupJSON(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) {
+        input.value = '';
+        return;
+      }
+      try {
+        const text = await file.text();
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch {
+          showToast('ملف النسخة الاحتياطية غير صالح (خطأ في صيغة JSON)', 'error');
+          return;
         }
-        location.reload();
-      });
+        if (!(parsed && Array.isArray(parsed.users) && parsed.users.length > 0 && Array.isArray(parsed.menu))) {
+          showToast('ملف النسخة الاحتياطية غير صالح أو ينقصه بيانات أساسية', 'error');
+          return;
+        }
+        showConfirm(
+          'استعادة نسخة احتياطية',
+          'سيتم استبدال جميع البيانات الحالية بالنسخة المختارة (محلياً وعلى السحابة). هل أنت متأكد؟',
+          async () => {
+            applyParsedState(parsed);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(buildPersistPayload()));
+            if (supabaseClient) {
+              try {
+                await supabaseClient
+                  .from('pos_state')
+                  .upsert({ id: CLOUD_ROW_ID, data: buildPersistPayload(), updated_at: new Date().toISOString() }, { onConflict: 'id' });
+              } catch (e) {
+                console.error('Cloud restore error:', e);
+              }
+            }
+            location.reload();
+          }
+        );
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function resetDemoDataPrompt() {
+      requireAdminApproval('إعادة ضبط جميع بيانات النظام بالكامل', () => {
+        showConfirm('إعادة ضبط البيانات', 'سيتم مسح جميع الفواتير وإرجاع المنيو والترابيزات للوضع الافتراضي (محلياً وعلى قاعدة البيانات). هل أنت متأكد؟', async () => {
+          localStorage.removeItem(STORAGE_KEY);
+          if (supabaseClient) {
+            try {
+              await supabaseClient.from('pos_state').delete().eq('id', CLOUD_ROW_ID);
+            } catch (e) {
+              console.error('Cloud reset error:', e);
+            }
+          }
+          location.reload();
+        });
+      }, true);
     }
 
     // ==================== INIT ====================
