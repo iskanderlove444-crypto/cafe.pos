@@ -705,9 +705,14 @@
             </h2>
             <p class="text-sm text-slate-500">متابعة أرصدة الخامات، تسجيل التوريدات والهالك والجرد الدوري، وإدارة الموردين والمديونيات.</p>
           </div>
-          <button type="button" onclick="openStocktakeModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-sm transition flex items-center gap-2">
-            <span>⚖️</span> جرد شامل (تقرير العجز والزيادة)
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openExcelExportModal('inventory')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition flex items-center gap-2">
+              <span>📥</span> تصدير Excel
+            </button>
+            <button type="button" onclick="openStocktakeModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-sm transition flex items-center gap-2">
+              <span>⚖️</span> جرد شامل (تقرير العجز والزيادة)
+            </button>
+          </div>
         </div>
 
         <!-- Inventory Sub-Tab Switcher -->
@@ -972,7 +977,7 @@
               <label for="rep-date-to" class="text-xs font-bold text-slate-500">إلى</label>
               <input type="date" id="rep-date-to" onchange="onReportCustomDateChange()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white outline-none focus:border-amber-500" />
             </div>
-            <button type="button" onclick="exportReportsExcel()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">📥 تصدير Excel (.xlsx)</button>
+            <button type="button" onclick="openExcelExportModal('reports')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">📥 تصدير Excel (.xlsx)</button>
           </div>
         </div>
 
@@ -2374,6 +2379,90 @@
         <button type="button" onclick="closeModal('modal-clear-test-data')" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">إلغاء</button>
         <button type="button" onclick="submitClearTestData()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition shadow-sm">
           🗑️ تنفيذ المسح المحدد
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXCEL EXPORT SELECTION (#modal-excel-export) ==================== -->
+  <div id="modal-excel-export" class="fixed inset-0 bg-slate-900/60 z-[70] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-slate-900 text-white p-4 sm:p-5 flex items-start justify-between gap-3">
+        <div class="space-y-1.5">
+          <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+            <span>📥</span> تصدير تقارير Excel (.xlsx)
+          </h3>
+          <span id="excel-export-range-pill" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-amber-300 border border-slate-700">
+            نطاق التقارير الزمنية: الكل
+          </span>
+        </div>
+        <button type="button" onclick="closeModal('modal-excel-export')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center shrink-0 transition">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-bold text-slate-500">اختر الشيتات المطلوب تضمينها في ملف Excel:</p>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="toggleAllExcelExportSheets(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">تحديد الكل</button>
+            <button type="button" onclick="toggleAllExcelExportSheets(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">إلغاء التحديد</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="flex items-start gap-3 p-3 rounded-2xl border border-slate-200 hover:border-emerald-300 bg-slate-50/70 hover:bg-emerald-50/30 cursor-pointer transition">
+            <input type="checkbox" id="excel-opt-invoices" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+            <div class="space-y-0.5">
+              <div class="text-sm font-extrabold text-slate-900">🧾 سجل الفواتير</div>
+              <div class="text-xs text-slate-500">فواتير الفترة المحددة وتفاصيل الدفع</div>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 p-3 rounded-2xl border border-slate-200 hover:border-emerald-300 bg-slate-50/70 hover:bg-emerald-50/30 cursor-pointer transition">
+            <input type="checkbox" id="excel-opt-summary" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+            <div class="space-y-0.5">
+              <div class="text-sm font-extrabold text-slate-900">📊 الملخص المالي والأكثر مبيعاً</div>
+              <div class="text-xs text-slate-500">المبيعات، التكلفة، المصروفات، صافي الربح، وأعلى 10 أصناف</div>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 p-3 rounded-2xl border border-slate-200 hover:border-emerald-300 bg-slate-50/70 hover:bg-emerald-50/30 cursor-pointer transition">
+            <input type="checkbox" id="excel-opt-inventory-stock" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+            <div class="space-y-0.5">
+              <div class="text-sm font-extrabold text-slate-900">📦 أرصدة المخزن الحالية</div>
+              <div class="text-xs text-slate-500">الأرصدة الحالية، حد التنبيه، قيمة المخزون، والنواقص</div>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 p-3 rounded-2xl border border-slate-200 hover:border-emerald-300 bg-slate-50/70 hover:bg-emerald-50/30 cursor-pointer transition">
+            <input type="checkbox" id="excel-opt-inventory-logs" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+            <div class="space-y-0.5">
+              <div class="text-sm font-extrabold text-slate-900">🔄 حركات المخزن والهالك</div>
+              <div class="text-xs text-slate-500">التوريدات، استهلاك البيع، الجرد، وتفاصيل الهالك خلال الفترة</div>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 p-3 rounded-2xl border border-slate-200 hover:border-emerald-300 bg-slate-50/70 hover:bg-emerald-50/30 cursor-pointer transition">
+            <input type="checkbox" id="excel-opt-stocktakes" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+            <div class="space-y-0.5">
+              <div class="text-sm font-extrabold text-slate-900">⚖️ سجل الجرد الدوري والفروقات</div>
+              <div class="text-xs text-slate-500">ملخص وتفاصيل العجز والزيادة خلال الفترة</div>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 p-3 rounded-2xl border border-slate-200 hover:border-emerald-300 bg-slate-50/70 hover:bg-emerald-50/30 cursor-pointer transition">
+            <input type="checkbox" id="excel-opt-suppliers" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+            <div class="space-y-0.5">
+              <div class="text-sm font-extrabold text-slate-900">🚚 الموردين والمديونيات</div>
+              <div class="text-xs text-slate-500">كشف الموردين والأرصدة المستحقة + سجل المشتريات والسداد خلال الفترة</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-excel-export')" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">إلغاء</button>
+        <button type="button" onclick="submitExcelExportModal()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
+          📥 إنشاء وتحميل ملف Excel (.xlsx)
         </button>
       </div>
     </div>
@@ -5474,23 +5563,88 @@
       showToast('تم تصدير التقرير بنجاح');
     }
 
-    async function exportReportsExcel() {
+    function getReportRangeLabel() {
+      const presetLabels = {
+        today: 'اليوم',
+        yesterday: 'أمس',
+        week: 'هذا الأسبوع',
+        month: 'هذا الشهر',
+        all: 'الكل'
+      };
+      return (state.reportDateFrom || state.reportDateTo)
+        ? `من ${state.reportDateFrom || 'البداية'} إلى ${state.reportDateTo || 'الآن'}`
+        : (presetLabels[state.reportFilterPreset] || 'الكل');
+    }
+
+    function openExcelExportModal(source = 'reports') {
+      const rangePill = document.getElementById('excel-export-range-pill');
+      if (rangePill) {
+        rangePill.textContent = `نطاق التقارير الزمنية: ${getReportRangeLabel()}`;
+      }
+      const isInventory = source === 'inventory';
+      const defaults = {
+        'excel-opt-invoices': !isInventory,
+        'excel-opt-summary': !isInventory,
+        'excel-opt-inventory-stock': isInventory,
+        'excel-opt-inventory-logs': isInventory,
+        'excel-opt-stocktakes': isInventory,
+        'excel-opt-suppliers': isInventory
+      };
+      Object.entries(defaults).forEach(([id, checked]) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = checked;
+      });
+      openModal('modal-excel-export');
+    }
+
+    function toggleAllExcelExportSheets(checked) {
+      [
+        'excel-opt-invoices',
+        'excel-opt-summary',
+        'excel-opt-inventory-stock',
+        'excel-opt-inventory-logs',
+        'excel-opt-stocktakes',
+        'excel-opt-suppliers'
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.checked = Boolean(checked);
+      });
+    }
+
+    function submitExcelExportModal() {
+      const selectedSheets = {
+        invoices: Boolean(document.getElementById('excel-opt-invoices')?.checked),
+        summary: Boolean(document.getElementById('excel-opt-summary')?.checked),
+        inventoryStock: Boolean(document.getElementById('excel-opt-inventory-stock')?.checked),
+        inventoryLogs: Boolean(document.getElementById('excel-opt-inventory-logs')?.checked),
+        stocktakes: Boolean(document.getElementById('excel-opt-stocktakes')?.checked),
+        suppliers: Boolean(document.getElementById('excel-opt-suppliers')?.checked)
+      };
+      if (!Object.values(selectedSheets).some(Boolean)) {
+        showToast('اختر شيت واحد على الأقل للتصدير', 'error');
+        return;
+      }
+      exportReportsExcel(selectedSheets);
+    }
+
+    async function exportReportsExcel(selectedSheets = null) {
+      const sheets = (selectedSheets && typeof selectedSheets === 'object')
+        ? selectedSheets
+        : { invoices: true, summary: true };
+
+      if (!Object.values(sheets).some(Boolean)) {
+        showToast('اختر شيت واحد على الأقل للتصدير', 'error');
+        return;
+      }
+
       if (typeof ExcelJS === 'undefined') {
         exportReportsCSV();
         return;
       }
       try {
-        const data = getFilteredReportData();
-        const presetLabels = {
-          today: 'اليوم',
-          yesterday: 'أمس',
-          week: 'هذا الأسبوع',
-          month: 'هذا الشهر',
-          all: 'الكل'
-        };
-        const rangeLabel = (state.reportDateFrom || state.reportDateTo)
-          ? `من ${state.reportDateFrom || 'البداية'} إلى ${state.reportDateTo || 'الآن'}`
-          : (presetLabels[state.reportFilterPreset] || 'الكل');
+        const bounds = getReportDateBounds();
+        const data = (sheets.invoices || sheets.summary) ? getFilteredReportData() : null;
+        const rangeLabel = getReportRangeLabel();
         const cafeName = (state.settings && state.settings.cafeName) ? state.settings.cafeName : 'كافيه الأصالة';
 
         const wb = new ExcelJS.Workbook();
@@ -5504,224 +5658,790 @@
           right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
         };
 
+        let exportedSheetsCount = 0;
+
         // ==================== Sheet 1: سجل الفواتير ====================
-        const ws1 = wb.addWorksheet('سجل الفواتير', {
-          views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 2 }]
-        });
-
-        ws1.mergeCells('A1:O1');
-        const titleCell1 = ws1.getCell('A1');
-        titleCell1.value = `${cafeName} — سجل الفواتير (${rangeLabel})`;
-        titleCell1.font = { name: 'Cairo', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
-        titleCell1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
-        titleCell1.alignment = { horizontal: 'center', vertical: 'middle' };
-        ws1.getRow(1).height = 32;
-
-        const headers1 = [
-          'رقم الفاتورة', 'التاريخ والوقت', 'الكاشير', 'النوع', 'طريقة الدفع',
-          'كاش', 'فيزا', 'إنستا باي', 'الإجمالي الفرعي', 'الخدمة', 'الخصم',
-          'الإجمالي النهائي', 'التكلفة', 'الحالة', 'ملاحظات الضيافة'
-        ];
-        const headerRow1 = ws1.addRow(headers1);
-        headerRow1.height = 26;
-        headerRow1.eachCell(cell => {
-          cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
-          cell.alignment = { horizontal: 'center', vertical: 'middle' };
-          cell.border = thinBorder;
-        });
-
-        data.filteredOrders.forEach((ord, idx) => {
-          const bd = getOrderPaymentBreakdown(ord);
-          const status = ord.voided
-            ? `ملغاة (${ord.voidedBy || ''})`
-            : ord.isComp
-              ? 'ضيافة'
-              : 'مكتملة';
-          const compNotes = ord.isComp
-            ? [ord.compReason, ord.compApprovedBy ? `موافقة: ${ord.compApprovedBy}` : ''].filter(Boolean).join(' - ')
-            : '';
-
-          const row = ws1.addRow([
-            `#${ord.orderNo}`,
-            formatDateTime(ord.timestamp),
-            ord.cashierName || '',
-            ord.target || '',
-            ord.paymentMethod || '',
-            Number(bd.cash) || 0,
-            Number(bd.visa) || 0,
-            Number(bd.instapay) || 0,
-            Number(ord.subtotal) || 0,
-            Number(ord.service) || 0,
-            Number(ord.discount) || 0,
-            Number(ord.total) || 0,
-            Number(ord.totalCost) || 0,
-            status,
-            compNotes
-          ]);
-          row.height = 22;
-
-          let fillArgb = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
-          let fontArgb = 'FF0F172A';
-          if (ord.voided) {
-            fillArgb = 'FFFEE2E2';
-            fontArgb = 'FF991B1B';
-          } else if (ord.isComp) {
-            fillArgb = 'FFF3E8FF';
-            fontArgb = 'FF6B21A8';
-          }
-
-          row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-            cell.font = { name: 'Cairo', size: 10, bold: colNumber === 1 || colNumber === 12, color: { argb: fontArgb } };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
-            cell.border = thinBorder;
-            if (colNumber >= 6 && colNumber <= 13) {
-              cell.numFmt = '#,##0.00';
-              cell.alignment = { horizontal: 'center', vertical: 'middle' };
-            } else {
-              cell.alignment = { horizontal: colNumber === 15 ? 'right' : 'center', vertical: 'middle' };
-            }
+        if (sheets.invoices) {
+          exportedSheetsCount += 1;
+          const ws1 = wb.addWorksheet('سجل الفواتير', {
+            views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 2 }]
           });
-        });
 
-        [14, 22, 18, 16, 15, 13, 13, 13, 16, 12, 12, 16, 13, 18, 28].forEach((w, i) => {
-          ws1.getColumn(i + 1).width = w;
-        });
+          ws1.mergeCells('A1:O1');
+          const titleCell1 = ws1.getCell('A1');
+          titleCell1.value = `${cafeName} — سجل الفواتير (${rangeLabel})`;
+          titleCell1.font = { name: 'Cairo', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+          titleCell1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          titleCell1.alignment = { horizontal: 'center', vertical: 'middle' };
+          ws1.getRow(1).height = 32;
 
-        // ==================== Sheet 2: الملخص والأكثر مبيعاً ====================
-        const ws2 = wb.addWorksheet('الملخص والأكثر مبيعاً', {
-          views: [{ rightToLeft: true, showGridLines: false }]
-        });
-
-        ws2.mergeCells('A1:D1');
-        const titleCell2 = ws2.getCell('A1');
-        titleCell2.value = `${cafeName} — الملخص المالي والأكثر مبيعاً (${rangeLabel})`;
-        titleCell2.font = { name: 'Cairo', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
-        titleCell2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
-        titleCell2.alignment = { horizontal: 'center', vertical: 'middle' };
-        ws2.getRow(1).height = 32;
-
-        // (a) Financial KPIs Summary Table
-        ws2.mergeCells('A3:B3');
-        ws2.mergeCells('C3:D3');
-        ws2.getCell('A3').value = 'البند المالي';
-        ws2.getCell('C3').value = 'القيمة (ج.م)';
-        const kpiHeaderRow = ws2.getRow(3);
-        kpiHeaderRow.height = 26;
-        for (let c = 1; c <= 4; c++) {
-          const cell = kpiHeaderRow.getCell(c);
-          cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
-          cell.alignment = { horizontal: 'center', vertical: 'middle' };
-          cell.border = thinBorder;
-        }
-
-        const kpiRows = [
-          [`إجمالي المبيعات (${data.paidOrders.length} فاتورة مكتملة)`, Number(data.totalSales) || 0, false],
-          ['الكاش', Number(data.cash) || 0, false],
-          ['الفيزا', Number(data.visa) || 0, false],
-          ['إنستا باي', Number(data.instapay) || 0, false],
-          ['تكلفة البضاعة المباعة', Number(data.paidCOGS) || 0, false],
-          [`تكلفة الضيافة (${data.compOrders.length} طلب)`, Number(data.compCOGS) || 0, false],
-          ['إجمالي المصروفات', Number(data.totalExp) || 0, false],
-          ['صافي الربح', Number(data.netProfit) || 0, true]
-        ];
-
-        kpiRows.forEach(([label, val, isNetProfit], idx) => {
-          const rNum = 4 + idx;
-          ws2.mergeCells(`A${rNum}:B${rNum}`);
-          ws2.mergeCells(`C${rNum}:D${rNum}`);
-          const row = ws2.getRow(rNum);
-          row.height = isNetProfit ? 26 : 22;
-          row.getCell(1).value = label;
-          row.getCell(3).value = val;
-
-          const fillArgb = isNetProfit ? 'FFDCFCE7' : (idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF');
-          const fontArgb = isNetProfit ? 'FF166534' : 'FF0F172A';
-
-          for (let c = 1; c <= 4; c++) {
-            const cell = row.getCell(c);
-            cell.font = { name: 'Cairo', size: isNetProfit ? 12 : 10, bold: isNetProfit || c >= 3, color: { argb: fontArgb } };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
-            cell.border = thinBorder;
-            if (c <= 2) {
-              cell.alignment = { horizontal: 'right', vertical: 'middle' };
-            } else {
-              cell.numFmt = '#,##0.00';
-              cell.alignment = { horizontal: 'center', vertical: 'middle' };
-            }
-          }
-        });
-
-        // (b) Top Selling Items Table
-        const topStartRow = 4 + kpiRows.length + 2;
-        ws2.mergeCells(`A${topStartRow}:D${topStartRow}`);
-        const topTitleCell = ws2.getCell(`A${topStartRow}`);
-        topTitleCell.value = 'الأصناف الأكثر مبيعاً';
-        topTitleCell.font = { name: 'Cairo', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
-        topTitleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
-        topTitleCell.alignment = { horizontal: 'center', vertical: 'middle' };
-        ws2.getRow(topStartRow).height = 28;
-
-        const topHeaderRow = ws2.getRow(topStartRow + 1);
-        topHeaderRow.values = ['الترتيب', 'الصنف', 'الكمية', 'الإيراد'];
-        topHeaderRow.height = 25;
-        for (let c = 1; c <= 4; c++) {
-          const cell = topHeaderRow.getCell(c);
-          cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
-          cell.alignment = { horizontal: 'center', vertical: 'middle' };
-          cell.border = thinBorder;
-        }
-
-        const counts = {};
-        data.paidOrders.forEach(o => o.items.forEach(it => {
-          if (!counts[it.name]) counts[it.name] = { qty: 0, rev: 0 };
-          counts[it.name].qty += it.qty;
-          counts[it.name].rev += it.unitPrice * it.qty;
-        }));
-        const sortedTop = Object.entries(counts).sort((a, b) => b[1].qty - a[1].qty).slice(0, 10);
-
-        if (!sortedTop.length) {
-          const emptyRowNum = topStartRow + 2;
-          ws2.mergeCells(`A${emptyRowNum}:D${emptyRowNum}`);
-          const emptyRow = ws2.getRow(emptyRowNum);
-          emptyRow.height = 24;
-          emptyRow.getCell(1).value = 'لا توجد مبيعات كافية في هذه الفترة';
-          for (let c = 1; c <= 4; c++) {
-            const cell = emptyRow.getCell(c);
-            cell.font = { name: 'Cairo', size: 10, color: { argb: 'FF64748B' } };
+          const headers1 = [
+            'رقم الفاتورة', 'التاريخ والوقت', 'الكاشير', 'النوع', 'طريقة الدفع',
+            'كاش', 'فيزا', 'إنستا باي', 'الإجمالي الفرعي', 'الخدمة', 'الخصم',
+            'الإجمالي النهائي', 'التكلفة', 'الحالة', 'ملاحظات الضيافة'
+          ];
+          const headerRow1 = ws1.addRow(headers1);
+          headerRow1.height = 26;
+          headerRow1.eachCell(cell => {
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
             cell.alignment = { horizontal: 'center', vertical: 'middle' };
             cell.border = thinBorder;
-          }
-        } else {
-          sortedTop.forEach(([name, itemData], idx) => {
-            const rNum = topStartRow + 2 + idx;
-            const row = ws2.getRow(rNum);
-            row.values = [idx + 1, name, Number(itemData.qty) || 0, Number(itemData.rev) || 0];
+          });
+
+          data.filteredOrders.forEach((ord, idx) => {
+            const bd = getOrderPaymentBreakdown(ord);
+            const status = ord.voided
+              ? `ملغاة (${ord.voidedBy || ''})`
+              : ord.isComp
+                ? 'ضيافة'
+                : 'مكتملة';
+            const compNotes = ord.isComp
+              ? [ord.compReason, ord.compApprovedBy ? `موافقة: ${ord.compApprovedBy}` : ''].filter(Boolean).join(' - ')
+              : '';
+
+            const row = ws1.addRow([
+              `#${ord.orderNo}`,
+              formatDateTime(ord.timestamp),
+              ord.cashierName || '',
+              ord.target || '',
+              ord.paymentMethod || '',
+              Number(bd.cash) || 0,
+              Number(bd.visa) || 0,
+              Number(bd.instapay) || 0,
+              Number(ord.subtotal) || 0,
+              Number(ord.service) || 0,
+              Number(ord.discount) || 0,
+              Number(ord.total) || 0,
+              Number(ord.totalCost) || 0,
+              status,
+              compNotes
+            ]);
             row.height = 22;
-            const fillArgb = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
-            for (let c = 1; c <= 4; c++) {
-              const cell = row.getCell(c);
-              cell.font = { name: 'Cairo', size: 10, bold: c === 1 || c === 4, color: { argb: 'FF0F172A' } };
+
+            let fillArgb = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
+            let fontArgb = 'FF0F172A';
+            if (ord.voided) {
+              fillArgb = 'FFFEE2E2';
+              fontArgb = 'FF991B1B';
+            } else if (ord.isComp) {
+              fillArgb = 'FFF3E8FF';
+              fontArgb = 'FF6B21A8';
+            }
+
+            row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+              cell.font = { name: 'Cairo', size: 10, bold: colNumber === 1 || colNumber === 12, color: { argb: fontArgb } };
               cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
               cell.border = thinBorder;
-              if (c === 3) {
-                cell.numFmt = '#,##0';
-                cell.alignment = { horizontal: 'center', vertical: 'middle' };
-              } else if (c === 4) {
+              if (colNumber >= 6 && colNumber <= 13) {
                 cell.numFmt = '#,##0.00';
                 cell.alignment = { horizontal: 'center', vertical: 'middle' };
               } else {
-                cell.alignment = { horizontal: c === 2 ? 'right' : 'center', vertical: 'middle' };
+                cell.alignment = { horizontal: colNumber === 15 ? 'right' : 'center', vertical: 'middle' };
               }
-            }
+            });
+          });
+
+          [14, 22, 18, 16, 15, 13, 13, 13, 16, 12, 12, 16, 13, 18, 28].forEach((w, i) => {
+            ws1.getColumn(i + 1).width = w;
           });
         }
 
-        [12, 34, 16, 20].forEach((w, i) => {
-          ws2.getColumn(i + 1).width = w;
-        });
+        // ==================== Sheet 2: الملخص والأكثر مبيعاً ====================
+        if (sheets.summary) {
+          exportedSheetsCount += 1;
+          const ws2 = wb.addWorksheet('الملخص والأكثر مبيعاً', {
+            views: [{ rightToLeft: true, showGridLines: false }]
+          });
+
+          ws2.mergeCells('A1:D1');
+          const titleCell2 = ws2.getCell('A1');
+          titleCell2.value = `${cafeName} — الملخص المالي والأكثر مبيعاً (${rangeLabel})`;
+          titleCell2.font = { name: 'Cairo', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+          titleCell2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          titleCell2.alignment = { horizontal: 'center', vertical: 'middle' };
+          ws2.getRow(1).height = 32;
+
+          // (a) Financial KPIs Summary Table
+          ws2.mergeCells('A3:B3');
+          ws2.mergeCells('C3:D3');
+          ws2.getCell('A3').value = 'البند المالي';
+          ws2.getCell('C3').value = 'القيمة (ج.م)';
+          const kpiHeaderRow = ws2.getRow(3);
+          kpiHeaderRow.height = 26;
+          for (let c = 1; c <= 4; c++) {
+            const cell = kpiHeaderRow.getCell(c);
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.border = thinBorder;
+          }
+
+          const kpiRows = [
+            [`إجمالي المبيعات (${data.paidOrders.length} فاتورة مكتملة)`, Number(data.totalSales) || 0, false],
+            ['الكاش', Number(data.cash) || 0, false],
+            ['الفيزا', Number(data.visa) || 0, false],
+            ['إنستا باي', Number(data.instapay) || 0, false],
+            ['تكلفة البضاعة المباعة', Number(data.paidCOGS) || 0, false],
+            [`تكلفة الضيافة (${data.compOrders.length} طلب)`, Number(data.compCOGS) || 0, false],
+            ['إجمالي المصروفات', Number(data.totalExp) || 0, false],
+            ['صافي الربح', Number(data.netProfit) || 0, true]
+          ];
+
+          kpiRows.forEach(([label, val, isNetProfit], idx) => {
+            const rNum = 4 + idx;
+            ws2.mergeCells(`A${rNum}:B${rNum}`);
+            ws2.mergeCells(`C${rNum}:D${rNum}`);
+            const row = ws2.getRow(rNum);
+            row.height = isNetProfit ? 26 : 22;
+            row.getCell(1).value = label;
+            row.getCell(3).value = val;
+
+            const fillArgb = isNetProfit ? 'FFDCFCE7' : (idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF');
+            const fontArgb = isNetProfit ? 'FF166534' : 'FF0F172A';
+
+            for (let c = 1; c <= 4; c++) {
+              const cell = row.getCell(c);
+              cell.font = { name: 'Cairo', size: isNetProfit ? 12 : 10, bold: isNetProfit || c >= 3, color: { argb: fontArgb } };
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
+              cell.border = thinBorder;
+              if (c <= 2) {
+                cell.alignment = { horizontal: 'right', vertical: 'middle' };
+              } else {
+                cell.numFmt = '#,##0.00';
+                cell.alignment = { horizontal: 'center', vertical: 'middle' };
+              }
+            }
+          });
+
+          // (b) Top Selling Items Table
+          const topStartRow = 4 + kpiRows.length + 2;
+          ws2.mergeCells(`A${topStartRow}:D${topStartRow}`);
+          const topTitleCell = ws2.getCell(`A${topStartRow}`);
+          topTitleCell.value = 'الأصناف الأكثر مبيعاً';
+          topTitleCell.font = { name: 'Cairo', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+          topTitleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          topTitleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+          ws2.getRow(topStartRow).height = 28;
+
+          const topHeaderRow = ws2.getRow(topStartRow + 1);
+          topHeaderRow.values = ['الترتيب', 'الصنف', 'الكمية', 'الإيراد'];
+          topHeaderRow.height = 25;
+          for (let c = 1; c <= 4; c++) {
+            const cell = topHeaderRow.getCell(c);
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.border = thinBorder;
+          }
+
+          const counts = {};
+          data.paidOrders.forEach(o => o.items.forEach(it => {
+            if (!counts[it.name]) counts[it.name] = { qty: 0, rev: 0 };
+            counts[it.name].qty += it.qty;
+            counts[it.name].rev += it.unitPrice * it.qty;
+          }));
+          const sortedTop = Object.entries(counts).sort((a, b) => b[1].qty - a[1].qty).slice(0, 10);
+
+          if (!sortedTop.length) {
+            const emptyRowNum = topStartRow + 2;
+            ws2.mergeCells(`A${emptyRowNum}:D${emptyRowNum}`);
+            const emptyRow = ws2.getRow(emptyRowNum);
+            emptyRow.height = 24;
+            emptyRow.getCell(1).value = 'لا توجد مبيعات كافية في هذه الفترة';
+            for (let c = 1; c <= 4; c++) {
+              const cell = emptyRow.getCell(c);
+              cell.font = { name: 'Cairo', size: 10, color: { argb: 'FF64748B' } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle' };
+              cell.border = thinBorder;
+            }
+          } else {
+            sortedTop.forEach(([name, itemData], idx) => {
+              const rNum = topStartRow + 2 + idx;
+              const row = ws2.getRow(rNum);
+              row.values = [idx + 1, name, Number(itemData.qty) || 0, Number(itemData.rev) || 0];
+              row.height = 22;
+              const fillArgb = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
+              for (let c = 1; c <= 4; c++) {
+                const cell = row.getCell(c);
+                cell.font = { name: 'Cairo', size: 10, bold: c === 1 || c === 4, color: { argb: 'FF0F172A' } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
+                cell.border = thinBorder;
+                if (c === 3) {
+                  cell.numFmt = '#,##0';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else if (c === 4) {
+                  cell.numFmt = '#,##0.00';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else {
+                  cell.alignment = { horizontal: c === 2 ? 'right' : 'center', vertical: 'middle' };
+                }
+              }
+            });
+          }
+
+          [12, 34, 16, 20].forEach((w, i) => {
+            ws2.getColumn(i + 1).width = w;
+          });
+        }
+
+        // ==================== Sheet 3: أرصدة المخزن ====================
+        if (sheets.inventoryStock) {
+          exportedSheetsCount += 1;
+          const ws3 = wb.addWorksheet('أرصدة المخزن', {
+            views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 2 }]
+          });
+
+          ws3.mergeCells('A1:G1');
+          const titleCell3 = ws3.getCell('A1');
+          titleCell3.value = `${cafeName} — أرصدة المخزن الحالية`;
+          titleCell3.font = { name: 'Cairo', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+          titleCell3.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          titleCell3.alignment = { horizontal: 'center', vertical: 'middle' };
+          ws3.getRow(1).height = 32;
+
+          const headers3 = ['الخامة', 'الوحدة', 'الرصيد الحالي', 'حد التنبيه', 'آخر سعر وحدة', 'قيمة الرصيد (ج.م)', 'الحالة'];
+          const headerRow3 = ws3.addRow(headers3);
+          headerRow3.height = 26;
+          headerRow3.eachCell(cell => {
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.border = thinBorder;
+          });
+
+          const invItems = Array.isArray(state.inventory) ? state.inventory : [];
+          let totalInvValue = 0;
+
+          if (!invItems.length) {
+            const emptyRow = ws3.addRow(['لا توجد خامات مسجلة في المخزن', '', '', '', '', '', '']);
+            ws3.mergeCells(`A${emptyRow.number}:G${emptyRow.number}`);
+            emptyRow.height = 24;
+            for (let c = 1; c <= 7; c++) {
+              const cell = emptyRow.getCell(c);
+              cell.font = { name: 'Cairo', size: 10, color: { argb: 'FF64748B' } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle' };
+              cell.border = thinBorder;
+            }
+          } else {
+            invItems.forEach((item, idx) => {
+              const stock = Number(item.stock) || 0;
+              const minStock = Number(item.minStock) || 0;
+              const unitCost = Number(item.unitCost) || 0;
+              const stockVal = stock * unitCost;
+              totalInvValue += stockVal;
+              const isLow = stock <= minStock;
+              const statusLabel = isLow ? 'قرب يخلص' : 'متوفر';
+
+              const row = ws3.addRow([
+                item.name || '',
+                item.unit || '',
+                stock,
+                minStock,
+                unitCost,
+                stockVal,
+                statusLabel
+              ]);
+              row.height = 22;
+
+              const fillArgb = isLow ? 'FFFEE2E2' : (idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF');
+              const fontArgb = isLow ? 'FF991B1B' : 'FF0F172A';
+
+              row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+                cell.font = { name: 'Cairo', size: 10, bold: colNumber === 1 || colNumber === 6 || (isLow && colNumber === 7), color: { argb: fontArgb } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
+                cell.border = thinBorder;
+                if (colNumber === 3 || colNumber === 4) {
+                  cell.numFmt = '#,##0.##';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else if (colNumber === 5) {
+                  cell.numFmt = '#,##0.####';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else if (colNumber === 6) {
+                  cell.numFmt = '#,##0.00';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else {
+                  cell.alignment = { horizontal: colNumber === 1 ? 'right' : 'center', vertical: 'middle' };
+                }
+              });
+            });
+          }
+
+          const totalRow3 = ws3.addRow(['إجمالي قيمة المخزون (ج.م)', '', '', '', '', totalInvValue, `${invItems.length} خامة`]);
+          ws3.mergeCells(`A${totalRow3.number}:E${totalRow3.number}`);
+          totalRow3.height = 26;
+          for (let c = 1; c <= 7; c++) {
+            const cell = totalRow3.getCell(c);
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FF0F172A' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+            cell.border = thinBorder;
+            if (c === 6) {
+              cell.numFmt = '#,##0.00';
+              cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            } else {
+              cell.alignment = { horizontal: c <= 5 ? 'right' : 'center', vertical: 'middle' };
+            }
+          }
+
+          [28, 12, 16, 15, 16, 20, 16].forEach((w, i) => {
+            ws3.getColumn(i + 1).width = w;
+          });
+        }
+
+        // ==================== Sheet 4: حركات المخزن والهالك ====================
+        if (sheets.inventoryLogs) {
+          exportedSheetsCount += 1;
+          const ws4 = wb.addWorksheet('حركات المخزن والهالك', {
+            views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 2 }]
+          });
+
+          ws4.mergeCells('A1:J1');
+          const titleCell4 = ws4.getCell('A1');
+          titleCell4.value = `${cafeName} — حركات المخزن والهالك (${rangeLabel})`;
+          titleCell4.font = { name: 'Cairo', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+          titleCell4.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          titleCell4.alignment = { horizontal: 'center', vertical: 'middle' };
+          ws4.getRow(1).height = 32;
+
+          const headers4 = [
+            'التاريخ والوقت', 'الخامة', 'النوع', 'التغير في الكمية', 'الوحدة',
+            'الرصيد بعد الحركة', 'سعر الوحدة', 'القيمة (ج.م)', 'المسؤول', 'ملاحظات'
+          ];
+          const headerRow4 = ws4.addRow(headers4);
+          headerRow4.height = 26;
+          headerRow4.eachCell(cell => {
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.border = thinBorder;
+          });
+
+          const rawLogs = Array.isArray(state.inventoryLogs) ? state.inventoryLogs : [];
+          const filteredLogs = rawLogs.filter(l => l && isWithinReportBounds(l.timestamp, bounds));
+          const logTypeLabels = {
+            purchase: 'توريد',
+            waste: 'هالك',
+            adjust: 'جرد',
+            sale: 'استهلاك بيع'
+          };
+
+          let totalPurchasesVal = 0;
+          let totalWasteVal = 0;
+
+          if (!filteredLogs.length) {
+            const emptyRow = ws4.addRow(['لا توجد حركات مخزون في هذه الفترة', '', '', '', '', '', '', '', '', '']);
+            ws4.mergeCells(`A${emptyRow.number}:J${emptyRow.number}`);
+            emptyRow.height = 24;
+            for (let c = 1; c <= 10; c++) {
+              const cell = emptyRow.getCell(c);
+              cell.font = { name: 'Cairo', size: 10, color: { argb: 'FF64748B' } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle' };
+              cell.border = thinBorder;
+            }
+          } else {
+            filteredLogs.forEach((l, idx) => {
+              const qtyDelta = Number(l.qtyDelta) || 0;
+              const newStock = Number(l.newStock) || 0;
+              const unitCost = Number(l.unitCost) || 0;
+              const totalVal = Number(l.totalValue) || 0;
+              if (l.type === 'purchase') totalPurchasesVal += Math.abs(totalVal);
+              if (l.type === 'waste') totalWasteVal += Math.abs(totalVal);
+
+              const row = ws4.addRow([
+                formatDateTime(l.timestamp),
+                l.itemName || '',
+                logTypeLabels[l.type] || l.type || '',
+                qtyDelta,
+                l.unit || '',
+                newStock,
+                unitCost,
+                totalVal,
+                l.user || 'النظام',
+                l.note || ''
+              ]);
+              row.height = 22;
+
+              let fillArgb = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
+              let fontArgb = 'FF0F172A';
+              if (l.type === 'waste') {
+                fillArgb = 'FFFEE2E2';
+                fontArgb = 'FF991B1B';
+              } else if (l.type === 'purchase') {
+                fillArgb = 'FFECFDF5';
+                fontArgb = 'FF065F46';
+              }
+
+              row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+                cell.font = { name: 'Cairo', size: 10, bold: colNumber === 2 || colNumber === 3 || colNumber === 8, color: { argb: fontArgb } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
+                cell.border = thinBorder;
+                if (colNumber === 4) {
+                  cell.numFmt = '+#,##0.##;-#,##0.##;0';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else if (colNumber === 6) {
+                  cell.numFmt = '#,##0.##';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else if (colNumber === 7) {
+                  cell.numFmt = '#,##0.####';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else if (colNumber === 8) {
+                  cell.numFmt = '#,##0.00';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else {
+                  cell.alignment = { horizontal: (colNumber === 2 || colNumber === 10) ? 'right' : 'center', vertical: 'middle' };
+                }
+              });
+            });
+          }
+
+          // Summary block below table
+          ws4.addRow([]);
+          const sumHeader4 = ws4.addRow(['ملخص الفترة', '', '', 'القيمة (ج.م)']);
+          ws4.mergeCells(`A${sumHeader4.number}:C${sumHeader4.number}`);
+          ws4.mergeCells(`D${sumHeader4.number}:E${sumHeader4.number}`);
+          sumHeader4.height = 25;
+          for (let c = 1; c <= 5; c++) {
+            const cell = sumHeader4.getCell(c);
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.border = thinBorder;
+          }
+
+          const invSummaryRows = [
+            ['إجمالي قيمة التوريدات خلال الفترة', totalPurchasesVal, 'FFECFDF5', 'FF065F46'],
+            ['إجمالي قيمة الهالك خلال الفترة', totalWasteVal, 'FFFEE2E2', 'FF991B1B']
+          ];
+          invSummaryRows.forEach(([label, val, fillArgb, fontArgb]) => {
+            const sRow = ws4.addRow([label, '', '', val]);
+            ws4.mergeCells(`A${sRow.number}:C${sRow.number}`);
+            ws4.mergeCells(`D${sRow.number}:E${sRow.number}`);
+            sRow.height = 24;
+            for (let c = 1; c <= 5; c++) {
+              const cell = sRow.getCell(c);
+              cell.font = { name: 'Cairo', size: 10, bold: true, color: { argb: fontArgb } };
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
+              cell.border = thinBorder;
+              if (c >= 4) {
+                cell.numFmt = '#,##0.00';
+                cell.alignment = { horizontal: 'center', vertical: 'middle' };
+              } else {
+                cell.alignment = { horizontal: 'right', vertical: 'middle' };
+              }
+            }
+          });
+
+          [22, 24, 15, 16, 11, 18, 15, 16, 16, 32].forEach((w, i) => {
+            ws4.getColumn(i + 1).width = w;
+          });
+        }
+
+        // ==================== Sheet 5: الجرد والعجز والزيادة ====================
+        if (sheets.stocktakes) {
+          exportedSheetsCount += 1;
+          const ws5 = wb.addWorksheet('الجرد والعجز والزيادة', {
+            views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 2 }]
+          });
+
+          ws5.mergeCells('A1:I1');
+          const titleCell5 = ws5.getCell('A1');
+          titleCell5.value = `${cafeName} — سجل الجرد الدوري والفروقات (${rangeLabel})`;
+          titleCell5.font = { name: 'Cairo', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+          titleCell5.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          titleCell5.alignment = { horizontal: 'center', vertical: 'middle' };
+          ws5.getRow(1).height = 32;
+
+          const headers5 = [
+            'التاريخ والوقت', 'المسؤول', 'الخامة', 'الرصيد الدفتري',
+            'الرصيد الفعلي', 'الفرق', 'الوحدة', 'قيمة الفرق (ج.م)', 'ملاحظة الجرد'
+          ];
+          const headerRow5 = ws5.addRow(headers5);
+          headerRow5.height = 26;
+          headerRow5.eachCell(cell => {
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.border = thinBorder;
+          });
+
+          const rawStocktakes = Array.isArray(state.stocktakeHistory) ? state.stocktakeHistory : [];
+          const filteredStocktakes = rawStocktakes.filter(st => st && isWithinReportBounds(st.timestamp, bounds));
+          const flatStocktakeRows = [];
+          filteredStocktakes.forEach(rec => {
+            const items = Array.isArray(rec.items) ? rec.items : [];
+            items.forEach(it => {
+              flatStocktakeRows.push({
+                timestamp: rec.timestamp,
+                user: rec.user || 'النظام',
+                itemName: it.itemName || '',
+                expectedStock: Number(it.expectedStock) || 0,
+                actualStock: Number(it.actualStock) || 0,
+                diffQty: Number(it.diffQty) || 0,
+                unit: it.unit || '',
+                diffValue: Number(it.diffValue) || 0,
+                note: rec.note || ''
+              });
+            });
+          });
+
+          let netVarianceTotal = 0;
+
+          if (!flatStocktakeRows.length) {
+            const emptyRow = ws5.addRow(['لا توجد عمليات جرد في هذه الفترة', '', '', '', '', '', '', '', '']);
+            ws5.mergeCells(`A${emptyRow.number}:I${emptyRow.number}`);
+            emptyRow.height = 24;
+            for (let c = 1; c <= 9; c++) {
+              const cell = emptyRow.getCell(c);
+              cell.font = { name: 'Cairo', size: 10, color: { argb: 'FF64748B' } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle' };
+              cell.border = thinBorder;
+            }
+          } else {
+            flatStocktakeRows.forEach((r, idx) => {
+              netVarianceTotal += r.diffValue;
+              const row = ws5.addRow([
+                formatDateTime(r.timestamp),
+                r.user,
+                r.itemName,
+                r.expectedStock,
+                r.actualStock,
+                r.diffQty,
+                r.unit,
+                r.diffValue,
+                r.note
+              ]);
+              row.height = 22;
+
+              let fillArgb = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
+              let fontArgb = 'FF0F172A';
+              if (r.diffQty < 0 || r.diffValue < 0) {
+                fillArgb = 'FFFEE2E2';
+                fontArgb = 'FF991B1B';
+              } else if (r.diffQty > 0 || r.diffValue > 0) {
+                fillArgb = 'FFDCFCE7';
+                fontArgb = 'FF166534';
+              }
+
+              row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+                cell.font = { name: 'Cairo', size: 10, bold: colNumber === 3 || colNumber === 6 || colNumber === 8, color: { argb: fontArgb } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
+                cell.border = thinBorder;
+                if (colNumber === 4 || colNumber === 5) {
+                  cell.numFmt = '#,##0.##';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else if (colNumber === 6) {
+                  cell.numFmt = '+#,##0.##;-#,##0.##;0';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else if (colNumber === 8) {
+                  cell.numFmt = '+#,##0.00;-#,##0.00;0.00';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else {
+                  cell.alignment = { horizontal: (colNumber === 3 || colNumber === 9) ? 'right' : 'center', vertical: 'middle' };
+                }
+              });
+            });
+          }
+
+          const totalRow5 = ws5.addRow(['صافي قيمة فروقات الجرد (ج.م)', '', '', '', '', '', '', netVarianceTotal, `${flatStocktakeRows.length} سطر`]);
+          ws5.mergeCells(`A${totalRow5.number}:G${totalRow5.number}`);
+          totalRow5.height = 26;
+          const netFill5 = netVarianceTotal < 0 ? 'FFFEE2E2' : netVarianceTotal > 0 ? 'FFDCFCE7' : 'FFE2E8F0';
+          const netFont5 = netVarianceTotal < 0 ? 'FF991B1B' : netVarianceTotal > 0 ? 'FF166534' : 'FF0F172A';
+          for (let c = 1; c <= 9; c++) {
+            const cell = totalRow5.getCell(c);
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: netFont5 } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: netFill5 } };
+            cell.border = thinBorder;
+            if (c === 8) {
+              cell.numFmt = '+#,##0.00;-#,##0.00;0.00';
+              cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            } else {
+              cell.alignment = { horizontal: c <= 7 ? 'right' : 'center', vertical: 'middle' };
+            }
+          }
+
+          [22, 18, 24, 15, 15, 14, 11, 18, 28].forEach((w, i) => {
+            ws5.getColumn(i + 1).width = w;
+          });
+        }
+
+        // ==================== Sheet 6: الموردين والمديونيات ====================
+        if (sheets.suppliers) {
+          exportedSheetsCount += 1;
+          const ws6 = wb.addWorksheet('الموردين والمديونيات', {
+            views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 2 }]
+          });
+
+          ws6.mergeCells('A1:H1');
+          const titleCell6 = ws6.getCell('A1');
+          titleCell6.value = `${cafeName} — الموردين والمديونيات (${rangeLabel})`;
+          titleCell6.font = { name: 'Cairo', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+          titleCell6.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          titleCell6.alignment = { horizontal: 'center', vertical: 'middle' };
+          ws6.getRow(1).height = 32;
+
+          // Top Table: Suppliers Summary
+          const supHeaders = ['المورد', 'التليفون', 'التخصص', 'إجمالي المشتريات', 'إجمالي المدفوع', 'المديونية المستحقة', 'الحالة'];
+          const supHeaderRow = ws6.addRow(supHeaders);
+          supHeaderRow.height = 26;
+          for (let c = 1; c <= 7; c++) {
+            const cell = supHeaderRow.getCell(c);
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.border = thinBorder;
+          }
+
+          const suppliersList = Array.isArray(state.suppliers) ? state.suppliers : [];
+          let sumSupPurchases = 0;
+          let sumSupPaid = 0;
+          let sumSupBalance = 0;
+
+          if (!suppliersList.length) {
+            const emptySupRow = ws6.addRow(['لا يوجد موردين مسجلين بعد', '', '', '', '', '', '']);
+            ws6.mergeCells(`A${emptySupRow.number}:G${emptySupRow.number}`);
+            emptySupRow.height = 24;
+            for (let c = 1; c <= 7; c++) {
+              const cell = emptySupRow.getCell(c);
+              cell.font = { name: 'Cairo', size: 10, color: { argb: 'FF64748B' } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle' };
+              cell.border = thinBorder;
+            }
+          } else {
+            suppliersList.forEach((s, idx) => {
+              const st = getSupplierStats(s.id);
+              const totalPurchases = Number(st.totalPurchases) || 0;
+              const totalPaid = Number(st.totalPaid) || 0;
+              const balance = Number(st.balance) || 0;
+              sumSupPurchases += totalPurchases;
+              sumSupPaid += totalPaid;
+              sumSupBalance += balance;
+
+              const hasDebt = balance > 0.01;
+              const statusLabel = hasDebt ? 'مديونية مستحقة' : balance < -0.01 ? 'رصيد دائن' : 'خالص';
+
+              const row = ws6.addRow([
+                s.name || '',
+                s.phone || '—',
+                s.category || '—',
+                totalPurchases,
+                totalPaid,
+                balance,
+                statusLabel
+              ]);
+              row.height = 22;
+
+              const fillArgb = hasDebt ? 'FFFEE2E2' : (idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF');
+              const fontArgb = hasDebt ? 'FF991B1B' : 'FF0F172A';
+
+              for (let c = 1; c <= 7; c++) {
+                const cell = row.getCell(c);
+                cell.font = { name: 'Cairo', size: 10, bold: c === 1 || c === 6 || (hasDebt && c === 7), color: { argb: fontArgb } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
+                cell.border = thinBorder;
+                if (c >= 4 && c <= 6) {
+                  cell.numFmt = '#,##0.00';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else {
+                  cell.alignment = { horizontal: c === 1 ? 'right' : 'center', vertical: 'middle' };
+                }
+              }
+            });
+          }
+
+          const supTotalRow = ws6.addRow(['الإجمالي', '', `${suppliersList.length} مورد`, sumSupPurchases, sumSupPaid, sumSupBalance, '']);
+          ws6.mergeCells(`A${supTotalRow.number}:B${supTotalRow.number}`);
+          supTotalRow.height = 26;
+          for (let c = 1; c <= 7; c++) {
+            const cell = supTotalRow.getCell(c);
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FF0F172A' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+            cell.border = thinBorder;
+            if (c >= 4 && c <= 6) {
+              cell.numFmt = '#,##0.00';
+              cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            } else {
+              cell.alignment = { horizontal: c <= 2 ? 'right' : 'center', vertical: 'middle' };
+            }
+          }
+
+          // 2 blank rows before Second Table: Supplier Transactions
+          ws6.addRow([]);
+          ws6.addRow([]);
+
+          const txTitleRow = ws6.addRow([`سجل معاملات الموردين (${rangeLabel})`]);
+          ws6.mergeCells(`A${txTitleRow.number}:H${txTitleRow.number}`);
+          txTitleRow.height = 28;
+          const txTitleCell = txTitleRow.getCell(1);
+          txTitleCell.font = { name: 'Cairo', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+          txTitleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          txTitleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+
+          const txHeaders = ['التاريخ والوقت', 'المورد', 'النوع', 'إجمالي الفاتورة', 'المدفوع', 'طريقة الدفع', 'المسؤول', 'ملاحظات'];
+          const txHeaderRow = ws6.addRow(txHeaders);
+          txHeaderRow.height = 25;
+          for (let c = 1; c <= 8; c++) {
+            const cell = txHeaderRow.getCell(c);
+            cell.font = { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.border = thinBorder;
+          }
+
+          const rawSupTxs = Array.isArray(state.supplierTransactions) ? state.supplierTransactions : [];
+          const filteredSupTxs = rawSupTxs.filter(tx => tx && isWithinReportBounds(tx.timestamp, bounds));
+
+          if (!filteredSupTxs.length) {
+            const emptyTxRow = ws6.addRow(['لا توجد معاملات موردين في هذه الفترة', '', '', '', '', '', '', '']);
+            ws6.mergeCells(`A${emptyTxRow.number}:H${emptyTxRow.number}`);
+            emptyTxRow.height = 24;
+            for (let c = 1; c <= 8; c++) {
+              const cell = emptyTxRow.getCell(c);
+              cell.font = { name: 'Cairo', size: 10, color: { argb: 'FF64748B' } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle' };
+              cell.border = thinBorder;
+            }
+          } else {
+            filteredSupTxs.forEach((tx, idx) => {
+              const isPayment = tx.type === 'payment';
+              const typeLabel = isPayment ? 'سداد دفعة' : 'توريد';
+              const invoiceTotal = isPayment ? 0 : (Number(tx.amount) || 0);
+              const paidVal = isPayment ? (Number(tx.amount) || 0) : (Number(tx.paidNow) || 0);
+
+              const row = ws6.addRow([
+                formatDateTime(tx.timestamp),
+                tx.supplierName || '',
+                typeLabel,
+                invoiceTotal,
+                paidVal,
+                tx.paymentMethod || '—',
+                tx.user || 'النظام',
+                tx.note || ''
+              ]);
+              row.height = 22;
+
+              const fillArgb = isPayment ? 'FFECFDF5' : (idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF');
+              const fontArgb = isPayment ? 'FF065F46' : 'FF0F172A';
+
+              for (let c = 1; c <= 8; c++) {
+                const cell = row.getCell(c);
+                cell.font = { name: 'Cairo', size: 10, bold: c === 2 || c === 3 || c === 5, color: { argb: fontArgb } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
+                cell.border = thinBorder;
+                if (c === 4 || c === 5) {
+                  cell.numFmt = '#,##0.00';
+                  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                } else {
+                  cell.alignment = { horizontal: (c === 2 || c === 8) ? 'right' : 'center', vertical: 'middle' };
+                }
+              }
+            });
+          }
+
+          [24, 20, 16, 18, 18, 18, 16, 30].forEach((w, i) => {
+            ws6.getColumn(i + 1).width = w;
+          });
+        }
 
         const buffer = await wb.xlsx.writeBuffer();
         const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -5737,7 +6457,9 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('تم تصدير تقرير Excel (.xlsx) بنجاح');
+        closeModal('modal-excel-export');
+        const sheetsLabel = exportedSheetsCount === 1 ? 'شيت واحد' : exportedSheetsCount === 2 ? 'شيتين' : `${exportedSheetsCount} شيتات`;
+        showToast(`تم تصدير تقرير Excel (.xlsx) بنجاح (${sheetsLabel})`);
       } catch (err) {
         console.error('Excel export failed, falling back to CSV:', err);
         exportReportsCSV();
