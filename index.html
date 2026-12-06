@@ -746,6 +746,9 @@
             </h2>
             <p class="text-sm text-slate-500">متابعة أرصدة الخامات، تسجيل التوريدات والهالك والجرد الدوري بدقة.</p>
           </div>
+          <button type="button" onclick="openStocktakeModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-sm transition flex items-center gap-2">
+            <span>⚖️</span> جرد شامل (تقرير العجز والزيادة)
+          </button>
         </div>
 
         <!-- Top KPI Row (4 Cards) -->
@@ -863,6 +866,31 @@
                 </tr>
               </thead>
               <tbody id="inv-logs-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Batch Stocktake Variance History Card -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-900">📊 سجل الجرد الدوري (العجز والزيادة)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">يعرض أحدث 20 عملية جرد شامل مع صافي فروقات العجز والزيادة.</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-right">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-2.5 px-3 font-bold">التاريخ والوقت</th>
+                  <th class="py-2.5 px-3 font-bold">المسؤول</th>
+                  <th class="py-2.5 px-3 font-bold">عدد الأصناف</th>
+                  <th class="py-2.5 px-3 font-bold">صافي الفرق (ج.م)</th>
+                  <th class="py-2.5 px-3 font-bold">ملاحظات</th>
+                  <th class="py-2.5 px-3 font-bold text-center">التفاصيل</th>
+                </tr>
+              </thead>
+              <tbody id="inv-stocktake-history-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
@@ -1898,6 +1926,133 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: SMART VOID INVENTORY CHOICE ==================== -->
+  <div id="modal-void-inventory" class="fixed inset-0 bg-slate-900/60 z-[72] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base">📦 تسوية خامات الفاتورة الملغاة</h3>
+          <p id="void-inv-subtitle" class="text-xs text-slate-300 mt-0.5">--</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-void-inventory')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+          <p id="void-inv-question" class="text-base font-black text-slate-900">هل تم تحضير مشروبات الفاتورة #0 بالفعل؟</p>
+          <p class="text-xs font-bold text-amber-800 mt-1">اختر الإجراء المناسب للخامات التي تم خصمها تلقائياً عند إصدار الفاتورة:</p>
+        </div>
+
+        <div id="void-inv-items-summary" class="max-h-40 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs"></div>
+
+        <div class="space-y-2.5 pt-1">
+          <button type="button" onclick="confirmVoidInventoryAction('restock')" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            ↩️ لم يتم التحضير — إرجاع الخامات للمخزن
+          </button>
+          <button type="button" onclick="confirmVoidInventoryAction('waste')" class="w-full py-3.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            🗑️ تم التحضير — تسجيل الخامات كهالك
+          </button>
+          <button type="button" onclick="closeModal('modal-void-inventory')" class="w-full py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">
+            تراجع (إلغاء العملية)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BATCH PHYSICAL STOCKTAKE ==================== -->
+  <div id="modal-stocktake" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-extrabold text-base">⚖️ جرد شامل (تقرير العجز والزيادة)</h3>
+          <p class="text-xs text-slate-300 mt-0.5">أدخل الرصيد الفعلي للخامات التي تم جردها؛ سيتم تسوية الفروقات فقط تلقائياً.</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-stocktake')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs sm:text-sm text-right">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th class="py-3 px-3 font-bold">الخامة</th>
+                <th class="py-3 px-3 font-bold">الرصيد الدفتري</th>
+                <th class="py-3 px-3 font-bold">الرصيد الفعلي (إدخال)</th>
+                <th class="py-3 px-3 font-bold">الفرق (عجز / زيادة)</th>
+                <th class="py-3 px-3 font-bold">قيمة الفرق (ج.م)</th>
+              </tr>
+            </thead>
+            <tbody id="stocktake-items-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظة الجرد (اختياري)</label>
+          <input type="text" id="stocktake-note-input" placeholder="مثلاً: جرد نهاية الأسبوع / جرد الوردية المسائية..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-3 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">الأصناف المعدّلة:</span>
+            <span id="stocktake-summary-count" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-100 text-slate-800">0</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">صافي قيمة الفرق:</span>
+            <span id="stocktake-summary-variance" class="text-base font-black text-slate-800">0.00 ج.م</span>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="submitStocktake()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">
+            💾 اعتماد الجرد وتسوية الأرصدة
+          </button>
+          <button type="button" onclick="closeModal('modal-stocktake')" class="px-5 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">
+            إلغاء
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: STOCKTAKE DETAILS ==================== -->
+  <div id="modal-stocktake-details" class="fixed inset-0 bg-slate-900/60 z-[72] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-extrabold text-base">📊 تفاصيل تقرير الجرد</h3>
+          <p id="stocktake-details-meta" class="text-xs text-slate-300 mt-0.5">--</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-stocktake-details')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3">
+        <div id="stocktake-details-note" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900"></div>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs sm:text-sm text-right">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">الخامة</th>
+                <th class="py-2.5 px-3 font-bold">الرصيد الدفتري</th>
+                <th class="py-2.5 px-3 font-bold">الرصيد الفعلي</th>
+                <th class="py-2.5 px-3 font-bold">الفرق</th>
+                <th class="py-2.5 px-3 font-bold">قيمة الفرق (ج.م)</th>
+              </tr>
+            </thead>
+            <tbody id="stocktake-details-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <div class="text-sm font-extrabold text-slate-700">
+          صافي الفرق: <span id="stocktake-details-total" class="font-black">0.00 ج.م</span>
+        </div>
+        <button type="button" onclick="closeModal('modal-stocktake-details')" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
   <div id="modal-confirm" class="fixed inset-0 bg-slate-900/60 z-[75] hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-center">
@@ -2011,6 +2166,7 @@
       inventory: [],
       inventoryLogs: [],
       modifierRecipes: {},
+      stocktakeHistory: [],
       orderCounter: 1001,
 
       // UI / Session State
@@ -2033,6 +2189,7 @@
       reportDateFrom: '',
       reportDateTo: '',
       pendingInvMove: null,
+      pendingVoidInventory: null,
       recipeDraft: null,
       modifierRecipeDraft: null
     };
@@ -2107,6 +2264,7 @@
           state.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
           state.inventoryLogs = Array.isArray(parsed.inventoryLogs) ? parsed.inventoryLogs : [];
           state.modifierRecipes = normalizeModifierRecipes(parsed.modifierRecipes);
+          state.stocktakeHistory = Array.isArray(parsed.stocktakeHistory) ? parsed.stocktakeHistory : [];
           state.orderCounter = parsed.orderCounter || 1001;
         } else {
           state.users = DEFAULT_USERS.map(normalizeUserRecord);
@@ -2117,6 +2275,7 @@
           state.inventory = [];
           state.inventoryLogs = [];
           state.modifierRecipes = {};
+          state.stocktakeHistory = [];
         }
       } catch (e) {
         console.error('Load state error:', e);
@@ -2128,6 +2287,7 @@
         state.inventory = [];
         state.inventoryLogs = [];
         state.modifierRecipes = {};
+        state.stocktakeHistory = [];
       }
       ensureOrderSlot(state.activeTarget);
       updateInventoryLowStockBadge();
@@ -2199,6 +2359,7 @@
         inventory: state.inventory,
         inventoryLogs: state.inventoryLogs,
         modifierRecipes: state.modifierRecipes,
+        stocktakeHistory: state.stocktakeHistory,
         orderCounter: state.orderCounter,
         _lastClientId: CLIENT_SESSION_ID
       };
@@ -2220,6 +2381,7 @@
       state.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
       state.inventoryLogs = Array.isArray(parsed.inventoryLogs) ? parsed.inventoryLogs : [];
       state.modifierRecipes = normalizeModifierRecipes(parsed.modifierRecipes);
+      state.stocktakeHistory = Array.isArray(parsed.stocktakeHistory) ? parsed.stocktakeHistory : [];
       state.orderCounter = parsed.orderCounter || 1001;
       ensureOrderSlot(state.activeTarget);
       updateInventoryLowStockBadge();
@@ -2490,6 +2652,7 @@
       el.classList.add('hidden');
       el.classList.remove('flex');
       if (id === 'modal-checkout') state.pendingSplitCheckout = null;
+      if (id === 'modal-void-inventory') state.pendingVoidInventory = null;
     }
 
     function showConfirm(title, message, onConfirm) {
@@ -4321,6 +4484,7 @@
       } else {
         state.openOrders[state.activeTarget] = { items: [], discountVal: 0, discountType: 'fixed', openedAt: null };
       }
+      deductInventoryForOrder(completed);
       saveState();
       closeModal('modal-checkout');
       renderCart();
@@ -4402,6 +4566,7 @@
       }
 
       logAudit('ضيافة إدارة', `فاتورة #${completed.orderNo} — القيمة الأصلية: ${formatEGP(completed.compOriginalValue)} | التكلفة: ${formatEGP(completed.totalCost)} | موافقة: ${adminUser.name}${compReason ? ` | السبب: ${compReason}` : ''}`);
+      deductInventoryForOrder(completed);
       saveState();
       closeModal('modal-checkout');
       renderCart();
@@ -4678,17 +4843,31 @@
       if (ord) showReceiptModal(ord);
     }
 
+    function finalizeVoidInvoice(ord, adminUser, extraToast) {
+      if (!ord || ord.voided) return;
+      ord.voided = true;
+      ord.voidedBy = adminUser.name;
+      logAudit('إلغاء فاتورة (Void)', `تم إلغاء الفاتورة #${ord.orderNo} (${formatEGP(ord.total)}) بواسطة ${adminUser.name}`);
+      saveState();
+      updateInventoryLowStockBadge();
+      const invView = document.getElementById('view-inventory');
+      if (invView && !invView.classList.contains('hidden')) {
+        renderInventory();
+      }
+      renderShiftView();
+      renderAdminReports();
+      showToast(extraToast || `تم إلغاء الفاتورة #${ord.orderNo}`, 'info');
+    }
+
     function requestVoidInvoice(orderNo) {
       const ord = state.completedOrders.find(o => o.orderNo === orderNo);
       if (!ord || ord.voided) return;
       requireAdminApproval(`إلغاء الفاتورة رقم #${orderNo}`, (adminUser) => {
-        ord.voided = true;
-        ord.voidedBy = adminUser.name;
-        logAudit('إلغاء فاتورة (Void)', `تم إلغاء الفاتورة #${orderNo} (${formatEGP(ord.total)}) بواسطة ${adminUser.name}`);
-        saveState();
-        renderShiftView();
-        renderAdminReports();
-        showToast(`تم إلغاء الفاتورة #${orderNo}`, 'info');
+        if (Array.isArray(ord.inventoryDeductions) && ord.inventoryDeductions.length > 0 && !ord.inventoryVoidAction) {
+          openVoidInventoryModal(ord, adminUser);
+        } else {
+          finalizeVoidInvoice(ord, adminUser);
+        }
       });
     }
 
@@ -5834,6 +6013,7 @@
       }
 
       renderInventoryLogs();
+      renderStocktakeHistory();
     }
 
     function renderInventoryLogs() {
@@ -6670,6 +6850,551 @@
       state.modifierRecipeDraft = null;
       closeModal('modal-modifier-recipes');
       showToast('تم حفظ وصفات الإضافات بنجاح');
+    }
+
+    // ==================== INVENTORY PHASE 3: AUTO DEDUCTION, SMART VOID & STOCKTAKE ====================
+    function computeOrderInventoryUsage(orderItems) {
+      if (!Array.isArray(orderItems) || !orderItems.length) return [];
+      const invList = Array.isArray(state.inventory) ? state.inventory : [];
+      const menuList = Array.isArray(state.menu) ? state.menu : [];
+      const sizes = (state.modifiers && Array.isArray(state.modifiers.sizes)) ? state.modifiers.sizes : DEFAULT_MODIFIERS.sizes;
+      const addonsList = (state.modifiers && Array.isArray(state.modifiers.addons)) ? state.modifiers.addons : DEFAULT_MODIFIERS.addons;
+      const modRecipes = (state.modifierRecipes && typeof state.modifierRecipes === 'object') ? state.modifierRecipes : {};
+
+      const totalsMap = new Map();
+      const addRecipeUsage = (recipeArr, multiplier) => {
+        if (!Array.isArray(recipeArr) || !recipeArr.length || multiplier <= 0) return;
+        recipeArr.forEach(entry => {
+          if (!entry || entry.itemId === undefined || entry.itemId === null) return;
+          const entryQty = Number(entry.qty) || 0;
+          if (entryQty <= 0) return;
+          const key = String(entry.itemId);
+          totalsMap.set(key, (totalsMap.get(key) || 0) + (entryQty * multiplier));
+        });
+      };
+
+      orderItems.forEach(orderItem => {
+        if (!orderItem) return;
+        const itemQty = Number(orderItem.qty) || 0;
+        if (itemQty <= 0) return;
+
+        const menuItem = menuList.find(m => String(m.id) === String(orderItem.id));
+        if (menuItem) {
+          const sizeRecipes = (menuItem.sizeRecipes && typeof menuItem.sizeRecipes === 'object') ? menuItem.sizeRecipes : {};
+          let resolvedSizeRecipe = null;
+          if (orderItem.size) {
+            const candidateKeys = [];
+            if (typeof orderItem.size === 'object') {
+              if (orderItem.size.id) candidateKeys.push(String(orderItem.size.id));
+              if (orderItem.size.label) {
+                candidateKeys.push(String(orderItem.size.label));
+                const matchedSz = sizes.find(s => s.label === orderItem.size.label);
+                if (matchedSz && matchedSz.id) candidateKeys.push(String(matchedSz.id));
+              }
+            } else {
+              const strKey = String(orderItem.size);
+              candidateKeys.push(strKey);
+              const matchedSz = sizes.find(s => s.id === strKey || s.label === strKey);
+              if (matchedSz && matchedSz.id) candidateKeys.push(String(matchedSz.id));
+            }
+            for (const k of candidateKeys) {
+              if (Array.isArray(sizeRecipes[k]) && sizeRecipes[k].length > 0) {
+                resolvedSizeRecipe = sizeRecipes[k];
+                break;
+              }
+            }
+          }
+
+          if (resolvedSizeRecipe) {
+            addRecipeUsage(resolvedSizeRecipe, itemQty);
+          } else if (Array.isArray(menuItem.recipe) && menuItem.recipe.length > 0) {
+            addRecipeUsage(menuItem.recipe, itemQty);
+          }
+        }
+
+        if (Array.isArray(orderItem.addons) && orderItem.addons.length) {
+          orderItem.addons.forEach(mod => {
+            if (!mod) return;
+            const keys = [];
+            if (typeof mod === 'object') {
+              if (mod.id) keys.push(String(mod.id));
+              if (mod.label) {
+                const matchedAd = addonsList.find(a => a.label === mod.label);
+                if (matchedAd && matchedAd.id) keys.push(String(matchedAd.id));
+                keys.push(String(mod.label));
+              }
+            } else {
+              const s = String(mod);
+              keys.push(s);
+              const matchedAd = addonsList.find(a => a.id === s || a.label === s);
+              if (matchedAd && matchedAd.id) keys.push(String(matchedAd.id));
+            }
+            for (const k of keys) {
+              if (Array.isArray(modRecipes[k]) && modRecipes[k].length > 0) {
+                addRecipeUsage(modRecipes[k], itemQty);
+                break;
+              }
+            }
+          });
+        }
+      });
+
+      const result = [];
+      totalsMap.forEach((rawQty, itemId) => {
+        const invItem = invList.find(i => String(i.id) === String(itemId));
+        if (!invItem || rawQty <= 0) return;
+        const cleanQty = Number(rawQty.toFixed(6));
+        result.push({
+          itemId: invItem.id,
+          itemName: invItem.name,
+          unit: invItem.unit,
+          qty: cleanQty,
+          unitCost: Number(invItem.unitCost) || 0
+        });
+      });
+
+      return result;
+    }
+
+    function deductInventoryForOrder(order) {
+      if (!order || !Array.isArray(order.items)) return;
+      const usageList = computeOrderInventoryUsage(order.items);
+      if (!usageList.length) return;
+
+      const now = Date.now();
+      const actor = state.currentUser ? state.currentUser.name : 'النظام';
+      const orderRef = order.orderNo !== undefined && order.orderNo !== null ? order.orderNo : (order.id ?? '');
+      const noteText = (order.isComp ? 'ضيافة إدارة - فاتورة #' : 'بيع - فاتورة #') + orderRef;
+
+      usageList.forEach(usage => {
+        const invItem = state.inventory.find(i => String(i.id) === String(usage.itemId));
+        if (!invItem) return;
+        invItem.stock = Number(((Number(invItem.stock) || 0) - usage.qty).toFixed(6));
+        invItem.updatedAt = now;
+        state.inventoryLogs.unshift({
+          id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          timestamp: now,
+          itemId: invItem.id,
+          itemName: usage.itemName,
+          unit: usage.unit,
+          type: 'sale',
+          qtyDelta: -usage.qty,
+          newStock: invItem.stock,
+          unitCost: usage.unitCost,
+          totalValue: -(usage.qty * usage.unitCost),
+          user: actor,
+          note: noteText
+        });
+      });
+
+      order.inventoryDeductions = usageList;
+      order.inventoryVoidAction = null;
+
+      updateInventoryLowStockBadge();
+      const invView = document.getElementById('view-inventory');
+      if (invView && !invView.classList.contains('hidden')) {
+        renderInventory();
+      }
+    }
+
+    function openVoidInventoryModal(ord, adminUser) {
+      if (!ord) return;
+      const orderRef = ord.orderNo !== undefined && ord.orderNo !== null ? ord.orderNo : (ord.id ?? '');
+      state.pendingVoidInventory = { orderNo: ord.orderNo, adminUser };
+
+      const qEl = document.getElementById('void-inv-question');
+      const subEl = document.getElementById('void-inv-subtitle');
+      const listEl = document.getElementById('void-inv-items-summary');
+
+      if (qEl) qEl.textContent = `هل تم تحضير مشروبات الفاتورة #${orderRef} بالفعل؟`;
+      if (subEl) subEl.textContent = `الفاتورة #${orderRef} — القيمة: ${formatEGP(ord.total)} | موافقة: ${adminUser.name}`;
+      if (listEl) {
+        const deductions = Array.isArray(ord.inventoryDeductions) ? ord.inventoryDeductions : [];
+        listEl.innerHTML = deductions.map(d => `
+          <div class="px-3 py-2 flex items-center justify-between gap-2 bg-white">
+            <span class="font-extrabold text-slate-800">${escapeHtml(d.itemName)}</span>
+            <span class="font-bold text-slate-600">${formatInvQty(d.qty)} ${escapeHtml(d.unit)} <span class="text-slate-400">(${formatEGP((Number(d.qty) || 0) * (Number(d.unitCost) || 0))})</span></span>
+          </div>
+        `).join('');
+      }
+
+      openModal('modal-void-inventory');
+    }
+
+    function confirmVoidInventoryAction(action) {
+      if (!state.pendingVoidInventory) return;
+      const { orderNo, adminUser } = state.pendingVoidInventory;
+      const ord = state.completedOrders.find(o => o.orderNo === orderNo);
+      if (!ord || ord.voided) {
+        closeModal('modal-void-inventory');
+        return;
+      }
+
+      const deductions = Array.isArray(ord.inventoryDeductions) ? ord.inventoryDeductions : [];
+      const orderRef = ord.orderNo !== undefined && ord.orderNo !== null ? ord.orderNo : (ord.id ?? '');
+      const now = Date.now();
+      const actor = adminUser ? adminUser.name : (state.currentUser ? state.currentUser.name : 'النظام');
+
+      if (action === 'restock') {
+        deductions.forEach(d => {
+          const qty = Number(d.qty) || 0;
+          const unitCost = Number(d.unitCost) || 0;
+          if (qty <= 0) return;
+          const invItem = state.inventory.find(i => String(i.id) === String(d.itemId));
+          if (!invItem) return;
+          invItem.stock = Number(((Number(invItem.stock) || 0) + qty).toFixed(6));
+          invItem.updatedAt = now;
+          state.inventoryLogs.unshift({
+            id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+            timestamp: now,
+            itemId: invItem.id,
+            itemName: invItem.name,
+            unit: invItem.unit,
+            type: 'adjust',
+            qtyDelta: qty,
+            newStock: invItem.stock,
+            unitCost,
+            totalValue: qty * unitCost,
+            user: actor,
+            note: 'استرجاع إلغاء فاتورة #' + orderRef
+          });
+        });
+        ord.inventoryVoidAction = 'restocked';
+        logAudit('استرجاع خامات إلغاء فاتورة', `تم إرجاع خامات الفاتورة #${orderRef} للمخزن (${deductions.length} خامة) بواسطة ${actor}`);
+        closeModal('modal-void-inventory');
+        finalizeVoidInvoice(ord, adminUser, `تم إلغاء الفاتورة #${orderRef} وإرجاع الخامات للمخزن`);
+      } else if (action === 'waste') {
+        let totalWasteVal = 0;
+        deductions.forEach(d => {
+          const qty = Number(d.qty) || 0;
+          const unitCost = Number(d.unitCost) || 0;
+          if (qty <= 0) return;
+          const invItem = state.inventory.find(i => String(i.id) === String(d.itemId));
+          const currentStock = invItem ? (Number(invItem.stock) || 0) : 0;
+          const lossVal = qty * unitCost;
+          totalWasteVal += lossVal;
+          state.inventoryLogs.unshift({
+            id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+            timestamp: now,
+            itemId: invItem ? invItem.id : d.itemId,
+            itemName: invItem ? invItem.name : d.itemName,
+            unit: invItem ? invItem.unit : d.unit,
+            type: 'waste',
+            qtyDelta: 0,
+            newStock: currentStock,
+            unitCost,
+            totalValue: -lossVal,
+            user: actor,
+            note: 'هالك إلغاء فاتورة بعد التحضير #' + orderRef
+          });
+        });
+        ord.inventoryVoidAction = 'waste';
+        logAudit('تسجيل هالك إلغاء فاتورة', `تم تسجيل خامات الفاتورة #${orderRef} كهالك بعد التحضير بقيمة ${formatEGP(totalWasteVal)} بواسطة ${actor}`);
+        closeModal('modal-void-inventory');
+        finalizeVoidInvoice(ord, adminUser, `تم إلغاء الفاتورة #${orderRef} وتسجيل الخامات كهالك`);
+      }
+    }
+
+    function openStocktakeModal() {
+      const items = Array.isArray(state.inventory) ? state.inventory : [];
+      if (!items.length) {
+        showToast('لا توجد خامات في المخزن لإجراء الجرد الشامل', 'info');
+        return;
+      }
+
+      const tbody = document.getElementById('stocktake-items-tbody');
+      if (tbody) {
+        tbody.innerHTML = items.map(item => {
+          const safeId = escapeHtml(String(item.id));
+          const expected = Number(item.stock) || 0;
+          return `
+            <tr class="hover:bg-slate-50/70 transition">
+              <td class="py-2.5 px-3 font-extrabold text-slate-900">
+                ${escapeHtml(item.name)}
+                <div class="text-[11px] font-bold text-slate-400">${formatInvUnitCost(item.unitCost)} / ${escapeHtml(item.unit)}</div>
+              </td>
+              <td class="py-2.5 px-3 font-black ${expected < 0 ? 'text-rose-600' : 'text-slate-700'} whitespace-nowrap">
+                ${formatInvQty(expected)} <span class="text-xs font-bold text-slate-400">${escapeHtml(item.unit)}</span>
+              </td>
+              <td class="py-2.5 px-3">
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  data-stocktake-item-id="${safeId}"
+                  oninput="updateStocktakeRow('${safeId}')"
+                  placeholder="${formatInvQty(expected)}"
+                  class="stocktake-actual-input w-28 sm:w-32 px-3 py-1.5 rounded-xl border border-slate-300 font-extrabold text-sm outline-none focus:border-amber-500 bg-white"
+                />
+              </td>
+              <td id="st-diff-qty-${safeId}" class="py-2.5 px-3 font-black text-slate-400 whitespace-nowrap">—</td>
+              <td id="st-diff-val-${safeId}" class="py-2.5 px-3 font-extrabold text-slate-400 whitespace-nowrap">—</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const noteEl = document.getElementById('stocktake-note-input');
+      if (noteEl) noteEl.value = '';
+      updateStocktakeSummary();
+      openModal('modal-stocktake');
+    }
+
+    function updateStocktakeRow(itemId) {
+      const item = state.inventory.find(i => String(i.id) === String(itemId));
+      if (!item) return;
+      const input = document.querySelector(`.stocktake-actual-input[data-stocktake-item-id="${CSS.escape(String(itemId))}"]`);
+      const qtyCell = document.getElementById(`st-diff-qty-${itemId}`);
+      const valCell = document.getElementById(`st-diff-val-${itemId}`);
+      if (!input || !qtyCell || !valCell) return;
+
+      const raw = String(input.value).trim();
+      if (raw === '') {
+        qtyCell.textContent = '—';
+        qtyCell.className = 'py-2.5 px-3 font-black text-slate-400 whitespace-nowrap';
+        valCell.textContent = '—';
+        valCell.className = 'py-2.5 px-3 font-extrabold text-slate-400 whitespace-nowrap';
+        updateStocktakeSummary();
+        return;
+      }
+
+      const actual = Number(raw);
+      if (isNaN(actual) || actual < 0) {
+        qtyCell.textContent = 'قيمة غير صالحة';
+        qtyCell.className = 'py-2.5 px-3 font-bold text-rose-600 whitespace-nowrap';
+        valCell.textContent = '—';
+        valCell.className = 'py-2.5 px-3 font-extrabold text-slate-400 whitespace-nowrap';
+        updateStocktakeSummary();
+        return;
+      }
+
+      const expected = Number(item.stock) || 0;
+      const diff = Number((actual - expected).toFixed(6));
+      const diffVal = diff * (Number(item.unitCost) || 0);
+      const sign = diff > 0 ? '+' : '';
+      const colorClass = diff < 0 ? 'text-rose-600' : diff > 0 ? 'text-emerald-700' : 'text-slate-500';
+
+      qtyCell.textContent = `${sign}${formatInvQty(diff)} ${item.unit}`;
+      qtyCell.className = `py-2.5 px-3 font-black ${colorClass} whitespace-nowrap`;
+
+      const valPrefix = diffVal > 0 ? '+' : diffVal < 0 ? '-' : '';
+      valCell.textContent = `${valPrefix}${formatEGP(Math.abs(diffVal))}`;
+      valCell.className = `py-2.5 px-3 font-extrabold ${colorClass} whitespace-nowrap`;
+
+      updateStocktakeSummary();
+    }
+
+    function updateStocktakeSummary() {
+      const inputs = document.querySelectorAll('.stocktake-actual-input');
+      let modifiedCount = 0;
+      let netVariance = 0;
+
+      inputs.forEach(inp => {
+        const raw = String(inp.value).trim();
+        if (raw === '') return;
+        const actual = Number(raw);
+        if (isNaN(actual) || actual < 0) return;
+        const itemId = inp.dataset.stocktakeItemId;
+        const item = state.inventory.find(i => String(i.id) === String(itemId));
+        if (!item) return;
+        const expected = Number(item.stock) || 0;
+        const diff = Number((actual - expected).toFixed(6));
+        if (diff !== 0) {
+          modifiedCount += 1;
+          netVariance += diff * (Number(item.unitCost) || 0);
+        }
+      });
+
+      const countEl = document.getElementById('stocktake-summary-count');
+      const varEl = document.getElementById('stocktake-summary-variance');
+      if (countEl) countEl.textContent = String(modifiedCount);
+      if (varEl) {
+        const prefix = netVariance > 0 ? '+' : netVariance < 0 ? '-' : '';
+        varEl.textContent = `${prefix}${formatEGP(Math.abs(netVariance))}`;
+        varEl.className = netVariance < 0
+          ? 'text-base font-black text-rose-600'
+          : netVariance > 0
+            ? 'text-base font-black text-emerald-700'
+            : 'text-base font-black text-slate-800';
+      }
+    }
+
+    function submitStocktake() {
+      const inputs = document.querySelectorAll('.stocktake-actual-input');
+      const note = String(document.getElementById('stocktake-note-input')?.value || '').trim();
+      const changes = [];
+
+      for (const inp of inputs) {
+        const raw = String(inp.value).trim();
+        if (raw === '') continue;
+        const actual = Number(raw);
+        if (isNaN(actual) || actual < 0) {
+          showToast('يرجى إدخال أرصدة فعلية صحيحة (0 أو أكثر)', 'error');
+          inp.focus();
+          return;
+        }
+        const itemId = inp.dataset.stocktakeItemId;
+        const invItem = state.inventory.find(i => String(i.id) === String(itemId));
+        if (!invItem) continue;
+        const expected = Number(invItem.stock) || 0;
+        const diffQty = Number((actual - expected).toFixed(6));
+        if (diffQty !== 0) {
+          changes.push({ invItem, expected, actual, diffQty });
+        }
+      }
+
+      if (!changes.length) {
+        showToast('لا توجد فروقات مسجلة لاعتماد الجرد', 'info');
+        return;
+      }
+
+      const now = Date.now();
+      const actor = state.currentUser ? state.currentUser.name : 'النظام';
+      const logNote = 'جرد شامل' + (note ? ' - ' + note : '');
+      const recordItems = [];
+      let totalVarianceValue = 0;
+
+      changes.forEach(({ invItem, expected, actual, diffQty }) => {
+        const unitCost = Number(invItem.unitCost) || 0;
+        const diffValue = Number((diffQty * unitCost).toFixed(2));
+        totalVarianceValue += diffValue;
+
+        invItem.stock = actual;
+        invItem.updatedAt = now;
+
+        state.inventoryLogs.unshift({
+          id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          timestamp: now,
+          itemId: invItem.id,
+          itemName: invItem.name,
+          unit: invItem.unit,
+          type: 'adjust',
+          qtyDelta: diffQty,
+          newStock: actual,
+          unitCost,
+          totalValue: diffValue,
+          user: actor,
+          note: logNote
+        });
+
+        recordItems.push({
+          itemId: invItem.id,
+          itemName: invItem.name,
+          unit: invItem.unit,
+          expectedStock: expected,
+          actualStock: actual,
+          diffQty,
+          unitCost,
+          diffValue
+        });
+      });
+
+      totalVarianceValue = Number(totalVarianceValue.toFixed(2));
+      if (!Array.isArray(state.stocktakeHistory)) state.stocktakeHistory = [];
+      state.stocktakeHistory.unshift({
+        id: 'st_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        timestamp: now,
+        user: actor,
+        note,
+        totalVarianceValue,
+        items: recordItems
+      });
+
+      const varSign = totalVarianceValue > 0 ? '+' : totalVarianceValue < 0 ? '-' : '';
+      logAudit('جرد شامل للمخزن', `تسوية ${recordItems.length} خامة بصافي فرق ${varSign}${formatEGP(Math.abs(totalVarianceValue))} بواسطة ${actor}${note ? ' — ' + note : ''}`);
+      saveState();
+      closeModal('modal-stocktake');
+      renderInventory();
+      showToast(`تم اعتماد الجرد الشامل وتسوية ${recordItems.length} خامة`);
+    }
+
+    function renderStocktakeHistory() {
+      const tbody = document.getElementById('inv-stocktake-history-tbody');
+      if (!tbody) return;
+      const list = Array.isArray(state.stocktakeHistory) ? state.stocktakeHistory.slice(0, 20) : [];
+
+      if (!list.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-6 text-center text-slate-400 font-bold">
+              لا توجد عمليات جرد شامل مسجلة بعد.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map(rec => {
+        const val = Number(rec.totalVarianceValue) || 0;
+        const valClass = val < 0 ? 'text-rose-600' : val > 0 ? 'text-emerald-700' : 'text-slate-600';
+        const valPrefix = val > 0 ? '+' : val < 0 ? '-' : '';
+        const itemCount = Array.isArray(rec.items) ? rec.items.length : 0;
+        const safeId = escapeHtml(String(rec.id));
+        return `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="py-2.5 px-3 text-slate-500 font-medium whitespace-nowrap">${formatDateTime(rec.timestamp)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-700">${escapeHtml(rec.user || 'النظام')}</td>
+            <td class="py-2.5 px-3 font-extrabold text-slate-800">${itemCount} خامة</td>
+            <td class="py-2.5 px-3 font-black ${valClass} whitespace-nowrap">${valPrefix}${formatEGP(Math.abs(val))}</td>
+            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(rec.note || '—')}</td>
+            <td class="py-2.5 px-3 text-center">
+              <button type="button" onclick="openStocktakeDetailsModal('${safeId}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+                عرض التفاصيل
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openStocktakeDetailsModal(stocktakeId) {
+      const list = Array.isArray(state.stocktakeHistory) ? state.stocktakeHistory : [];
+      const rec = list.find(r => String(r.id) === String(stocktakeId));
+      if (!rec) return;
+
+      const metaEl = document.getElementById('stocktake-details-meta');
+      const noteEl = document.getElementById('stocktake-details-note');
+      const tbody = document.getElementById('stocktake-details-tbody');
+      const totalEl = document.getElementById('stocktake-details-total');
+
+      if (metaEl) metaEl.textContent = `${formatDateTime(rec.timestamp)} — المسؤول: ${rec.user || 'النظام'}`;
+      if (noteEl) {
+        if (rec.note) {
+          noteEl.textContent = `ملاحظة: ${rec.note}`;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.classList.add('hidden');
+        }
+      }
+
+      const items = Array.isArray(rec.items) ? rec.items : [];
+      if (tbody) {
+        tbody.innerHTML = items.map(it => {
+          const diff = Number(it.diffQty) || 0;
+          const diffVal = Number(it.diffValue) || 0;
+          const cClass = diff < 0 ? 'text-rose-600' : diff > 0 ? 'text-emerald-700' : 'text-slate-600';
+          const qPrefix = diff > 0 ? '+' : '';
+          const vPrefix = diffVal > 0 ? '+' : diffVal < 0 ? '-' : '';
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(it.itemName)}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-600 whitespace-nowrap">${formatInvQty(it.expectedStock)} ${escapeHtml(it.unit || '')}</td>
+              <td class="py-2.5 px-3 font-black text-slate-900 whitespace-nowrap">${formatInvQty(it.actualStock)} ${escapeHtml(it.unit || '')}</td>
+              <td class="py-2.5 px-3 font-black ${cClass} whitespace-nowrap">${qPrefix}${formatInvQty(diff)} ${escapeHtml(it.unit || '')}</td>
+              <td class="py-2.5 px-3 font-extrabold ${cClass} whitespace-nowrap">${vPrefix}${formatEGP(Math.abs(diffVal))}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      if (totalEl) {
+        const val = Number(rec.totalVarianceValue) || 0;
+        const prefix = val > 0 ? '+' : val < 0 ? '-' : '';
+        totalEl.textContent = `${prefix}${formatEGP(Math.abs(val))}`;
+        totalEl.className = val < 0 ? 'font-black text-rose-600' : val > 0 ? 'font-black text-emerald-700' : 'font-black text-slate-800';
+      }
+
+      openModal('modal-stocktake-details');
     }
 
     // ==================== INIT ====================
