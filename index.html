@@ -703,13 +703,36 @@
               <span>📦</span> إدارة المخزن والخامات
               <span id="inv-count-badge" class="text-xs font-extrabold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">0 خامة</span>
             </h2>
-            <p class="text-sm text-slate-500">متابعة أرصدة الخامات، تسجيل التوريدات والهالك والجرد الدوري بدقة.</p>
+            <p class="text-sm text-slate-500">متابعة أرصدة الخامات، تسجيل التوريدات والهالك والجرد الدوري، وإدارة الموردين والمديونيات.</p>
           </div>
           <button type="button" onclick="openStocktakeModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-sm transition flex items-center gap-2">
             <span>⚖️</span> جرد شامل (تقرير العجز والزيادة)
           </button>
         </div>
 
+        <!-- Inventory Sub-Tab Switcher -->
+        <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm inline-flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            id="inv-subtab-stock"
+            onclick="switchInventorySubTab('stock')"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-sm transition flex items-center gap-2"
+          >
+            <span>📦</span> الخامات والأرصدة
+          </button>
+          <button
+            type="button"
+            id="inv-subtab-suppliers"
+            onclick="switchInventorySubTab('suppliers')"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-2"
+          >
+            <span>🚚</span> الموردين والمديونيات
+            <span id="suppliers-debt-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white">0</span>
+          </button>
+        </div>
+
+        <!-- ===== SUB-PANEL 1: STOCK & RAW MATERIALS ===== -->
+        <div id="inv-panel-stock" class="space-y-5">
         <!-- Top KPI Row (4 Cards) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -851,6 +874,81 @@
               </thead>
               <tbody id="inv-stocktake-history-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
+          </div>
+        </div>
+        </div>
+
+        <!-- ===== SUB-PANEL 2: SUPPLIERS & ACCOUNTS PAYABLE ===== -->
+        <div id="inv-panel-suppliers" class="hidden space-y-5">
+          <!-- Top KPI Row (3 Cards) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-bold text-slate-500 mb-1">إجمالي الموردين</div>
+              <div id="sup-kpi-count" class="text-2xl font-black text-slate-900">0</div>
+            </div>
+            <div id="sup-kpi-debt-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition">
+              <div id="sup-kpi-debt-label" class="text-xs font-bold text-slate-500 mb-1">إجمالي المديونيات المستحقة</div>
+              <div id="sup-kpi-debt" class="text-2xl font-black text-slate-900">0.00 ج.م</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-bold text-slate-500 mb-1">إجمالي المدفوعات للموردين</div>
+              <div id="sup-kpi-paid" class="text-2xl font-black text-emerald-700">0.00 ج.م</div>
+            </div>
+          </div>
+
+          <!-- Add / Edit Supplier Form -->
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="sup-form-title" class="font-extrabold text-sm text-slate-800">➕ إضافة مورد جديد</h3>
+              <button type="button" id="sup-form-cancel-btn" onclick="resetSupplierForm()" class="hidden text-xs font-extrabold text-rose-600 hover:underline">إلغاء التعديل</button>
+            </div>
+            <form id="supplier-form" onsubmit="saveSupplierForm(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+              <input type="hidden" id="sup-edit-id" value="" />
+              <div class="lg:col-span-3">
+                <label for="sup-form-name" class="block text-xs font-bold text-slate-600 mb-1">اسم المورد *</label>
+                <input type="text" id="sup-form-name" required placeholder="مثلاً: شركة النيل للبن" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+              </div>
+              <div class="lg:col-span-2">
+                <label for="sup-form-phone" class="block text-xs font-bold text-slate-600 mb-1">رقم التليفون</label>
+                <input type="tel" id="sup-form-phone" dir="ltr" placeholder="01012345678" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-left outline-none focus:border-amber-500" />
+              </div>
+              <div class="lg:col-span-3">
+                <label for="sup-form-category" class="block text-xs font-bold text-slate-600 mb-1">التخصص / الأصناف</label>
+                <input type="text" id="sup-form-category" placeholder="مثلاً: بن، ألبان، أكواب وتغليف" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+              </div>
+              <div class="lg:col-span-4">
+                <label for="sup-form-notes" class="block text-xs font-bold text-slate-600 mb-1">ملاحظات</label>
+                <input type="text" id="sup-form-notes" placeholder="مواعيد التوريد أو تفاصيل إضافية..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-12 flex justify-end">
+                <button type="submit" id="sup-form-submit-btn" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-sm transition">
+                  + حفظ المورد
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Suppliers Directory Table -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-extrabold text-base text-slate-900">🚚 دليل الموردين وحسابات المديونيات</h3>
+              <p id="sup-table-summary" class="text-xs font-semibold text-slate-500"></p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <th class="py-3 px-3 font-bold">المورد</th>
+                    <th class="py-3 px-3 font-bold">التخصص / التليفون</th>
+                    <th class="py-3 px-3 font-bold">إجمالي المشتريات</th>
+                    <th class="py-3 px-3 font-bold">إجمالي المدفوع</th>
+                    <th class="py-3 px-3 font-bold">الرصيد المستحق (المديونية)</th>
+                    <th class="py-3 px-3 font-bold text-center">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="sup-list-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -1706,6 +1804,30 @@
           </div>
         </div>
 
+        <!-- Supplier & Payment Status (Purchase mode only) -->
+        <div id="inv-move-supplier-wrap" class="hidden space-y-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <div>
+            <label for="inv-move-supplier" class="block text-xs font-bold text-slate-700 mb-1">المورد (اختياري)</label>
+            <select id="inv-move-supplier" onchange="onInvMoveSupplierChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold outline-none focus:border-amber-500">
+              <option value="">-- بدون مورد (شراء مباشر) --</option>
+            </select>
+          </div>
+          <div id="inv-move-pay-status-wrap" class="hidden space-y-2.5 pt-1 border-t border-slate-200">
+            <div>
+              <label for="inv-move-pay-status" class="block text-xs font-bold text-slate-700 mb-1">حالة الدفع للمورد</label>
+              <select id="inv-move-pay-status" onchange="onInvMovePayStatusChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold outline-none focus:border-amber-500">
+                <option value="cash">كاش (مدفوع بالكامل)</option>
+                <option value="credit">آجل (على الحساب)</option>
+                <option value="partial">دفع جزئي</option>
+              </select>
+            </div>
+            <div id="inv-move-partial-wrap" class="hidden">
+              <label for="inv-move-paid-now" class="block text-xs font-bold text-slate-700 mb-1">المبلغ المدفوع الآن (ج.م)</label>
+              <input type="number" id="inv-move-paid-now" min="0.01" step="any" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold outline-none focus:border-amber-500" />
+            </div>
+          </div>
+        </div>
+
         <div id="inv-move-actual-wrap" class="hidden">
           <label class="block text-xs font-bold text-slate-600 mb-1">الرصيد الفعلي بعد الجرد</label>
           <input type="number" id="inv-move-actual" min="0" step="any" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
@@ -2068,6 +2190,110 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: SUPPLIER PAYMENT ==================== -->
+  <div id="modal-supplier-payment" class="fixed inset-0 bg-slate-900/60 z-[72] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base flex items-center gap-2"><span>💵</span> سداد دفعة لمورد</h3>
+          <p id="sup-pay-modal-name" class="text-xs text-amber-300 font-bold mt-0.5">--</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-supplier-payment')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="submitSupplierPayment(event)" class="p-5 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-rose-800">المديونية الحالية:</span>
+          <span id="sup-pay-current-debt" class="text-base font-black text-rose-700">0.00 ج.م</span>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="sup-pay-amount" class="block text-xs font-bold text-slate-600">المبلغ المدفوع (ج.م) *</label>
+            <button type="button" id="sup-pay-fill-full-btn" onclick="fillFullSupplierDebt()" class="text-[11px] font-extrabold text-amber-700 hover:text-amber-800 hover:underline">
+              سداد كامل المديونية
+            </button>
+          </div>
+          <input type="number" id="sup-pay-amount" min="0.01" step="any" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-black text-base outline-none focus:border-amber-500" />
+        </div>
+
+        <div>
+          <label for="sup-pay-method" class="block text-xs font-bold text-slate-600 mb-1">طريقة السداد</label>
+          <select id="sup-pay-method" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-sm outline-none focus:border-amber-500">
+            <option value="كاش">كاش</option>
+            <option value="تحويل بنكي">تحويل بنكي</option>
+            <option value="إنستا باي">إنستا باي</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="sup-pay-note" class="block text-xs font-bold text-slate-600 mb-1">ملاحظة / رقم إيصال (اختياري)</label>
+          <input type="text" id="sup-pay-note" placeholder="مثلاً: إيصال رقم 45 أو تحويل بنكي..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">
+            ✅ تأكيد السداد
+          </button>
+          <button type="button" onclick="closeModal('modal-supplier-payment')" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SUPPLIER ACCOUNT STATEMENT ==================== -->
+  <div id="modal-supplier-statement" class="fixed inset-0 bg-slate-900/60 z-[72] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base flex items-center gap-2"><span>📜</span> كشف حساب مورد</h3>
+          <p id="sup-stmt-subtitle" class="text-xs text-amber-300 font-bold mt-0.5">--</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-supplier-statement')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+            <p class="text-[11px] font-bold text-slate-500">إجمالي المشتريات</p>
+            <p id="sup-stmt-purchases" class="text-lg font-black text-slate-900 mt-0.5">0.00 ج.م</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+            <p class="text-[11px] font-bold text-emerald-700">إجمالي المدفوع</p>
+            <p id="sup-stmt-paid" class="text-lg font-black text-emerald-800 mt-0.5">0.00 ج.م</p>
+          </div>
+          <div id="sup-stmt-balance-card" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+            <p class="text-[11px] font-bold text-slate-500">الرصيد الحالي</p>
+            <p id="sup-stmt-balance" class="text-lg font-black text-slate-900 mt-0.5">0.00 ج.م</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-xs sm:text-sm text-right">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">التاريخ</th>
+                <th class="py-2.5 px-3 font-bold">النوع</th>
+                <th class="py-2.5 px-3 font-bold">قيمة الفاتورة</th>
+                <th class="py-2.5 px-3 font-bold">المدفوع</th>
+                <th class="py-2.5 px-3 font-bold">الرصيد بعد الحركة</th>
+                <th class="py-2.5 px-3 font-bold">طريقة الدفع</th>
+                <th class="py-2.5 px-3 font-bold">المسؤول</th>
+                <th class="py-2.5 px-3 font-bold">ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody id="sup-stmt-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="closeModal('modal-supplier-statement')" class="px-6 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
   <div id="modal-confirm" class="fixed inset-0 bg-slate-900/60 z-[75] hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-center">
@@ -2184,6 +2410,8 @@
       inventoryLogs: [],
       modifierRecipes: {},
       stocktakeHistory: [],
+      suppliers: [],
+      supplierTransactions: [],
       orderCounter: 1001,
 
       // UI / Session State
@@ -2205,7 +2433,9 @@
       pendingInvMove: null,
       pendingVoidInventory: null,
       recipeDraft: null,
-      modifierRecipeDraft: null
+      modifierRecipeDraft: null,
+      activeInventorySubTab: 'stock',
+      pendingSupplierPaymentId: null
     };
 
     function normalizeRecipeArray(arr) {
@@ -2290,6 +2520,38 @@
       };
     }
 
+    function normalizeSupplierRecord(s) {
+      if (!s || typeof s !== 'object') return null;
+      return {
+        id: String(s.id || ('sup_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        name: String(s.name || '').trim(),
+        phone: normalizePhone(s.phone || ''),
+        category: String(s.category || '').trim(),
+        notes: String(s.notes || '').trim(),
+        createdAt: Number(s.createdAt) || Date.now()
+      };
+    }
+
+    function normalizeSupplierTransaction(tx) {
+      if (!tx || typeof tx !== 'object') return null;
+      const type = tx.type === 'payment' ? 'payment' : 'purchase';
+      const amount = Math.max(0, Number(tx.amount) || 0);
+      const paidNow = type === 'purchase' ? Math.max(0, Number(tx.paidNow) || 0) : amount;
+      return {
+        id: String(tx.id || ('stx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        timestamp: Number(tx.timestamp) || Date.now(),
+        supplierId: String(tx.supplierId || ''),
+        supplierName: String(tx.supplierName || '').trim(),
+        type,
+        amount,
+        paidNow,
+        paymentMethod: String(tx.paymentMethod || (type === 'payment' ? 'كاش' : 'آجل')).trim(),
+        invLogId: tx.invLogId ? String(tx.invLogId) : '',
+        user: String(tx.user || 'النظام').trim(),
+        note: String(tx.note || '').trim()
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2310,6 +2572,8 @@
           state.inventoryLogs = Array.isArray(parsed.inventoryLogs) ? parsed.inventoryLogs : [];
           state.modifierRecipes = normalizeModifierRecipes(parsed.modifierRecipes);
           state.stocktakeHistory = Array.isArray(parsed.stocktakeHistory) ? parsed.stocktakeHistory : [];
+          state.suppliers = Array.isArray(parsed.suppliers) ? parsed.suppliers.map(normalizeSupplierRecord).filter(Boolean) : [];
+          state.supplierTransactions = Array.isArray(parsed.supplierTransactions) ? parsed.supplierTransactions.map(normalizeSupplierTransaction).filter(Boolean) : [];
           state.orderCounter = parsed.orderCounter || 1001;
         } else {
           state.users = DEFAULT_USERS.map(normalizeUserRecord);
@@ -2321,6 +2585,8 @@
           state.inventoryLogs = [];
           state.modifierRecipes = {};
           state.stocktakeHistory = [];
+          state.suppliers = [];
+          state.supplierTransactions = [];
         }
       } catch (e) {
         console.error('Load state error:', e);
@@ -2333,9 +2599,12 @@
         state.inventoryLogs = [];
         state.modifierRecipes = {};
         state.stocktakeHistory = [];
+        state.suppliers = [];
+        state.supplierTransactions = [];
       }
       ensureOrderSlot(state.activeTarget);
       updateInventoryLowStockBadge();
+      updateSuppliersDebtBadge();
     }
 
     // ==================== SUPABASE CLOUD DATABASE CONFIG ====================
@@ -2405,6 +2674,8 @@
         inventoryLogs: state.inventoryLogs,
         modifierRecipes: state.modifierRecipes,
         stocktakeHistory: state.stocktakeHistory,
+        suppliers: state.suppliers,
+        supplierTransactions: state.supplierTransactions,
         orderCounter: state.orderCounter,
         _lastClientId: CLIENT_SESSION_ID
       };
@@ -2427,9 +2698,12 @@
       state.inventoryLogs = Array.isArray(parsed.inventoryLogs) ? parsed.inventoryLogs : [];
       state.modifierRecipes = normalizeModifierRecipes(parsed.modifierRecipes);
       state.stocktakeHistory = Array.isArray(parsed.stocktakeHistory) ? parsed.stocktakeHistory : [];
+      state.suppliers = Array.isArray(parsed.suppliers) ? parsed.suppliers.map(normalizeSupplierRecord).filter(Boolean) : [];
+      state.supplierTransactions = Array.isArray(parsed.supplierTransactions) ? parsed.supplierTransactions.map(normalizeSupplierTransaction).filter(Boolean) : [];
       state.orderCounter = parsed.orderCounter || 1001;
       ensureOrderSlot(state.activeTarget);
       updateInventoryLowStockBadge();
+      updateSuppliersDebtBadge();
       const invView = document.getElementById('view-inventory');
       if (invView && !invView.classList.contains('hidden')) {
         renderInventory();
@@ -2769,6 +3043,7 @@
       el.classList.remove('flex');
       if (id === 'modal-checkout') state.pendingSplitCheckout = null;
       if (id === 'modal-void-inventory') state.pendingVoidInventory = null;
+      if (id === 'modal-supplier-payment') state.pendingSupplierPaymentId = null;
     }
 
     function showConfirm(title, message, onConfirm) {
@@ -6157,6 +6432,27 @@
 
       renderInventoryLogs();
       renderStocktakeHistory();
+      updateSuppliersDebtBadge();
+      if (state.activeInventorySubTab === 'suppliers') {
+        renderSuppliers();
+      }
+      const stockPanel = document.getElementById('inv-panel-stock');
+      const supPanel = document.getElementById('inv-panel-suppliers');
+      const stockBtn = document.getElementById('inv-subtab-stock');
+      const supBtn = document.getElementById('inv-subtab-suppliers');
+      const isSuppliers = state.activeInventorySubTab === 'suppliers';
+      if (stockPanel) stockPanel.classList.toggle('hidden', isSuppliers);
+      if (supPanel) supPanel.classList.toggle('hidden', !isSuppliers);
+      if (stockBtn) {
+        stockBtn.className = !isSuppliers
+          ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-sm transition flex items-center gap-2'
+          : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-2';
+      }
+      if (supBtn) {
+        supBtn.className = isSuppliers
+          ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-sm transition flex items-center gap-2'
+          : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-2';
+      }
     }
 
     function renderInventoryLogs() {
@@ -6343,12 +6639,22 @@
       const noteLabel = document.getElementById('inv-move-note-label');
       const noteInput = document.getElementById('inv-move-note');
       const submitBtn = document.getElementById('inv-move-submit-btn');
+      const supWrap = document.getElementById('inv-move-supplier-wrap');
+      const supSelect = document.getElementById('inv-move-supplier');
+      const payStatusWrap = document.getElementById('inv-move-pay-status-wrap');
+      const payStatusSelect = document.getElementById('inv-move-pay-status');
+      const partialWrap = document.getElementById('inv-move-partial-wrap');
+      const paidNowInput = document.getElementById('inv-move-paid-now');
 
       subEl.textContent = `${item.name} — الرصيد الحالي: ${formatInvQty(item.stock)} ${item.unit}`;
       qtyInput.value = '';
       costInput.value = '';
       actualInput.value = Number(item.stock) || 0;
       noteInput.value = '';
+      if (paidNowInput) paidNowInput.value = '';
+      if (payStatusSelect) payStatusSelect.value = 'cash';
+      if (payStatusWrap) payStatusWrap.classList.add('hidden');
+      if (partialWrap) partialWrap.classList.add('hidden');
 
       if (mode === 'purchase') {
         titleEl.textContent = '➕ توريد / شراء جديد';
@@ -6356,10 +6662,17 @@
         qtyInput.required = true;
         qtyLabel.textContent = `الكمية المشتراة (${item.unit})`;
         costWrap.classList.remove('hidden');
+        if (supWrap && supSelect) {
+          const suppliers = Array.isArray(state.suppliers) ? state.suppliers : [];
+          supSelect.innerHTML = '<option value="">-- بدون مورد (شراء مباشر) --</option>' +
+            suppliers.map(s => `<option value="${escapeHtml(String(s.id))}">${escapeHtml(s.name)}${s.category ? ` (${escapeHtml(s.category)})` : ''}</option>`).join('');
+          supSelect.value = '';
+          supWrap.classList.remove('hidden');
+        }
         actualWrap.classList.add('hidden');
         actualInput.required = false;
-        noteLabel.textContent = 'ملاحظة / المورد (اختياري)';
-        noteInput.placeholder = 'اسم المورد أو رقم الفاتورة...';
+        noteLabel.textContent = 'ملاحظة / رقم الفاتورة (اختياري)';
+        noteInput.placeholder = 'رقم الفاتورة أو ملاحظات التوريد...';
         noteInput.required = false;
         submitBtn.className = 'flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition';
         submitBtn.textContent = 'تأكيد التوريد';
@@ -6370,6 +6683,7 @@
         qtyInput.required = true;
         qtyLabel.textContent = `الكمية المهدرة (${item.unit})`;
         costWrap.classList.add('hidden');
+        if (supWrap) supWrap.classList.add('hidden');
         actualWrap.classList.add('hidden');
         actualInput.required = false;
         noteLabel.textContent = 'سبب الهالك (مطلوب)';
@@ -6382,6 +6696,7 @@
         qtyWrap.classList.add('hidden');
         qtyInput.required = false;
         costWrap.classList.add('hidden');
+        if (supWrap) supWrap.classList.add('hidden');
         actualWrap.classList.remove('hidden');
         actualInput.required = true;
         noteLabel.textContent = 'السبب / ملاحظة';
@@ -6408,6 +6723,29 @@
       previewEl.textContent = `سعر الوحدة الجديد: ${nextUnitCost.toFixed(4)} ج.م / ${item.unit}`;
     }
 
+    function onInvMoveSupplierChange() {
+      const supId = document.getElementById('inv-move-supplier')?.value || '';
+      const payStatusWrap = document.getElementById('inv-move-pay-status-wrap');
+      const partialWrap = document.getElementById('inv-move-partial-wrap');
+      const paidNowInput = document.getElementById('inv-move-paid-now');
+      if (payStatusWrap) payStatusWrap.classList.toggle('hidden', !supId);
+      if (!supId) {
+        if (partialWrap) partialWrap.classList.add('hidden');
+        if (paidNowInput) paidNowInput.value = '';
+      } else {
+        onInvMovePayStatusChange();
+      }
+    }
+
+    function onInvMovePayStatusChange() {
+      const status = document.getElementById('inv-move-pay-status')?.value || 'cash';
+      const partialWrap = document.getElementById('inv-move-partial-wrap');
+      const paidNowInput = document.getElementById('inv-move-paid-now');
+      const isPartial = status === 'partial';
+      if (partialWrap) partialWrap.classList.toggle('hidden', !isPartial);
+      if (!isPartial && paidNowInput) paidNowInput.value = '';
+    }
+
     function submitInvMove(event) {
       event.preventDefault();
       if (!state.pendingInvMove) return;
@@ -6426,15 +6764,55 @@
           showToast('يرجى إدخال كمية مشتراة أكبر من صفر', 'error');
           return;
         }
+
+        const selectedSupplierId = document.getElementById('inv-move-supplier')?.value || '';
+        const supplier = selectedSupplierId
+          ? (state.suppliers || []).find(s => String(s.id) === String(selectedSupplierId))
+          : null;
+
+        const nextUnitCost = totalCost > 0 ? (totalCost / qty) : (Number(item.unitCost) || 0);
+        const logTotalVal = totalCost > 0 ? totalCost : qty * nextUnitCost;
+
+        let paidNow = 0;
+        let paymentMethodLabel = '';
+        if (supplier) {
+          if (logTotalVal <= 0) {
+            showToast('يرجى إدخال إجمالي تكلفة الشراء (أكبر من صفر) عند ربط التوريد بمورد', 'error');
+            return;
+          }
+          const payStatus = document.getElementById('inv-move-pay-status')?.value || 'cash';
+          if (payStatus === 'cash') {
+            paidNow = logTotalVal;
+            paymentMethodLabel = 'كاش';
+          } else if (payStatus === 'credit') {
+            paidNow = 0;
+            paymentMethodLabel = 'آجل';
+          } else {
+            const partialVal = Number(document.getElementById('inv-move-paid-now')?.value) || 0;
+            if (partialVal <= 0 || partialVal >= logTotalVal) {
+              showToast('في الدفع الجزئي يجب أن يكون المبلغ المدفوع الآن أكبر من صفر وأقل من إجمالي الفاتورة', 'error');
+              return;
+            }
+            paidNow = partialVal;
+            paymentMethodLabel = 'دفع جزئي';
+          }
+        }
+
         item.stock = (Number(item.stock) || 0) + qty;
         if (totalCost > 0) {
           item.unitCost = totalCost / qty;
           syncMenuCostsFromRecipes();
         }
         item.updatedAt = now;
-        const logTotalVal = totalCost > 0 ? totalCost : qty * (Number(item.unitCost) || 0);
+
+        const invLogId = 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6);
+        const supplierSuffix = supplier
+          ? `المورد: ${supplier.name} (${paymentMethodLabel}${paymentMethodLabel === 'دفع جزئي' ? ` — مدفوع ${formatEGP(paidNow)}` : ''})`
+          : '';
+        const finalLogNote = [supplierSuffix, note].filter(Boolean).join(' — ');
+
         state.inventoryLogs.unshift({
-          id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          id: invLogId,
           timestamp: now,
           itemId: item.id,
           itemName: item.name,
@@ -6445,11 +6823,31 @@
           unitCost: item.unitCost,
           totalValue: logTotalVal,
           user: actor,
-          note
+          note: finalLogNote
         });
-        logAudit('توريد مخزن', `توريد +${formatInvQty(qty)} ${item.unit} من "${item.name}" بتكلفة ${formatEGP(logTotalVal)} (سعر الوحدة: ${formatInvUnitCost(item.unitCost)})${note ? ' — ' + note : ''}`);
+
+        if (supplier) {
+          if (!Array.isArray(state.supplierTransactions)) state.supplierTransactions = [];
+          state.supplierTransactions.unshift({
+            id: 'stx_' + now + '_' + Math.random().toString(36).slice(2, 6),
+            timestamp: now,
+            supplierId: supplier.id,
+            supplierName: supplier.name,
+            type: 'purchase',
+            amount: logTotalVal,
+            paidNow,
+            paymentMethod: paymentMethodLabel,
+            invLogId,
+            user: actor,
+            note: `توريد ${formatInvQty(qty)} ${item.unit} ${item.name}${note ? ' — ' + note : ''}`
+          });
+        }
+
+        logAudit('توريد مخزن', `توريد +${formatInvQty(qty)} ${item.unit} من "${item.name}" بتكلفة ${formatEGP(logTotalVal)} (سعر الوحدة: ${formatInvUnitCost(item.unitCost)})${finalLogNote ? ' — ' + finalLogNote : ''}`);
         saveState();
-        showToast(`تم توريد ${formatInvQty(qty)} ${item.unit} إلى "${item.name}"`);
+        showToast(supplier
+          ? `تم توريد ${formatInvQty(qty)} ${item.unit} من "${item.name}" عبر المورد ${supplier.name}`
+          : `تم توريد ${formatInvQty(qty)} ${item.unit} إلى "${item.name}"`);
       } else if (mode === 'waste') {
         const qty = Number(document.getElementById('inv-move-qty').value) || 0;
         if (qty <= 0) {
@@ -6514,6 +6912,396 @@
       state.pendingInvMove = null;
       closeModal('modal-inv-move');
       renderInventory();
+    }
+
+    // ==================== SUPPLIERS & ACCOUNTS PAYABLE MODULE ====================
+    function getSupplierStats(supplierId) {
+      const txs = Array.isArray(state.supplierTransactions) ? state.supplierTransactions : [];
+      let totalPurchases = 0;
+      let totalPaid = 0;
+      let balance = 0;
+      txs.forEach(tx => {
+        if (!tx || String(tx.supplierId) !== String(supplierId)) return;
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'purchase') {
+          const paid = Number(tx.paidNow) || 0;
+          totalPurchases += amt;
+          totalPaid += paid;
+          balance += (amt - paid);
+        } else if (tx.type === 'payment') {
+          totalPaid += amt;
+          balance -= amt;
+        }
+      });
+      return { totalPurchases, totalPaid, balance };
+    }
+
+    function updateSuppliersDebtBadge() {
+      const badge = document.getElementById('suppliers-debt-badge');
+      if (!badge) return;
+      const suppliers = Array.isArray(state.suppliers) ? state.suppliers : [];
+      let indebtedCount = 0;
+      suppliers.forEach(s => {
+        if (getSupplierStats(s.id).balance > 0.01) indebtedCount += 1;
+      });
+      badge.textContent = indebtedCount;
+      badge.classList.toggle('hidden', indebtedCount === 0);
+    }
+
+    function switchInventorySubTab(subTab) {
+      state.activeInventorySubTab = subTab === 'suppliers' ? 'suppliers' : 'stock';
+      renderInventory();
+    }
+
+    function renderSuppliers() {
+      const suppliers = Array.isArray(state.suppliers) ? state.suppliers : [];
+      const txs = Array.isArray(state.supplierTransactions) ? state.supplierTransactions : [];
+
+      let totalPositiveDebt = 0;
+      let indebtedCount = 0;
+      suppliers.forEach(s => {
+        const st = getSupplierStats(s.id);
+        if (st.balance > 0.01) {
+          totalPositiveDebt += st.balance;
+          indebtedCount += 1;
+        }
+      });
+
+      const totalPaidAll = txs.reduce((sum, tx) => {
+        if (!tx) return sum;
+        if (tx.type === 'purchase') return sum + (Number(tx.paidNow) || 0);
+        if (tx.type === 'payment') return sum + (Number(tx.amount) || 0);
+        return sum;
+      }, 0);
+
+      const countEl = document.getElementById('sup-kpi-count');
+      if (countEl) countEl.textContent = suppliers.length;
+
+      const debtEl = document.getElementById('sup-kpi-debt');
+      const debtCard = document.getElementById('sup-kpi-debt-card');
+      const debtLabel = document.getElementById('sup-kpi-debt-label');
+      if (debtEl) {
+        debtEl.textContent = formatEGP(totalPositiveDebt);
+        debtEl.className = totalPositiveDebt > 0.01 ? 'text-2xl font-black text-rose-600' : 'text-2xl font-black text-slate-900';
+      }
+      if (debtCard) {
+        debtCard.className = totalPositiveDebt > 0.01
+          ? 'bg-rose-50 p-4 rounded-2xl border border-rose-300 shadow-sm transition'
+          : 'bg-white p-4 rounded-2xl border border-slate-200 shadow-sm transition';
+      }
+      if (debtLabel) {
+        debtLabel.className = totalPositiveDebt > 0.01 ? 'text-xs font-bold text-rose-700 mb-1' : 'text-xs font-bold text-slate-500 mb-1';
+      }
+
+      const paidEl = document.getElementById('sup-kpi-paid');
+      if (paidEl) paidEl.textContent = formatEGP(totalPaidAll);
+
+      const summaryEl = document.getElementById('sup-table-summary');
+      if (summaryEl) {
+        summaryEl.textContent = `${suppliers.length} مورد${indebtedCount ? ` • ${indebtedCount} لهم مديونية مستحقة` : ''}`;
+      }
+
+      updateSuppliersDebtBadge();
+
+      const tbody = document.getElementById('sup-list-tbody');
+      if (!tbody) return;
+
+      if (!suppliers.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400 font-bold">
+              لا يوجد موردين مسجلين بعد. أضف أول مورد من النموذج أعلاه.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = suppliers.map(s => {
+        const st = getSupplierStats(s.id);
+        const safeId = escapeHtml(String(s.id));
+        let balanceBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">خالص</span>';
+        if (st.balance > 0.01) {
+          balanceBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700">مديونية: ${formatEGP(st.balance)}</span>`;
+        } else if (st.balance < -0.01) {
+          balanceBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800">رصيد دائن: ${formatEGP(Math.abs(st.balance))}</span>`;
+        }
+
+        return `
+          <tr class="${st.balance > 0.01 ? 'bg-rose-50/30' : 'hover:bg-slate-50/70'} transition">
+            <td class="py-3 px-3">
+              <p class="font-extrabold text-slate-900">${escapeHtml(s.name)}</p>
+              ${s.notes ? `<p class="text-[11px] font-semibold text-slate-400 mt-0.5">${escapeHtml(s.notes)}</p>` : ''}
+            </td>
+            <td class="py-3 px-3 space-y-0.5">
+              ${s.category ? `<p class="text-xs font-bold text-slate-700">🏷️ ${escapeHtml(s.category)}</p>` : ''}
+              ${s.phone ? `<p class="text-xs font-mono font-bold text-slate-500" dir="ltr">📱 ${escapeHtml(s.phone)}</p>` : (!s.category ? '<span class="text-xs text-slate-400">—</span>' : '')}
+            </td>
+            <td class="py-3 px-3 font-extrabold text-slate-800">${formatEGP(st.totalPurchases)}</td>
+            <td class="py-3 px-3 font-extrabold text-emerald-700">${formatEGP(st.totalPaid)}</td>
+            <td class="py-3 px-3">${balanceBadge}</td>
+            <td class="py-3 px-3">
+              <div class="flex flex-wrap items-center justify-center gap-1.5">
+                <button type="button" onclick="openSupplierPaymentModal('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold transition">
+                  💵 سداد دفعة
+                </button>
+                <button type="button" onclick="openSupplierStatementModal('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-extrabold transition">
+                  📜 كشف حساب
+                </button>
+                <button type="button" onclick="editSupplier('${safeId}')" title="تعديل" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 text-xs font-bold transition">
+                  ✏️ تعديل
+                </button>
+                <button type="button" onclick="deleteSupplier('${safeId}')" title="حذف" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                  🗑️ حذف
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function resetSupplierForm() {
+      const editIdEl = document.getElementById('sup-edit-id');
+      if (editIdEl) editIdEl.value = '';
+      const titleEl = document.getElementById('sup-form-title');
+      if (titleEl) titleEl.textContent = '➕ إضافة مورد جديد';
+      const submitBtn = document.getElementById('sup-form-submit-btn');
+      if (submitBtn) submitBtn.textContent = '+ حفظ المورد';
+      const cancelBtn = document.getElementById('sup-form-cancel-btn');
+      if (cancelBtn) cancelBtn.classList.add('hidden');
+      const nameEl = document.getElementById('sup-form-name');
+      if (nameEl) nameEl.value = '';
+      const phoneEl = document.getElementById('sup-form-phone');
+      if (phoneEl) phoneEl.value = '';
+      const catEl = document.getElementById('sup-form-category');
+      if (catEl) catEl.value = '';
+      const notesEl = document.getElementById('sup-form-notes');
+      if (notesEl) notesEl.value = '';
+    }
+
+    function editSupplier(id) {
+      const s = (state.suppliers || []).find(x => String(x.id) === String(id));
+      if (!s) return;
+      document.getElementById('sup-edit-id').value = String(s.id);
+      document.getElementById('sup-form-title').textContent = `✏️ تعديل بيانات المورد: ${s.name}`;
+      document.getElementById('sup-form-submit-btn').textContent = '💾 حفظ التعديلات';
+      document.getElementById('sup-form-cancel-btn').classList.remove('hidden');
+      document.getElementById('sup-form-name').value = s.name || '';
+      document.getElementById('sup-form-phone').value = s.phone || '';
+      document.getElementById('sup-form-category').value = s.category || '';
+      document.getElementById('sup-form-notes').value = s.notes || '';
+      document.getElementById('sup-form-name').focus();
+    }
+
+    function saveSupplierForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('sup-edit-id').value.trim();
+      const name = document.getElementById('sup-form-name').value.trim();
+      const phone = normalizePhone(document.getElementById('sup-form-phone').value);
+      const category = document.getElementById('sup-form-category').value.trim();
+      const notes = document.getElementById('sup-form-notes').value.trim();
+
+      if (!name) return showToast('يرجى إدخال اسم المورد', 'error');
+
+      if (!Array.isArray(state.suppliers)) state.suppliers = [];
+
+      if (editId) {
+        const existing = state.suppliers.find(s => String(s.id) === String(editId));
+        if (!existing) return;
+        existing.name = name;
+        existing.phone = phone;
+        existing.category = category;
+        existing.notes = notes;
+        (state.supplierTransactions || []).forEach(tx => {
+          if (String(tx.supplierId) === String(existing.id)) tx.supplierName = name;
+        });
+        logAudit('تعديل مورد', `تحديث بيانات المورد "${name}"${category ? ` (${category})` : ''}`);
+        showToast(`تم تحديث بيانات المورد "${name}"`);
+      } else {
+        const newSupplier = normalizeSupplierRecord({
+          id: 'sup_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          phone,
+          category,
+          notes,
+          createdAt: Date.now()
+        });
+        state.suppliers.unshift(newSupplier);
+        logAudit('إضافة مورد', `إضافة المورد "${name}"${category ? ` (${category})` : ''}`);
+        showToast(`تمت إضافة المورد "${name}" بنجاح`);
+      }
+
+      saveState();
+      resetSupplierForm();
+      renderSuppliers();
+    }
+
+    function deleteSupplier(id) {
+      const s = (state.suppliers || []).find(x => String(x.id) === String(id));
+      if (!s) return;
+      const stats = getSupplierStats(s.id);
+      if (Math.abs(stats.balance) > 0.01) {
+        showToast(`لا يمكن حذف المورد "${s.name}" لوجود رصيد غير مسوّى (${formatEGP(Math.abs(stats.balance))})`, 'error');
+        return;
+      }
+      showConfirm('حذف مورد', `هل تريد حذف المورد "${s.name}" من الدليل؟`, () => {
+        state.suppliers = state.suppliers.filter(x => String(x.id) !== String(id));
+        if (document.getElementById('sup-edit-id')?.value === String(id)) {
+          resetSupplierForm();
+        }
+        logAudit('حذف مورد', `تم حذف المورد "${s.name}"`);
+        saveState();
+        renderSuppliers();
+        showToast(`تم حذف المورد "${s.name}"`, 'info');
+      });
+    }
+
+    function openSupplierPaymentModal(id) {
+      const s = (state.suppliers || []).find(x => String(x.id) === String(id));
+      if (!s) return;
+      const stats = getSupplierStats(s.id);
+      state.pendingSupplierPaymentId = s.id;
+
+      document.getElementById('sup-pay-modal-name').textContent = s.name;
+      document.getElementById('sup-pay-current-debt').textContent = stats.balance > 0.01
+        ? formatEGP(stats.balance)
+        : (stats.balance < -0.01 ? `رصيد دائن: ${formatEGP(Math.abs(stats.balance))}` : '0.00 ج.م (خالص)');
+      document.getElementById('sup-pay-amount').value = '';
+      document.getElementById('sup-pay-method').value = 'كاش';
+      document.getElementById('sup-pay-note').value = '';
+
+      const fillBtn = document.getElementById('sup-pay-fill-full-btn');
+      if (fillBtn) fillBtn.classList.toggle('hidden', stats.balance <= 0.01);
+
+      openModal('modal-supplier-payment');
+      setTimeout(() => document.getElementById('sup-pay-amount')?.focus(), 80);
+    }
+
+    function fillFullSupplierDebt() {
+      if (!state.pendingSupplierPaymentId) return;
+      const stats = getSupplierStats(state.pendingSupplierPaymentId);
+      if (stats.balance > 0.01) {
+        document.getElementById('sup-pay-amount').value = Number(stats.balance.toFixed(2));
+      }
+    }
+
+    function submitSupplierPayment(e) {
+      e.preventDefault();
+      if (!state.pendingSupplierPaymentId) return;
+      const s = (state.suppliers || []).find(x => String(x.id) === String(state.pendingSupplierPaymentId));
+      if (!s) return;
+
+      const amount = Number(document.getElementById('sup-pay-amount').value) || 0;
+      const paymentMethod = document.getElementById('sup-pay-method').value || 'كاش';
+      const note = String(document.getElementById('sup-pay-note').value || '').trim();
+
+      if (amount <= 0) {
+        showToast('يرجى إدخال مبلغ سداد أكبر من صفر', 'error');
+        return;
+      }
+
+      const actor = state.currentUser ? state.currentUser.name : 'النظام';
+      const now = Date.now();
+      if (!Array.isArray(state.supplierTransactions)) state.supplierTransactions = [];
+      state.supplierTransactions.unshift({
+        id: 'stx_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        timestamp: now,
+        supplierId: s.id,
+        supplierName: s.name,
+        type: 'payment',
+        amount,
+        paidNow: amount,
+        paymentMethod,
+        invLogId: '',
+        user: actor,
+        note
+      });
+
+      logAudit('سداد لمورد', `سداد مبلغ ${formatEGP(amount)} للمورد "${s.name}" (${paymentMethod})${note ? ' — ' + note : ''}`);
+      saveState();
+      closeModal('modal-supplier-payment');
+      renderSuppliers();
+      showToast(`تم تسجيل سداد ${formatEGP(amount)} للمورد "${s.name}"`);
+    }
+
+    function openSupplierStatementModal(id) {
+      const s = (state.suppliers || []).find(x => String(x.id) === String(id));
+      if (!s) return;
+      const stats = getSupplierStats(s.id);
+
+      document.getElementById('sup-stmt-subtitle').textContent = `${s.name}${s.category ? ` — ${s.category}` : ''}${s.phone ? ` (${s.phone})` : ''}`;
+      document.getElementById('sup-stmt-purchases').textContent = formatEGP(stats.totalPurchases);
+      document.getElementById('sup-stmt-paid').textContent = formatEGP(stats.totalPaid);
+
+      const balEl = document.getElementById('sup-stmt-balance');
+      const balCard = document.getElementById('sup-stmt-balance-card');
+      if (stats.balance > 0.01) {
+        balEl.textContent = `مديونية: ${formatEGP(stats.balance)}`;
+        balEl.className = 'text-lg font-black text-rose-700 mt-0.5';
+        balCard.className = 'p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-center';
+      } else if (stats.balance < -0.01) {
+        balEl.textContent = `رصيد دائن: ${formatEGP(Math.abs(stats.balance))}`;
+        balEl.className = 'text-lg font-black text-blue-700 mt-0.5';
+        balCard.className = 'p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-center';
+      } else {
+        balEl.textContent = '0.00 ج.م (خالص)';
+        balEl.className = 'text-lg font-black text-emerald-700 mt-0.5';
+        balCard.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center';
+      }
+
+      const txs = (state.supplierTransactions || [])
+        .filter(tx => tx && String(tx.supplierId) === String(s.id))
+        .slice()
+        .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+
+      const tbody = document.getElementById('sup-stmt-tbody');
+      if (!txs.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-8 text-center text-slate-400 font-bold">
+              لا توجد حركات مسجلة لهذا المورد حتى الآن.
+            </td>
+          </tr>
+        `;
+      } else {
+        let runningBalance = 0;
+        tbody.innerHTML = txs.map(tx => {
+          const isPurchase = tx.type === 'purchase';
+          const amt = Number(tx.amount) || 0;
+          const paid = isPurchase ? (Number(tx.paidNow) || 0) : amt;
+          if (isPurchase) {
+            runningBalance += (amt - paid);
+          } else {
+            runningBalance -= amt;
+          }
+
+          const typeBadge = isPurchase
+            ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900">توريد / شراء</span>'
+            : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">سداد دفعة</span>';
+
+          const balText = runningBalance > 0.01
+            ? `<span class="font-extrabold text-rose-600">${formatEGP(runningBalance)}</span>`
+            : runningBalance < -0.01
+              ? `<span class="font-extrabold text-blue-700">دائن ${formatEGP(Math.abs(runningBalance))}</span>`
+              : `<span class="font-extrabold text-emerald-700">0.00 ج.م</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-3 font-semibold text-slate-600 whitespace-nowrap">${formatDateTime(tx.timestamp)}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${typeBadge}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${isPurchase ? formatEGP(amt) : '—'}</td>
+              <td class="py-2.5 px-3 font-extrabold text-emerald-700 whitespace-nowrap">${formatEGP(paid)}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${balText}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-700 whitespace-nowrap">${escapeHtml(tx.paymentMethod || '—')}</td>
+              <td class="py-2.5 px-3 font-semibold text-slate-600 whitespace-nowrap">${escapeHtml(tx.user || '—')}</td>
+              <td class="py-2.5 px-3 text-slate-600">${escapeHtml(tx.note || '—')}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      openModal('modal-supplier-statement');
     }
 
     // ==================== RECIPES (BOM) & COST ENGINE (PHASE 2) ====================
