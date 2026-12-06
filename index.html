@@ -467,6 +467,15 @@
             </button>
           </div>
 
+          <div id="cart-table-actions" class="hidden px-4 py-2 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2">
+            <button type="button" onclick="openTransferTableModal()" class="py-1.5 px-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-extrabold transition flex items-center justify-center gap-1">
+              <span>🔀</span> نقل الترابيزة
+            </button>
+            <button type="button" onclick="openSplitBillModal()" class="py-1.5 px-2.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-extrabold transition flex items-center justify-center gap-1">
+              <span>✂️</span> تقسيم الحساب
+            </button>
+          </div>
+
           <div class="p-4 bg-white border-t border-slate-200 space-y-1.5 text-sm">
             <div class="flex justify-between text-slate-600 font-semibold">
               <span>الإجمالي الفرعي:</span>
@@ -682,6 +691,35 @@
               </thead>
               <tbody id="menu-manage-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- Sizes & Add-ons Management Card -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">⚙️ إدارة الأحجام والإضافات</h3>
+            <p class="text-xs text-slate-500 mt-0.5">أضف أو عدّل أسعار الأحجام والإضافات التي تظهر عند تخصيص المشروبات.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+              <h4 class="font-extrabold text-sm text-slate-800">📏 الأحجام</h4>
+              <form onsubmit="addModifierItem(event, 'sizes')" class="flex gap-2">
+                <input type="text" id="new-size-label" required placeholder="اسم الحجم (مثلاً: وسط)" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none focus:border-amber-500" />
+                <input type="number" id="new-size-price" required min="0" step="0.5" value="0" placeholder="السعر" class="w-20 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-black text-center outline-none focus:border-amber-500" />
+                <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold whitespace-nowrap transition">+ إضافة</button>
+              </form>
+              <div id="manage-sizes-list" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+              <h4 class="font-extrabold text-sm text-slate-800">✨ الإضافات الاختيارية</h4>
+              <form onsubmit="addModifierItem(event, 'addons')" class="flex gap-2">
+                <input type="text" id="new-addon-label" required placeholder="اسم الإضافة (مثلاً: كريمة)" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none focus:border-amber-500" />
+                <input type="number" id="new-addon-price" required min="0" step="0.5" value="10" placeholder="السعر" class="w-20 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-black text-center outline-none focus:border-amber-500" />
+                <button type="submit" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold whitespace-nowrap transition">+ إضافة</button>
+              </form>
+              <div id="manage-addons-list" class="space-y-2"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -1050,37 +1088,12 @@
       <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
         <div>
           <p class="text-xs font-extrabold text-slate-500 mb-2">الحجم:</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="selectSize('عادي', 0)" id="size-btn-reg" class="py-2.5 rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-900">عادي (Regular)</button>
-            <button type="button" onclick="selectSize('كبير', 15)" id="size-btn-lg" class="py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-700">كبير (+15 ج.م)</button>
-          </div>
+          <div id="addon-sizes-list" class="grid grid-cols-2 gap-2"></div>
         </div>
 
         <div>
           <p class="text-xs font-extrabold text-slate-500 mb-2">إضافات اختيارية:</p>
-          <div class="grid grid-cols-1 gap-2">
-            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-amber-50 cursor-pointer">
-              <span class="flex items-center gap-2 text-sm font-bold text-slate-700">
-                <input type="checkbox" class="addon-checkbox w-4 h-4 accent-amber-600" data-label="إكسترا شوت" data-price="20" />
-                إكسترا شوت إسبريسو
-              </span>
-              <span class="text-xs font-extrabold text-amber-700">+20 ج.م</span>
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-amber-50 cursor-pointer">
-              <span class="flex items-center gap-2 text-sm font-bold text-slate-700">
-                <input type="checkbox" class="addon-checkbox w-4 h-4 accent-amber-600" data-label="لبن شوفان" data-price="25" />
-                لبن شوفان
-              </span>
-              <span class="text-xs font-extrabold text-amber-700">+25 ج.م</span>
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-amber-50 cursor-pointer">
-              <span class="flex items-center gap-2 text-sm font-bold text-slate-700">
-                <input type="checkbox" class="addon-checkbox w-4 h-4 accent-amber-600" data-label="صوص كراميل" data-price="15" />
-                صوص كراميل
-              </span>
-              <span class="text-xs font-extrabold text-amber-700">+15 ج.م</span>
-            </label>
-          </div>
+          <div id="addon-options-list" class="grid grid-cols-1 gap-2"></div>
         </div>
 
         <div>
@@ -1241,6 +1254,62 @@
       <div class="flex gap-2">
         <button onclick="verifyAdminPinOverride()" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">تأكيد</button>
         <button onclick="closeModal('modal-admin-pin')" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TRANSFER TABLE ==================== -->
+  <div id="modal-transfer-table" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base flex items-center gap-2"><span>🔀</span> نقل / دمج الترابيزة</h3>
+          <p id="transfer-source-label" class="text-[11px] text-amber-300 font-bold mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('modal-transfer-table')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
+      </div>
+      <div id="transfer-tables-list" class="p-4 overflow-y-auto grid grid-cols-2 gap-2.5"></div>
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex gap-2">
+        <button id="confirm-transfer-btn" type="button" onclick="confirmTransferTable()" disabled class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm transition">
+          تأكيد النقل
+        </button>
+        <button type="button" onclick="closeModal('modal-transfer-table')" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SPLIT BILL ==================== -->
+  <div id="modal-split-bill" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base flex items-center gap-2"><span>✂️</span> تقسيم الحساب</h3>
+          <p id="split-source-label" class="text-[11px] text-amber-300 font-bold mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('modal-split-bill')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
+      </div>
+      <div id="split-items-list" class="p-4 overflow-y-auto space-y-2.5 divide-y divide-slate-100"></div>
+      <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-2">
+        <div class="space-y-1 text-xs font-bold text-slate-600">
+          <div class="flex justify-between">
+            <span>الإجمالي الفرعي للجزء المحدد:</span>
+            <span id="split-subtotal-preview">0.00 ج.م</span>
+          </div>
+          <div id="split-service-row" class="hidden flex justify-between">
+            <span id="split-service-label">الخدمة / الضريبة:</span>
+            <span id="split-service-preview">0.00 ج.م</span>
+          </div>
+          <div class="flex justify-between text-sm font-black text-slate-900 pt-1 border-t border-dashed border-slate-300">
+            <span>الإجمالي للدفع:</span>
+            <span id="split-total-preview" class="text-amber-600">0.00 ج.م</span>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="proceedSplitCheckout()" class="flex-1 py-3 rounded-xl bg-gradient-to-l from-amber-600 to-coffee-700 hover:from-amber-700 hover:to-coffee-800 text-white font-extrabold text-sm shadow-sm transition">
+            💳 دفع الجزء المحدد
+          </button>
+          <button type="button" onclick="closeModal('modal-split-bill')" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">إلغاء</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1416,6 +1485,36 @@
       taxRate: 0
     };
 
+    const DEFAULT_MODIFIERS = {
+      sizes: [
+        { id: 'sz-reg', label: 'عادي', price: 0 },
+        { id: 'sz-lg', label: 'كبير', price: 15 }
+      ],
+      addons: [
+        { id: 'ad-1', label: 'إكسترا شوت إسبريسو', price: 20 },
+        { id: 'ad-2', label: 'لبن شوفان', price: 25 },
+        { id: 'ad-3', label: 'صوص كراميل', price: 15 }
+      ]
+    };
+
+    function normalizeModifiers(raw) {
+      const sizes = (raw && Array.isArray(raw.sizes) && raw.sizes.length)
+        ? raw.sizes.map((s, i) => ({
+            id: s.id || `sz-${i}`,
+            label: String(s.label || '').trim() || 'عادي',
+            price: Math.max(0, Number(s.price) || 0)
+          }))
+        : DEFAULT_MODIFIERS.sizes.map(s => ({ ...s }));
+      const addons = (raw && Array.isArray(raw.addons))
+        ? raw.addons.map((a, i) => ({
+            id: a.id || `ad-${i}`,
+            label: String(a.label || '').trim(),
+            price: Math.max(0, Number(a.price) || 0)
+          })).filter(a => a.label)
+        : DEFAULT_MODIFIERS.addons.map(a => ({ ...a }));
+      return { sizes, addons };
+    }
+
     const STORAGE_KEY = 'cafe_pos_pro_v3';
 
     // ==================== STATE ====================
@@ -1424,6 +1523,7 @@
       categories: [],
       menu: [],
       tables: [],
+      modifiers: normalizeModifiers(null),
       settings: { ...DEFAULT_SETTINGS },
       openOrders: {},
       completedOrders: [],
@@ -1444,7 +1544,10 @@
       pendingAddonItem: null,
       selectedSize: { label: 'عادي', price: 0 },
       selectedSugar: 'بدون تحديد',
-      pendingAdminAction: null
+      pendingAdminAction: null,
+      pendingSplitCheckout: null,
+      pendingTransferTarget: null,
+      splitDraft: []
     };
 
     function normalizeUserRecord(u) {
@@ -1474,6 +1577,7 @@
           state.categories = parsed.categories && parsed.categories.length ? parsed.categories : [...DEFAULT_CATEGORIES];
           state.menu = parsed.menu && parsed.menu.length ? parsed.menu : [...DEFAULT_MENU];
           state.tables = parsed.tables && parsed.tables.length ? parsed.tables : buildDefaultTables();
+          state.modifiers = normalizeModifiers(parsed.modifiers);
           state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
           state.openOrders = parsed.openOrders || {};
           state.completedOrders = parsed.completedOrders || [];
@@ -1486,6 +1590,7 @@
           state.categories = [...DEFAULT_CATEGORIES];
           state.menu = [...DEFAULT_MENU];
           state.tables = buildDefaultTables();
+          state.modifiers = normalizeModifiers(null);
         }
       } catch (e) {
         console.error('Load state error:', e);
@@ -1493,6 +1598,7 @@
         state.categories = [...DEFAULT_CATEGORIES];
         state.menu = [...DEFAULT_MENU];
         state.tables = buildDefaultTables();
+        state.modifiers = normalizeModifiers(null);
       }
       ensureOrderSlot(state.activeTarget);
     }
@@ -1553,6 +1659,7 @@
         categories: state.categories,
         menu: state.menu,
         tables: state.tables,
+        modifiers: state.modifiers,
         settings: state.settings,
         openOrders: state.openOrders,
         completedOrders: state.completedOrders,
@@ -1570,6 +1677,7 @@
       state.categories = parsed.categories && parsed.categories.length ? parsed.categories : [...DEFAULT_CATEGORIES];
       state.menu = parsed.menu && parsed.menu.length ? parsed.menu : [...DEFAULT_MENU];
       state.tables = parsed.tables && parsed.tables.length ? parsed.tables : buildDefaultTables();
+      state.modifiers = normalizeModifiers(parsed.modifiers);
       state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
       state.openOrders = parsed.openOrders || {};
       state.completedOrders = parsed.completedOrders || [];
@@ -1838,6 +1946,7 @@
       const el = document.getElementById(id);
       el.classList.add('hidden');
       el.classList.remove('flex');
+      if (id === 'modal-checkout') state.pendingSplitCheckout = null;
     }
 
     function showConfirm(title, message, onConfirm) {
@@ -2711,20 +2820,52 @@
       document.getElementById('addon-item-name').textContent = item.name;
       document.getElementById('addon-item-base-price').textContent = `${item.price} ج.م`;
       document.getElementById('addon-notes').value = '';
-      document.querySelectorAll('.addon-checkbox').forEach(cb => cb.checked = false);
-      selectSize('عادي', 0);
+
+      const sizes = state.modifiers && state.modifiers.sizes && state.modifiers.sizes.length
+        ? state.modifiers.sizes
+        : DEFAULT_MODIFIERS.sizes;
+      const addons = state.modifiers && Array.isArray(state.modifiers.addons)
+        ? state.modifiers.addons
+        : DEFAULT_MODIFIERS.addons;
+
+      document.getElementById('addon-sizes-list').innerHTML = sizes.map(sz => `
+        <button
+          type="button"
+          data-size-id="${escapeHtml(sz.id)}"
+          onclick="selectSize('${escapeHtml(sz.id)}')"
+          class="size-btn py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-700 transition"
+        >${escapeHtml(sz.label)}${Number(sz.price) > 0 ? ` (+${sz.price} ج.م)` : ''}</button>
+      `).join('');
+
+      document.getElementById('addon-options-list').innerHTML = addons.length
+        ? addons.map(ad => `
+          <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-amber-50 cursor-pointer">
+            <span class="flex items-center gap-2 text-sm font-bold text-slate-700">
+              <input type="checkbox" class="addon-checkbox w-4 h-4 accent-amber-600" data-label="${escapeHtml(ad.label)}" data-price="${Number(ad.price) || 0}" />
+              ${escapeHtml(ad.label)}
+            </span>
+            <span class="text-xs font-extrabold text-amber-700">+${Number(ad.price) || 0} ج.م</span>
+          </label>
+        `).join('')
+        : `<p class="text-xs text-slate-400 font-bold text-center py-2">لا توجد إضافات حالياً</p>`;
+
+      selectSize(sizes[0].id);
       selectSugar('بدون تحديد');
       openModal('modal-addon');
     }
 
-    function selectSize(label, price) {
-      state.selectedSize = { label, price };
-      document.getElementById('size-btn-reg').className = label === 'عادي'
-        ? 'py-2.5 rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-900'
-        : 'py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-700';
-      document.getElementById('size-btn-lg').className = label === 'كبير'
-        ? 'py-2.5 rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-900'
-        : 'py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-700';
+    function selectSize(sizeId) {
+      const sizes = state.modifiers && state.modifiers.sizes && state.modifiers.sizes.length
+        ? state.modifiers.sizes
+        : DEFAULT_MODIFIERS.sizes;
+      const sz = sizes.find(s => s.id === sizeId) || sizes[0] || { id: 'sz-reg', label: 'عادي', price: 0 };
+      state.selectedSize = { label: sz.label, price: Number(sz.price) || 0 };
+      document.querySelectorAll('.size-btn').forEach(btn => {
+        const active = btn.dataset.sizeId === sz.id;
+        btn.className = active
+          ? 'size-btn py-2.5 rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-900 transition'
+          : 'size-btn py-2.5 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-700 transition';
+      });
     }
 
     function selectSugar(level) {
@@ -2741,7 +2882,7 @@
       if (!state.pendingAddonItem) return;
       const addons = [];
       document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
-        addons.push({ label: cb.dataset.label, price: Number(cb.dataset.price) });
+        addons.push({ label: cb.dataset.label, price: Number(cb.dataset.price) || 0 });
       });
       const notes = document.getElementById('addon-notes').value.trim();
       addItemToCart(state.pendingAddonItem, state.selectedSize, addons, state.selectedSugar, notes);
@@ -2763,7 +2904,7 @@
         existing.qty += 1;
       } else {
         order.items.push({
-          sig, id: item.id, name: item.name, size, addons, sugar, notes, unitPrice, unitCost, qty: 1
+          sig, id: item.id, name: item.name, size, addons, sugar, notes, unitPrice, unitCost, qty: 1, sentToBarQty: 0
         });
       }
       saveState();
@@ -2808,6 +2949,7 @@
               <div class="flex-1 min-w-0">
                 <p class="font-extrabold text-sm text-slate-900 truncate">${it.name}</p>
                 ${tags.length ? `<p class="text-[11px] font-semibold text-amber-700 mt-0.5">${tags.join(' | ')}</p>` : ''}
+                ${(it.sentToBarQty || 0) > 0 ? `<span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mt-1">✓ أُرسل للبار (${it.sentToBarQty})</span>` : ''}
                 <p class="text-xs font-bold text-slate-500 mt-1">${formatEGP(it.unitPrice * it.qty)}</p>
               </div>
               <div class="flex items-center gap-1 shrink-0">
@@ -2831,13 +2973,21 @@
       document.getElementById('row-service').classList.toggle('hidden', totals.service <= 0);
       document.getElementById('row-discount').classList.toggle('hidden', totals.discount <= 0);
       document.getElementById('discount-btn-label').textContent = totals.discount > 0 ? 'تعديل الخصم' : 'إضافة خصم';
+      const tableActionsEl = document.getElementById('cart-table-actions');
+      if (tableActionsEl) {
+        tableActionsEl.classList.toggle('hidden', state.activeTarget === 'takeaway' || !order.items.length);
+      }
     }
 
     function changeCartQty(idx, delta) {
       const order = getCurrentOrder();
       if (!order.items[idx]) return;
       order.items[idx].qty += delta;
-      if (order.items[idx].qty <= 0) order.items.splice(idx, 1);
+      if (order.items[idx].qty <= 0) {
+        order.items.splice(idx, 1);
+      } else if (delta < 0) {
+        order.items[idx].sentToBarQty = Math.min(order.items[idx].sentToBarQty || 0, order.items[idx].qty);
+      }
       if (!order.items.length) order.openedAt = null;
       saveState();
       renderCart();
@@ -2912,6 +3062,7 @@
     // ==================== MENU, PRODUCTS & CATEGORIES MANAGEMENT (ADMIN) ====================
     function renderMenuManagement() {
       document.getElementById('menu-count-badge').textContent = `${state.menu.length} صنف`;
+      renderModifiersManagement();
 
       // Categories pills with delete for empty categories
       document.getElementById('manage-categories-list').innerHTML = state.categories.map(cat => {
@@ -3116,22 +3267,121 @@
       });
     }
 
-    // ==================== BAR TICKET & CHECKOUT ====================
-    function openBarTicketModal() {
+    function renderModifiersManagement() {
+      const sizesEl = document.getElementById('manage-sizes-list');
+      const addonsEl = document.getElementById('manage-addons-list');
+      if (!sizesEl || !addonsEl) return;
+
+      sizesEl.innerHTML = state.modifiers.sizes.map(sz => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-slate-200">
+          <span class="font-extrabold text-xs text-slate-900 truncate flex-1">${escapeHtml(sz.label)}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input type="number" id="mod-price-sizes-${escapeHtml(sz.id)}" min="0" step="0.5" value="${sz.price}" onkeydown="if(event.key==='Enter') updateModifierPrice('sizes', '${escapeHtml(sz.id)}')" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-xs font-black text-center outline-none focus:border-amber-500" />
+            <button type="button" onclick="updateModifierPrice('sizes', '${escapeHtml(sz.id)}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">حفظ</button>
+            <button type="button" onclick="deleteModifierItem('sizes', '${escapeHtml(sz.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+
+      addonsEl.innerHTML = state.modifiers.addons.length
+        ? state.modifiers.addons.map(ad => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-slate-200">
+            <span class="font-extrabold text-xs text-slate-900 truncate flex-1">${escapeHtml(ad.label)}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <input type="number" id="mod-price-addons-${escapeHtml(ad.id)}" min="0" step="0.5" value="${ad.price}" onkeydown="if(event.key==='Enter') updateModifierPrice('addons', '${escapeHtml(ad.id)}')" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-xs font-black text-center outline-none focus:border-amber-500" />
+              <button type="button" onclick="updateModifierPrice('addons', '${escapeHtml(ad.id)}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">حفظ</button>
+              <button type="button" onclick="deleteModifierItem('addons', '${escapeHtml(ad.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">🗑️</button>
+            </div>
+          </div>
+        `).join('')
+        : `<p class="text-xs text-slate-400 font-bold text-center py-3">لا توجد إضافات مسجلة</p>`;
+    }
+
+    function addModifierItem(e, type) {
+      e.preventDefault();
+      const isSize = type === 'sizes';
+      const labelInput = document.getElementById(isSize ? 'new-size-label' : 'new-addon-label');
+      const priceInput = document.getElementById(isSize ? 'new-size-price' : 'new-addon-price');
+      const label = labelInput.value.trim();
+      const price = Math.max(0, Number(priceInput.value) || 0);
+      if (!label) return;
+      const list = state.modifiers[type];
+      if (list.some(x => x.label === label)) {
+        return showToast(isSize ? 'هذا الحجم موجود بالفعل' : 'هذه الإضافة موجودة بالفعل', 'error');
+      }
+      list.push({ id: `${isSize ? 'sz' : 'ad'}-${Date.now()}`, label, price });
+      logAudit(isSize ? 'إضافة حجم' : 'إضافة خيار إضافي', `إضافة "${label}" بسعر +${price} ج.م`);
+      labelInput.value = '';
+      priceInput.value = isSize ? '0' : '10';
+      saveState();
+      renderModifiersManagement();
+      showToast(`تم إضافة "${label}"`);
+    }
+
+    function updateModifierPrice(type, id) {
+      const list = state.modifiers[type];
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      const input = document.getElementById(`mod-price-${type}-${id}`);
+      const newPrice = Number(input.value);
+      if (isNaN(newPrice) || newPrice < 0) return showToast('أدخل سعراً صحيحاً', 'error');
+      if (item.price === newPrice) return showToast('السعر لم يتغير', 'info');
+      const oldPrice = item.price;
+      item.price = newPrice;
+      logAudit(type === 'sizes' ? 'تعديل سعر حجم' : 'تعديل سعر إضافة', `تعديل سعر "${item.label}" من ${oldPrice} إلى ${newPrice} ج.م`);
+      saveState();
+      renderModifiersManagement();
+      showToast(`تم تحديث سعر "${item.label}"`);
+    }
+
+    function deleteModifierItem(type, id) {
+      const list = state.modifiers[type];
+      if (type === 'sizes' && list.length <= 1) {
+        return showToast('لا يمكن حذف آخر حجم متبقي', 'error');
+      }
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      state.modifiers[type] = list.filter(x => x.id !== id);
+      logAudit(type === 'sizes' ? 'حذف حجم' : 'حذف إضافة', `تم حذف "${item.label}"`);
+      saveState();
+      renderModifiersManagement();
+      showToast(`تم حذف "${item.label}"`, 'info');
+    }
+
+    // ==================== BAR TICKET, TRANSFER, SPLIT & CHECKOUT ====================
+    function openBarTicketModal(forceFull = false) {
       const order = getCurrentOrder();
       if (!order.items.length) return showToast('السلة فارغة', 'error');
+
+      const deltaItems = order.items
+        .map(it => ({ ...it, deltaQty: it.qty - (it.sentToBarQty || 0) }))
+        .filter(it => it.deltaQty > 0);
+
+      if (!forceFull && deltaItems.length === 0) {
+        showConfirm(
+          'إعادة طباعة أوردر البار',
+          'جميع الأصناف الحالية تم إرسالها للبار بالفعل. هل تريد إعادة طباعة الأوردر بالكامل؟',
+          () => openBarTicketModal(true)
+        );
+        return;
+      }
+
+      const hadPrevSent = order.items.some(it => (it.sentToBarQty || 0) > 0);
+      const headerTitle = (!forceFull && hadPrevSent) ? '☕ أوردر بار (إضافات جديدة)' : '☕ أوردر بار / مطبخ';
+      const itemsToPrint = forceFull ? order.items : deltaItems;
+
       const html = `
         <div class="text-center border-b-2 border-dashed border-slate-800 pb-2 mb-2">
-          <h2 class="text-base font-black">☕ أوردر بار / مطبخ</h2>
+          <h2 class="text-base font-black">${headerTitle}</h2>
           <p class="font-bold text-sm mt-1">${getTargetLabel(state.activeTarget)}</p>
           <p class="text-[11px]">الكاشير: ${state.currentUser.name} | ${formatDateTime(Date.now())}</p>
         </div>
         <div class="space-y-2">
-          ${order.items.map(it => `
+          ${itemsToPrint.map(it => `
             <div class="border-b border-dotted border-slate-300 pb-1.5">
               <div class="flex justify-between font-black text-sm">
                 <span>${it.name} ${it.size && it.size.label !== 'عادي' ? `(${it.size.label})` : ''}</span>
-                <span>× ${it.qty}</span>
+                <span>× ${forceFull ? it.qty : it.deltaQty}</span>
               </div>
               ${it.addons.length ? `<p class="text-[11px] font-bold">+ ${it.addons.map(a => a.label).join('، ')}</p>` : ''}
               ${it.sugar !== 'بدون تحديد' ? `<p class="text-[11px] font-bold">السكر: ${it.sugar}</p>` : ''}
@@ -3142,16 +3392,196 @@
       `;
       document.getElementById('receipt-modal-title').textContent = 'أوردر بار (80mm)';
       document.getElementById('print-area').innerHTML = html;
+      order.items.forEach(it => { it.sentToBarQty = it.qty; });
+      saveState();
+      renderCart();
       openModal('modal-receipt');
     }
 
-    function openCheckoutModal() {
+    function openTransferTableModal() {
+      if (state.activeTarget === 'takeaway') return;
+      const order = getCurrentOrder();
+      if (!order.items.length) return showToast('السلة فارغة', 'error');
+      const otherTables = state.tables.filter(t => t.id !== state.activeTarget);
+      if (!otherTables.length) return showToast('لا توجد ترابيزات أخرى متاحة للنقل', 'error');
+
+      state.pendingTransferTarget = null;
+      document.getElementById('transfer-source-label').textContent = `نقل الطلب من: ${getTargetLabel(state.activeTarget)}`;
+      document.getElementById('confirm-transfer-btn').disabled = true;
+      renderTransferTablesList();
+      openModal('modal-transfer-table');
+    }
+
+    function renderTransferTablesList() {
+      const otherTables = state.tables.filter(t => t.id !== state.activeTarget);
+      document.getElementById('transfer-tables-list').innerHTML = otherTables.map(t => {
+        const ord = state.openOrders[t.id];
+        const isOcc = ord && ord.items && ord.items.length > 0;
+        const selected = state.pendingTransferTarget === t.id;
+        return `
+          <button
+            type="button"
+            onclick="selectTransferTarget('${escapeHtml(t.id)}')"
+            class="p-3 rounded-2xl border-2 text-right transition flex flex-col justify-between gap-1.5 ${
+              selected
+                ? 'border-sky-500 bg-sky-50 shadow-sm'
+                : isOcc
+                  ? 'border-amber-200 bg-amber-50/50 hover:border-amber-400'
+                  : 'border-slate-200 bg-white hover:border-emerald-400'
+            }"
+          >
+            <span class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(t.name)}</span>
+            <span class="inline-block w-fit px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+              isOcc ? 'bg-amber-200 text-amber-900' : 'bg-emerald-100 text-emerald-800'
+            }">
+              ${isOcc ? 'مشغولة (دمج)' : 'متاحة'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTransferTarget(targetId) {
+      state.pendingTransferTarget = targetId;
+      document.getElementById('confirm-transfer-btn').disabled = false;
+      renderTransferTablesList();
+    }
+
+    function confirmTransferTable() {
+      const from = state.activeTarget;
+      const to = state.pendingTransferTarget;
+      if (!to || from === 'takeaway' || from === to) return;
+
+      const fromOrder = state.openOrders[from];
+      if (!fromOrder || !fromOrder.items || !fromOrder.items.length) return;
+
+      ensureOrderSlot(to);
+      const toOrder = state.openOrders[to];
+      const toIsEmpty = !toOrder.items || toOrder.items.length === 0;
+
+      if (toIsEmpty) {
+        state.openOrders[to] = JSON.parse(JSON.stringify(fromOrder));
+      } else {
+        fromOrder.items.forEach(it => {
+          const existing = toOrder.items.find(x => x.sig === it.sig);
+          if (existing) {
+            existing.qty += it.qty;
+            existing.sentToBarQty = (existing.sentToBarQty || 0) + (it.sentToBarQty || 0);
+          } else {
+            toOrder.items.push(JSON.parse(JSON.stringify(it)));
+          }
+        });
+        if (fromOrder.openedAt && toOrder.openedAt) {
+          toOrder.openedAt = Math.min(fromOrder.openedAt, toOrder.openedAt);
+        } else {
+          toOrder.openedAt = toOrder.openedAt || fromOrder.openedAt || Date.now();
+        }
+        const fromFixed = fromOrder.discountType === 'fixed' ? (Number(fromOrder.discountVal) || 0) : 0;
+        const toFixed = toOrder.discountType === 'fixed' ? (Number(toOrder.discountVal) || 0) : 0;
+        if (fromFixed > 0 && (toOrder.discountType === 'fixed' || !(Number(toOrder.discountVal) || 0))) {
+          toOrder.discountType = 'fixed';
+          toOrder.discountVal = toFixed + fromFixed;
+        }
+      }
+
+      state.openOrders[from] = { items: [], discountVal: 0, discountType: 'fixed', openedAt: null };
+      state.pendingTransferTarget = null;
+      logAudit('نقل ترابيزة', `${toIsEmpty ? 'نقل' : 'دمج'} طلب ${getTargetLabel(from)} إلى ${getTargetLabel(to)}`);
+      saveState();
+      closeModal('modal-transfer-table');
+      populateTableSelect();
+      updateOccupiedTablesBadge();
+      selectOrderTarget(to);
+      showToast(toIsEmpty ? `تم نقل الطلب إلى ${getTargetLabel(to)}` : `تم دمج الطلب مع ${getTargetLabel(to)}`);
+    }
+
+    function openSplitBillModal() {
+      if (state.activeTarget === 'takeaway') return;
+      const order = getCurrentOrder();
+      if (!order.items.length) return showToast('السلة فارغة', 'error');
+      state.splitDraft = order.items.map(() => 0);
+      document.getElementById('split-source-label').textContent = `اختر الأصناف والكميات للدفع من: ${getTargetLabel(state.activeTarget)}`;
+      renderSplitBillList();
+      openModal('modal-split-bill');
+    }
+
+    function renderSplitBillList() {
+      const order = getCurrentOrder();
+      const listEl = document.getElementById('split-items-list');
+      listEl.innerHTML = order.items.map((it, idx) => {
+        const chosen = state.splitDraft[idx] || 0;
+        return `
+          <div class="pt-2.5 first:pt-0 flex items-center justify-between gap-2">
+            <div class="flex-1 min-w-0">
+              <p class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(it.name)}</p>
+              <p class="text-[11px] font-bold text-slate-500">المتاح: ${it.qty} × ${formatEGP(it.unitPrice)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="changeSplitQty(${idx}, -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-black">-</button>
+              <span class="w-8 text-center font-black text-sm ${chosen > 0 ? 'text-amber-700' : 'text-slate-400'}">${chosen}</span>
+              <button type="button" onclick="changeSplitQty(${idx}, 1)" class="w-8 h-8 rounded-lg bg-amber-100 hover:bg-amber-200 font-black text-amber-900">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const subtotal = order.items.reduce((s, it, idx) => s + (it.unitPrice * (state.splitDraft[idx] || 0)), 0);
+      const taxRate = Number(state.settings.taxRate) || 0;
+      const service = taxRate > 0 ? (subtotal * taxRate) / 100 : 0;
+      const total = subtotal + service;
+
+      document.getElementById('split-subtotal-preview').textContent = formatEGP(subtotal);
+      document.getElementById('split-service-label').textContent = `الخدمة / الضريبة (${taxRate}%):`;
+      document.getElementById('split-service-preview').textContent = formatEGP(service);
+      document.getElementById('split-service-row').classList.toggle('hidden', service <= 0);
+      document.getElementById('split-total-preview').textContent = formatEGP(total);
+    }
+
+    function changeSplitQty(idx, delta) {
+      const order = getCurrentOrder();
+      const it = order.items[idx];
+      if (!it) return;
+      const cur = state.splitDraft[idx] || 0;
+      state.splitDraft[idx] = Math.max(0, Math.min(it.qty, cur + delta));
+      renderSplitBillList();
+    }
+
+    function proceedSplitCheckout() {
       if (!state.currentShift) {
+        closeModal('modal-split-bill');
         showToast('يجب فتح الوردية أولاً قبل إتمام الدفع', 'error');
         switchTab('shift');
         return;
       }
       const order = getCurrentOrder();
+      const selectedItems = [];
+      order.items.forEach((it, idx) => {
+        const q = state.splitDraft[idx] || 0;
+        if (q > 0) {
+          selectedItems.push({ ...JSON.parse(JSON.stringify(it)), qty: q });
+        }
+      });
+      if (!selectedItems.length) return showToast('اختر صنفاً واحداً على الأقل للدفع', 'error');
+      state.pendingSplitCheckout = { sourceTarget: state.activeTarget, items: selectedItems };
+      closeModal('modal-split-bill');
+      openCheckoutModal();
+    }
+
+    function getCheckoutOrder() {
+      if (state.pendingSplitCheckout) {
+        return { items: state.pendingSplitCheckout.items, discountVal: 0, discountType: 'fixed' };
+      }
+      return getCurrentOrder();
+    }
+
+    function openCheckoutModal() {
+      if (!state.currentShift) {
+        state.pendingSplitCheckout = null;
+        showToast('يجب فتح الوردية أولاً قبل إتمام الدفع', 'error');
+        switchTab('shift');
+        return;
+      }
+      const order = getCheckoutOrder();
       if (!order.items.length) return showToast('السلة فارغة', 'error');
       const totals = calculateOrderTotals(order);
       document.getElementById('checkout-total-display').textContent = formatEGP(totals.total);
@@ -3173,13 +3603,13 @@
     }
 
     function setQuickCash(val) {
-      const totals = calculateOrderTotals(getCurrentOrder());
+      const totals = calculateOrderTotals(getCheckoutOrder());
       document.getElementById('cash-received-input').value = val === 'exact' ? totals.total.toFixed(2) : val;
       calculateChange();
     }
 
     function calculateChange() {
-      const totals = calculateOrderTotals(getCurrentOrder());
+      const totals = calculateOrderTotals(getCheckoutOrder());
       const received = Number(document.getElementById('cash-received-input').value) || 0;
       const diff = received - totals.total;
       const el = document.getElementById('cash-change-display');
@@ -3199,7 +3629,8 @@
         switchTab('shift');
         return;
       }
-      const order = getCurrentOrder();
+      const split = state.pendingSplitCheckout;
+      const order = getCheckoutOrder();
       const totals = calculateOrderTotals(order);
       const method = state.selectedPaymentMethod;
       let paid = totals.total, change = 0;
@@ -3215,7 +3646,7 @@
         shiftId: state.currentShift ? state.currentShift.id : null,
         timestamp: Date.now(),
         cashierName: state.currentUser.name,
-        target: getTargetLabel(state.activeTarget),
+        target: split ? `${getTargetLabel(split.sourceTarget)} (حساب منفصل)` : getTargetLabel(state.activeTarget),
         items: JSON.parse(JSON.stringify(order.items)),
         subtotal: totals.subtotal,
         totalCost: totals.totalCost,
@@ -3230,7 +3661,26 @@
       };
 
       state.completedOrders.unshift(completed);
-      state.openOrders[state.activeTarget] = { items: [], discountVal: 0, discountType: 'fixed', openedAt: null };
+      if (split) {
+        const srcOrder = state.openOrders[split.sourceTarget];
+        if (srcOrder && srcOrder.items) {
+          split.items.forEach(paidIt => {
+            const match = srcOrder.items.find(x => x.sig === paidIt.sig);
+            if (match) {
+              match.qty -= paidIt.qty;
+              match.sentToBarQty = Math.min(match.sentToBarQty || 0, Math.max(0, match.qty));
+            }
+          });
+          srcOrder.items = srcOrder.items.filter(it => it.qty > 0);
+          if (!srcOrder.items.length) {
+            srcOrder.openedAt = null;
+            srcOrder.discountVal = 0;
+          }
+        }
+        state.pendingSplitCheckout = null;
+      } else {
+        state.openOrders[state.activeTarget] = { items: [], discountVal: 0, discountType: 'fixed', openedAt: null };
+      }
       saveState();
       closeModal('modal-checkout');
       renderCart();
