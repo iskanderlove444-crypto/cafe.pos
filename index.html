@@ -1230,6 +1230,17 @@
                 <input type="number" id="user-form-salary" min="0" step="50" placeholder="مثلاً: 4500 (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
               </div>
 
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="user-form-shift-start" class="block text-xs font-bold text-slate-600 mb-1">معاد بداية الشيفت</label>
+                  <input type="time" id="user-form-shift-start" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none focus:border-amber-500" />
+                </div>
+                <div>
+                  <label for="user-form-shift-hours" class="block text-xs font-bold text-slate-600 mb-1">ساعات الشيفت</label>
+                  <input type="number" id="user-form-shift-hours" min="1" max="24" step="0.5" value="8" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+                </div>
+              </div>
+
               <div>
                 <label for="user-form-phone" class="block text-xs font-bold text-slate-600 mb-1">رقم التليفون *</label>
                 <input type="tel" id="user-form-phone" required dir="ltr" placeholder="01012345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-left outline-none focus:border-amber-500" />
@@ -1289,6 +1300,45 @@
             </div>
           </div>
 
+          <!-- HR Policy Settings Card -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-slate-900">⚙️ إعدادات حساب التأخير والإضافي</h3>
+              <span class="text-[11px] font-bold text-slate-500">تُطبق تلقائياً على حسابات الرواتب والتأخير والإضافي</span>
+            </div>
+            <form id="hr-settings-form" onsubmit="saveHrSettings(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+              <div>
+                <label for="hr-set-working-days" class="block text-xs font-bold text-slate-600 mb-1">أيام العمل بالشهر</label>
+                <input type="number" id="hr-set-working-days" min="1" max="31" value="26" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-2">
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-700 mb-1.5 cursor-pointer select-none">
+                  <input type="checkbox" id="hr-set-grace-enabled" onchange="toggleHrGraceMinutesInput()" checked class="w-4 h-4 rounded accent-amber-500" />
+                  <span>تفعيل فترة السماح للتأخير</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <label for="hr-set-grace-mins" class="text-[11px] font-bold text-slate-500 whitespace-nowrap">فترة السماح (دقائق):</label>
+                  <input type="number" id="hr-set-grace-mins" min="0" max="120" value="15" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500 disabled:bg-slate-100 disabled:text-slate-400" />
+                </div>
+              </div>
+              <div>
+                <label for="hr-set-late-mult" class="block text-xs font-bold text-slate-600 mb-1">معامل خصم التأخير</label>
+                <input type="number" id="hr-set-late-mult" min="0" step="0.25" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label for="hr-set-ot-mult" class="block text-xs font-bold text-slate-600 mb-1">معامل الإضافي (Overtime)</label>
+                <input type="number" id="hr-set-ot-mult" min="0" step="0.25" value="1.5" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label for="hr-set-min-ot" class="block text-xs font-bold text-slate-600 mb-1">الحد الأدنى لاحتساب الإضافي (دقائق)</label>
+                <input type="number" id="hr-set-min-ot" min="0" max="180" value="15" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-6 flex justify-end pt-1">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition shadow-sm">💾 حفظ إعدادات الرواتب</button>
+              </div>
+            </form>
+          </div>
+
           <!-- Section A: Daily Attendance -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1296,6 +1346,31 @@
               <span id="hr-attendance-summary-badge" class="px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold">0 حاضر الآن</span>
             </div>
             <div id="hr-attendance-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Section A2: Monthly Attendance Log Table -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-slate-900">📋 سجل الحضور والانصراف للشهر</h3>
+              <span id="hr-att-log-badge" class="px-3 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold">0 سجل</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <th class="py-3 px-3 font-bold">التاريخ</th>
+                    <th class="py-3 px-3 font-bold">العامل</th>
+                    <th class="py-3 px-3 font-bold">الحضور</th>
+                    <th class="py-3 px-3 font-bold">الانصراف</th>
+                    <th class="py-3 px-3 font-bold">المدة</th>
+                    <th class="py-3 px-3 font-bold">تأخير</th>
+                    <th class="py-3 px-3 font-bold">إضافي</th>
+                    <th class="py-3 px-3 font-bold text-center">إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="hr-att-log-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
 
           <!-- Section B: Staff Advances, Deductions & Bonuses -->
@@ -1366,11 +1441,13 @@
                     <th class="py-3 px-3 font-bold">العامل</th>
                     <th class="py-3 px-3 font-bold">الراتب الأساسي</th>
                     <th class="py-3 px-3 font-bold">أيام / ساعات الحضور</th>
-                    <th class="py-3 px-3 font-bold">إجمالي السلف</th>
+                    <th class="py-3 px-3 font-bold text-rose-700">تأخير (خصم)</th>
+                    <th class="py-3 px-3 font-bold text-emerald-700">إضافي (زيادة)</th>
+                    <th class="py-3 px-3 font-bold">السلف</th>
                     <th class="py-3 px-3 font-bold">الخصومات</th>
                     <th class="py-3 px-3 font-bold">المكافآت</th>
                     <th class="py-3 px-3 font-bold">صافي المستحق</th>
-                    <th class="py-3 px-3 font-bold text-center">صرف الراتب</th>
+                    <th class="py-3 px-3 font-bold text-center">إجراءات</th>
                   </tr>
                 </thead>
                 <tbody id="hr-payroll-tbody" class="divide-y divide-slate-100"></tbody>
@@ -2735,6 +2812,50 @@
       taxRate: 0
     };
 
+    const DEFAULT_HR_SETTINGS = {
+      workingDaysPerMonth: 26,
+      enableGracePeriod: true,
+      graceMinutes: 15,
+      latePenaltyMultiplier: 1,
+      overtimeMultiplier: 1.5,
+      minOvertimeMinutes: 15
+    };
+
+    function normalizeHrSettings(raw) {
+      const src = (raw && typeof raw === 'object') ? raw : {};
+      const workingDaysRaw = Number(src.workingDaysPerMonth);
+      const workingDaysPerMonth = Number.isFinite(workingDaysRaw)
+        ? Math.min(31, Math.max(1, Math.round(workingDaysRaw)))
+        : DEFAULT_HR_SETTINGS.workingDaysPerMonth;
+      const enableGracePeriod = src.enableGracePeriod !== undefined
+        ? Boolean(src.enableGracePeriod)
+        : DEFAULT_HR_SETTINGS.enableGracePeriod;
+      const graceRaw = Number(src.graceMinutes);
+      const graceMinutes = Number.isFinite(graceRaw)
+        ? Math.min(120, Math.max(0, Math.round(graceRaw)))
+        : DEFAULT_HR_SETTINGS.graceMinutes;
+      const lateMultRaw = Number(src.latePenaltyMultiplier);
+      const latePenaltyMultiplier = Number.isFinite(lateMultRaw)
+        ? Math.max(0, lateMultRaw)
+        : DEFAULT_HR_SETTINGS.latePenaltyMultiplier;
+      const otMultRaw = Number(src.overtimeMultiplier);
+      const overtimeMultiplier = Number.isFinite(otMultRaw)
+        ? Math.max(0, otMultRaw)
+        : DEFAULT_HR_SETTINGS.overtimeMultiplier;
+      const minOtRaw = Number(src.minOvertimeMinutes);
+      const minOvertimeMinutes = Number.isFinite(minOtRaw)
+        ? Math.min(180, Math.max(0, Math.round(minOtRaw)))
+        : DEFAULT_HR_SETTINGS.minOvertimeMinutes;
+      return {
+        workingDaysPerMonth,
+        enableGracePeriod,
+        graceMinutes,
+        latePenaltyMultiplier,
+        overtimeMultiplier,
+        minOvertimeMinutes
+      };
+    }
+
     const DEFAULT_MODIFIERS = {
       sizes: [
         { id: 'sz-reg', label: 'عادي', price: 0 },
@@ -2791,6 +2912,7 @@
       fixedExpenses: [],
       attendanceLogs: [],
       staffTransactions: [],
+      hrSettings: { ...DEFAULT_HR_SETTINGS },
       orderCounter: 1001,
 
       // UI / Session State
@@ -2872,6 +2994,8 @@
           avatar: '',
           active: true,
           monthlySalary: 0,
+          shiftStart: '',
+          shiftHours: 8,
           createdAt: Date.now(),
           lastLoginAt: null,
           isMain: false
@@ -2896,6 +3020,8 @@
         avatar: typeof u.avatar === 'string' ? u.avatar : '',
         active: u.active !== false,
         monthlySalary: Math.max(0, Number(u.monthlySalary) || 0),
+        shiftStart: String(u.shiftStart || '').trim(),
+        shiftHours: Math.max(0, Number(u.shiftHours) || 8),
         createdAt: Number(u.createdAt) || Date.now(),
         lastLoginAt: u.lastLoginAt ? Number(u.lastLoginAt) : null,
         isMain: Boolean(u.isMain)
@@ -2948,7 +3074,7 @@
         const dt = new Date(timestamp);
         dateStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
       }
-      return {
+      const rec = {
         id: String(e.id || ('fexp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
         timestamp,
         dateStr,
@@ -2959,6 +3085,13 @@
         user: String(e.user || 'النظام').trim(),
         note: String(e.note || '').trim()
       };
+      if (e.hrPayrollUserId !== undefined && e.hrPayrollUserId !== null && String(e.hrPayrollUserId).trim() !== '') {
+        rec.hrPayrollUserId = e.hrPayrollUserId;
+      }
+      if (e.hrPayrollMonth) {
+        rec.hrPayrollMonth = String(e.hrPayrollMonth).trim();
+      }
+      return rec;
     }
 
     function normalizeAttendanceRecord(a) {
@@ -2986,6 +3119,8 @@
         checkInAt,
         checkOutAt,
         durationMinutes,
+        lateMinutes: Math.max(0, Number(a.lateMinutes) || 0),
+        overtimeMinutes: Math.max(0, Number(a.overtimeMinutes) || 0),
         note: String(a.note || '').trim()
       };
     }
@@ -3043,6 +3178,7 @@
           state.fixedExpenses = Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses.map(normalizeFixedExpenseRecord).filter(Boolean) : [];
           state.attendanceLogs = Array.isArray(parsed.attendanceLogs) ? parsed.attendanceLogs.map(normalizeAttendanceRecord).filter(Boolean) : [];
           state.staffTransactions = Array.isArray(parsed.staffTransactions) ? parsed.staffTransactions.map(normalizeStaffTransactionRecord).filter(Boolean) : [];
+          state.hrSettings = normalizeHrSettings(parsed.hrSettings);
           state.orderCounter = parsed.orderCounter || 1001;
         } else {
           state.users = DEFAULT_USERS.map(normalizeUserRecord);
@@ -3059,6 +3195,7 @@
           state.fixedExpenses = [];
           state.attendanceLogs = [];
           state.staffTransactions = [];
+          state.hrSettings = normalizeHrSettings(null);
         }
       } catch (e) {
         console.error('Load state error:', e);
@@ -3076,6 +3213,7 @@
         state.fixedExpenses = [];
         state.attendanceLogs = [];
         state.staffTransactions = [];
+        state.hrSettings = normalizeHrSettings(null);
       }
       ensureOrderSlot(state.activeTarget);
       updateInventoryLowStockBadge();
@@ -3154,6 +3292,7 @@
         fixedExpenses: state.fixedExpenses,
         attendanceLogs: state.attendanceLogs,
         staffTransactions: state.staffTransactions,
+        hrSettings: normalizeHrSettings(state.hrSettings),
         orderCounter: state.orderCounter,
         _lastClientId: CLIENT_SESSION_ID
       };
@@ -3181,6 +3320,7 @@
       state.fixedExpenses = Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses.map(normalizeFixedExpenseRecord).filter(Boolean) : [];
       state.attendanceLogs = Array.isArray(parsed.attendanceLogs) ? parsed.attendanceLogs.map(normalizeAttendanceRecord).filter(Boolean) : [];
       state.staffTransactions = Array.isArray(parsed.staffTransactions) ? parsed.staffTransactions.map(normalizeStaffTransactionRecord).filter(Boolean) : [];
+      state.hrSettings = normalizeHrSettings(parsed.hrSettings);
       state.orderCounter = parsed.orderCounter || 1001;
       ensureOrderSlot(state.activeTarget);
       updateInventoryLowStockBadge();
@@ -7146,6 +7286,10 @@
       document.getElementById('user-form-job-title').value = '';
       const salaryInput = document.getElementById('user-form-salary');
       if (salaryInput) salaryInput.value = '';
+      const shiftStartInput = document.getElementById('user-form-shift-start');
+      if (shiftStartInput) shiftStartInput.value = '';
+      const shiftHoursInput = document.getElementById('user-form-shift-hours');
+      if (shiftHoursInput) shiftHoursInput.value = '8';
       document.getElementById('user-form-phone').value = '';
       document.getElementById('user-form-email').value = '';
       const passInput = document.getElementById('user-form-password');
@@ -7174,6 +7318,10 @@
       document.getElementById('user-form-job-title').value = u.jobTitle || '';
       const salaryInput = document.getElementById('user-form-salary');
       if (salaryInput) salaryInput.value = u.monthlySalary > 0 ? String(u.monthlySalary) : '';
+      const shiftStartInput = document.getElementById('user-form-shift-start');
+      if (shiftStartInput) shiftStartInput.value = u.shiftStart || '';
+      const shiftHoursInput = document.getElementById('user-form-shift-hours');
+      if (shiftHoursInput) shiftHoursInput.value = u.shiftHours > 0 ? String(u.shiftHours) : '8';
       document.getElementById('user-form-phone').value = u.phone || '';
       document.getElementById('user-form-email').value = u.email || '';
 
@@ -7210,6 +7358,8 @@
       const active = document.getElementById('user-form-active').value !== 'false';
       const jobTitle = document.getElementById('user-form-job-title').value.trim();
       const monthlySalary = Math.max(0, Number(document.getElementById('user-form-salary')?.value) || 0);
+      const shiftStart = (document.getElementById('user-form-shift-start')?.value || '').trim();
+      const shiftHours = Math.max(0, Number(document.getElementById('user-form-shift-hours')?.value) || 8);
       const phone = normalizePhone(document.getElementById('user-form-phone').value);
       const email = document.getElementById('user-form-email').value.trim().toLowerCase();
       const password = document.getElementById('user-form-password').value;
@@ -7255,6 +7405,8 @@
         existing.active = active;
         existing.jobTitle = jobTitle;
         existing.monthlySalary = monthlySalary;
+        existing.shiftStart = shiftStart;
+        existing.shiftHours = shiftHours;
         existing.phone = phone;
         existing.email = email;
         existing.avatar = avatar;
@@ -7283,6 +7435,8 @@
           role,
           jobTitle,
           monthlySalary,
+          shiftStart,
+          shiftHours,
           phone,
           email,
           passwordHash,
@@ -7357,6 +7511,74 @@
       return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
+    function toggleHrGraceMinutesInput() {
+      const cb = document.getElementById('hr-set-grace-enabled');
+      const minsEl = document.getElementById('hr-set-grace-mins');
+      if (cb && minsEl) {
+        minsEl.disabled = !cb.checked;
+      }
+    }
+
+    function saveHrSettings(event) {
+      if (event) event.preventDefault();
+      const nextSettings = normalizeHrSettings({
+        workingDaysPerMonth: document.getElementById('hr-set-working-days')?.value,
+        enableGracePeriod: Boolean(document.getElementById('hr-set-grace-enabled')?.checked),
+        graceMinutes: document.getElementById('hr-set-grace-mins')?.value,
+        latePenaltyMultiplier: document.getElementById('hr-set-late-mult')?.value,
+        overtimeMultiplier: document.getElementById('hr-set-ot-mult')?.value,
+        minOvertimeMinutes: document.getElementById('hr-set-min-ot')?.value
+      });
+      state.hrSettings = nextSettings;
+      logAudit(
+        'تعديل إعدادات الرواتب',
+        `أيام العمل: ${nextSettings.workingDaysPerMonth} | سماح التأخير: ${nextSettings.enableGracePeriod ? nextSettings.graceMinutes + ' د' : 'معطل'} | معامل التأخير: ${nextSettings.latePenaltyMultiplier} | معامل الإضافي: ${nextSettings.overtimeMultiplier} (أدنى ${nextSettings.minOvertimeMinutes} د)`
+      );
+      saveState();
+      renderStaffHR();
+      showToast('تم حفظ إعدادات الرواتب والتأخير والإضافي بنجاح');
+    }
+
+    function calculateAttendanceMetrics(user, checkInAt, checkOutAt) {
+      const hr = normalizeHrSettings(state.hrSettings);
+      let lateMinutes = 0;
+      const shiftStartStr = user && user.shiftStart ? String(user.shiftStart).trim() : '';
+      const timeMatch = shiftStartStr.match(/^(\d{1,2}):(\d{2})$/);
+      if (timeMatch && checkInAt) {
+        const hh = Number(timeMatch[1]);
+        const mm = Number(timeMatch[2]);
+        if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+          const inDate = new Date(checkInAt);
+          const expectedStart = new Date(
+            inDate.getFullYear(),
+            inDate.getMonth(),
+            inDate.getDate(),
+            hh,
+            mm,
+            0,
+            0
+          ).getTime();
+          const rawLateMins = Math.round((checkInAt - expectedStart) / 60000);
+          if (rawLateMins > 0) {
+            lateMinutes = (hr.enableGracePeriod && rawLateMins <= hr.graceMinutes) ? 0 : rawLateMins;
+          }
+        }
+      }
+
+      let durationMinutes = 0;
+      let overtimeMinutes = 0;
+      if (checkOutAt && checkInAt && checkOutAt >= checkInAt) {
+        durationMinutes = Math.max(0, Math.round((checkOutAt - checkInAt) / 60000));
+        const shiftHours = Number(user && user.shiftHours) || 0;
+        if (shiftHours > 0) {
+          const rawOt = Math.max(0, durationMinutes - Math.round(shiftHours * 60));
+          overtimeMinutes = rawOt >= hr.minOvertimeMinutes ? rawOt : 0;
+        }
+      }
+
+      return { lateMinutes, durationMinutes, overtimeMinutes };
+    }
+
     function staffCheckIn(userId) {
       const u = state.users.find(x => String(x.id) === String(userId));
       if (!u) return;
@@ -7367,6 +7589,7 @@
         return;
       }
       const now = Date.now();
+      const metrics = calculateAttendanceMetrics(u, now, null);
       const rec = normalizeAttendanceRecord({
         id: 'att_' + now + '_' + Math.random().toString(36).slice(2, 6),
         userId: u.id,
@@ -7375,13 +7598,22 @@
         checkInAt: now,
         checkOutAt: null,
         durationMinutes: 0,
+        lateMinutes: metrics.lateMinutes,
+        overtimeMinutes: 0,
         note: ''
       });
       state.attendanceLogs.unshift(rec);
-      logAudit('تسجيل حضور', `تسجيل حضور ${u.name} الساعة ${formatTimeHHMM(now)}`);
+      logAudit(
+        'تسجيل حضور',
+        `تسجيل حضور ${u.name} الساعة ${formatTimeHHMM(now)}${metrics.lateMinutes > 0 ? ` (تأخير ${metrics.lateMinutes} دقيقة)` : ''}`
+      );
       saveState();
       renderStaffHR();
-      showToast(`تم تسجيل حضور ${u.name}`);
+      if (metrics.lateMinutes > 0) {
+        showToast(`تم تسجيل حضور ${u.name} — تأخير ${metrics.lateMinutes} دقيقة`, 'info');
+      } else {
+        showToast(`تم تسجيل حضور ${u.name}`);
+      }
     }
 
     function staffCheckOut(userId) {
@@ -7393,13 +7625,85 @@
         return;
       }
       const now = Date.now();
+      const metrics = calculateAttendanceMetrics(u, openLog.checkInAt, now);
       openLog.checkOutAt = now;
-      openLog.durationMinutes = Math.max(0, Math.round((now - openLog.checkInAt) / 60000));
+      openLog.durationMinutes = metrics.durationMinutes;
+      openLog.overtimeMinutes = metrics.overtimeMinutes;
       const hrs = (openLog.durationMinutes / 60).toFixed(1);
-      logAudit('تسجيل انصراف', `تسجيل انصراف ${u.name} الساعة ${formatTimeHHMM(now)} (مدة ${hrs} ساعة)`);
+      logAudit(
+        'تسجيل انصراف',
+        `تسجيل انصراف ${u.name} الساعة ${formatTimeHHMM(now)} (مدة ${hrs} ساعة${metrics.overtimeMinutes > 0 ? ` | إضافي ${metrics.overtimeMinutes} دقيقة` : ''})`
+      );
       saveState();
       renderStaffHR();
-      showToast(`تم تسجيل انصراف ${u.name} (${hrs} ساعة)`);
+      showToast(`تم تسجيل انصراف ${u.name} (${hrs} ساعة${metrics.overtimeMinutes > 0 ? ` • إضافي ${metrics.overtimeMinutes} د` : ''})`);
+    }
+
+    function editAttendanceCheckOut(logId) {
+      if (!Array.isArray(state.attendanceLogs)) return;
+      const log = state.attendanceLogs.find(a => a.id === logId);
+      if (!log) return;
+      const defaultVal = log.checkOutAt ? formatTimeHHMM(log.checkOutAt) : formatTimeHHMM(Date.now());
+      const input = window.prompt(
+        `أدخل وقت الانصراف للعامل "${log.userName}" بتاريخ ${log.dateStr} بصيغة HH:MM (مثال: 17:30):`,
+        defaultVal
+      );
+      if (input === null) return;
+      const cleaned = normalizeDigits(input).trim();
+      const match = cleaned.match(/^(\d{1,2}):(\d{2})$/);
+      if (!match) {
+        showToast('صيغة الوقت غير صحيحة، استخدم HH:MM مثل 17:30', 'error');
+        return;
+      }
+      const hh = Number(match[1]);
+      const mm = Number(match[2]);
+      if (hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+        showToast('الوقت المدخل غير صالح (الساعة 0-23 والدقيقة 0-59)', 'error');
+        return;
+      }
+      const inDate = new Date(log.checkInAt);
+      let newCheckOutAt = new Date(
+        inDate.getFullYear(),
+        inDate.getMonth(),
+        inDate.getDate(),
+        hh,
+        mm,
+        0,
+        0
+      ).getTime();
+      if (newCheckOutAt < log.checkInAt) {
+        newCheckOutAt += 24 * 60 * 60 * 1000;
+      }
+      const user = state.users.find(u => String(u.id) === String(log.userId));
+      const metrics = calculateAttendanceMetrics(user, log.checkInAt, newCheckOutAt);
+      log.checkOutAt = newCheckOutAt;
+      log.durationMinutes = metrics.durationMinutes;
+      log.overtimeMinutes = metrics.overtimeMinutes;
+      const hrs = (log.durationMinutes / 60).toFixed(1);
+      logAudit(
+        'تعديل وقت انصراف',
+        `تعديل انصراف ${log.userName} (${log.dateStr}) إلى ${formatTimeHHMM(newCheckOutAt)} — مدة ${hrs} ساعة${log.overtimeMinutes > 0 ? ` | إضافي ${log.overtimeMinutes} د` : ''}`
+      );
+      saveState();
+      renderStaffHR();
+      showToast(`تم تحديث وقت انصراف ${log.userName} إلى ${formatTimeHHMM(newCheckOutAt)}`);
+    }
+
+    function deleteAttendanceLog(logId) {
+      if (!Array.isArray(state.attendanceLogs)) return;
+      const log = state.attendanceLogs.find(a => a.id === logId);
+      if (!log) return;
+      showConfirm(
+        'حذف سجل حضور',
+        `هل أنت متأكد من حذف سجل حضور "${log.userName}" بتاريخ ${log.dateStr}؟`,
+        () => {
+          state.attendanceLogs = state.attendanceLogs.filter(a => a.id !== logId);
+          logAudit('حذف سجل حضور', `حذف سجل حضور ${log.userName} بتاريخ ${log.dateStr}`);
+          saveState();
+          renderStaffHR();
+          showToast('تم حذف سجل الحضور');
+        }
+      );
     }
 
     function addStaffTransaction(event) {
@@ -7478,26 +7782,166 @@
       );
     }
 
+    function computeUserMonthlyPayroll(user, monthStr) {
+      const hr = normalizeHrSettings(state.hrSettings);
+      const month = (monthStr || getCurrentMonthInputValue()).trim();
+      const baseSalary = Math.max(0, Number(user.monthlySalary) || 0);
+      const shiftHours = Math.max(0, Number(user.shiftHours) || 8);
+      const dailyRate = (baseSalary > 0 && hr.workingDaysPerMonth > 0)
+        ? Number((baseSalary / hr.workingDaysPerMonth).toFixed(2))
+        : 0;
+      const hourlyRate = (baseSalary > 0 && shiftHours > 0 && hr.workingDaysPerMonth > 0)
+        ? (baseSalary / (hr.workingDaysPerMonth * shiftHours))
+        : 0;
+
+      const attLogs = Array.isArray(state.attendanceLogs) ? state.attendanceLogs : [];
+      const userAtt = attLogs.filter(a => String(a.userId) === String(user.id) && (a.dateStr || '').startsWith(month));
+      const daysCount = new Set(userAtt.map(a => a.dateStr)).size;
+      const totalHours = Number((userAtt.reduce((s, a) => s + (Number(a.durationMinutes) || 0), 0) / 60).toFixed(2));
+      const totalLateMins = userAtt.reduce((s, a) => s + (Number(a.lateMinutes) || 0), 0);
+      const totalOvertimeMins = userAtt.reduce((s, a) => s + (Number(a.overtimeMinutes) || 0), 0);
+
+      const staffTxs = Array.isArray(state.staffTransactions) ? state.staffTransactions : [];
+      const userTxs = staffTxs.filter(t => String(t.userId) === String(user.id) && (t.dateStr || '').startsWith(month));
+      const advances = userTxs.filter(t => t.type === 'advance').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const deductions = userTxs.filter(t => t.type === 'deduction').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const bonuses = userTxs.filter(t => t.type === 'bonus').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+      const lateDeduction = Number(((totalLateMins / 60) * hourlyRate * hr.latePenaltyMultiplier).toFixed(2));
+      const overtimeBonus = Number(((totalOvertimeMins / 60) * hourlyRate * hr.overtimeMultiplier).toFixed(2));
+      const netPayable = Number((baseSalary - advances - deductions - lateDeduction + bonuses + overtimeBonus).toFixed(2));
+
+      const fixedExpenses = Array.isArray(state.fixedExpenses) ? state.fixedExpenses : [];
+      const isPaid = fixedExpenses.some(e => {
+        if (e.category !== 'رواتب') return false;
+        if (e.hrPayrollUserId !== undefined && e.hrPayrollUserId !== null && e.hrPayrollMonth) {
+          return String(e.hrPayrollUserId) === String(user.id) && String(e.hrPayrollMonth) === month;
+        }
+        const title = String(e.title || '');
+        return title.includes(user.name) && title.includes(month);
+      });
+
+      return {
+        baseSalary,
+        dailyRate,
+        hourlyRate,
+        daysCount,
+        totalHours,
+        totalLateMins,
+        totalOvertimeMins,
+        advances,
+        deductions,
+        bonuses,
+        lateDeduction,
+        overtimeBonus,
+        netPayable,
+        isPaid
+      };
+    }
+
+    function deductAbsenceDay(userId, monthStr) {
+      const user = state.users.find(x => String(x.id) === String(userId));
+      if (!user) return;
+      const month = (monthStr || getCurrentMonthInputValue()).trim();
+      const payroll = computeUserMonthlyPayroll(user, month);
+      if (payroll.dailyRate <= 0) {
+        showToast('يرجى تحديد الراتب الشهري للعامل أولاً لحساب قيمة اليومية', 'error');
+        return;
+      }
+      showConfirm(
+        'خصم غياب يوم',
+        `هل تريد تسجيل خصم غياب يوم واحد للعامل "${user.name}" بقيمة ${formatEGP(payroll.dailyRate)}؟`,
+        () => {
+          if (!Array.isArray(state.staffTransactions)) state.staffTransactions = [];
+          const rec = normalizeStaffTransactionRecord({
+            id: 'hrtx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            timestamp: Date.now(),
+            dateStr: getTodayDateInputValue(),
+            userId: user.id,
+            userName: user.name,
+            type: 'deduction',
+            amount: payroll.dailyRate,
+            user: state.currentUser ? state.currentUser.name : 'الإدارة',
+            note: 'خصم غياب يوم (' + month + ')'
+          });
+          state.staffTransactions.unshift(rec);
+          logAudit('خصم غياب يوم', `خصم غياب يوم لـ ${user.name} عن ${month} بقيمة ${formatEGP(payroll.dailyRate)}`);
+          saveState();
+          renderStaffHR();
+          showToast(`تم تسجيل خصم غياب يوم لـ ${user.name} (${formatEGP(payroll.dailyRate)})`);
+        }
+      );
+    }
+
+    function printSalaryReceipt(userId, monthStr) {
+      const user = state.users.find(x => String(x.id) === String(userId));
+      if (!user) return;
+      const month = (monthStr || getCurrentMonthInputValue()).trim();
+      const p = computeUserMonthlyPayroll(user, month);
+      const s = state.settings || DEFAULT_SETTINGS;
+
+      const html = `
+        <div class="text-center pb-2.5 border-b-2 border-dashed border-slate-800 mb-2.5">
+          <div class="text-base font-black text-slate-900">${escapeHtml(s.cafeName || 'كافيه الأصالة')}</div>
+          ${s.address ? `<div class="text-[10px] font-bold text-slate-600">${escapeHtml(s.address)}</div>` : ''}
+          ${s.phone ? `<div class="text-[10px] font-mono font-bold text-slate-600" dir="ltr">${escapeHtml(s.phone)}</div>` : ''}
+          <div class="mt-2 inline-block px-2.5 py-0.5 rounded bg-slate-900 text-white text-[11px] font-black">إيصال قبض راتب</div>
+        </div>
+
+        <div class="space-y-1 text-[11px] font-bold pb-2.5 border-b border-dashed border-slate-400 mb-2.5">
+          <div class="flex justify-between"><span>الشهر:</span><span class="font-mono">${escapeHtml(month)}</span></div>
+          <div class="flex justify-between"><span>اسم العامل:</span><span>${escapeHtml(user.name)}</span></div>
+          ${user.jobTitle ? `<div class="flex justify-between"><span>المسمى الوظيفي:</span><span>${escapeHtml(user.jobTitle)}</span></div>` : ''}
+          <div class="flex justify-between"><span>الحضور:</span><span>${p.daysCount} يوم (${p.totalHours.toFixed(1)} ساعة)</span></div>
+        </div>
+
+        <div class="space-y-1 text-[11px] font-bold pb-2.5 border-b-2 border-dashed border-slate-800 mb-2.5">
+          <div class="flex justify-between"><span>الراتب الأساسي:</span><span>${formatEGP(p.baseSalary)}</span></div>
+          <div class="flex justify-between text-emerald-800"><span>بدل الإضافي (${p.totalOvertimeMins} د):</span><span>+ ${formatEGP(p.overtimeBonus)}</span></div>
+          <div class="flex justify-between text-emerald-800"><span>المكافآت:</span><span>+ ${formatEGP(p.bonuses)}</span></div>
+          <div class="flex justify-between text-rose-800"><span>السلف:</span><span>- ${formatEGP(p.advances)}</span></div>
+          <div class="flex justify-between text-rose-800"><span>الخصومات:</span><span>- ${formatEGP(p.deductions)}</span></div>
+          <div class="flex justify-between text-rose-800"><span>خصم التأخير (${p.totalLateMins} د):</span><span>- ${formatEGP(p.lateDeduction)}</span></div>
+        </div>
+
+        <div class="space-y-1.5 text-[11px] font-bold mb-3">
+          <div class="flex justify-between text-sm font-black"><span>صافي المقبوض:</span><span>${formatEGP(p.netPayable)}</span></div>
+          <div class="flex justify-between text-[10px]"><span>حالة الصرف:</span><span>${p.isPaid ? 'تم الصرف ✓' : 'لم يتم الصرف بعد'}</span></div>
+          <div class="flex justify-between text-[10px] text-slate-600"><span>تاريخ الطباعة:</span><span dir="ltr">${escapeHtml(formatDateTime(Date.now()))}</span></div>
+        </div>
+
+        <div class="mt-5 pt-3 border-t border-dashed border-slate-400 text-[11px] font-bold text-center space-y-2">
+          <p>توقيع المستلم: ............................</p>
+          ${s.receiptFooter ? `<p class="text-[10px] text-slate-500 pt-1">${escapeHtml(s.receiptFooter)}</p>` : ''}
+        </div>
+      `;
+
+      const titleEl = document.getElementById('receipt-modal-title');
+      if (titleEl) titleEl.textContent = 'إيصال قبض راتب (80mm)';
+      const printArea = document.getElementById('print-area');
+      if (printArea) printArea.innerHTML = html;
+      openModal('modal-receipt');
+    }
+
     function payoutStaffSalary(userId, monthStr) {
       const user = state.users.find(x => String(x.id) === String(userId));
       if (!user) return;
       const month = (monthStr || getCurrentMonthInputValue()).trim();
-      const userTxs = (Array.isArray(state.staffTransactions) ? state.staffTransactions : [])
-        .filter(t => String(t.userId) === String(user.id) && (t.dateStr || '').startsWith(month));
-      const advances = userTxs.filter(t => t.type === 'advance').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-      const deductions = userTxs.filter(t => t.type === 'deduction').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-      const bonuses = userTxs.filter(t => t.type === 'bonus').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-      const baseSalary = Math.max(0, Number(user.monthlySalary) || 0);
-      const netPayable = baseSalary - advances - deductions + bonuses;
+      const p = computeUserMonthlyPayroll(user, month);
 
-      if (netPayable <= 0) {
+      if (p.isPaid) {
+        showToast(`تم صرف راتب ${user.name} عن شهر ${month} بالفعل`, 'info');
+        return;
+      }
+
+      if (p.netPayable <= 0) {
         showToast('لا يوجد صافي مستحق أكبر من 0 لصرفه لهذا الشهر', 'error');
         return;
       }
 
       showConfirm(
         'تأكيد صرف الراتب',
-        `هل تريد صرف راتب "${user.name}" عن شهر ${month} بقيمة ${formatEGP(netPayable)} وترحيله تلقائياً إلى المصروفات الثابتة (تصنيف: رواتب)؟`,
+        `هل تريد صرف راتب "${user.name}" عن شهر ${month} بقيمة ${formatEGP(p.netPayable)} وترحيله تلقائياً إلى المصروفات الثابتة (تصنيف: رواتب)؟`,
         () => {
           if (!Array.isArray(state.fixedExpenses)) state.fixedExpenses = [];
           const expRec = normalizeFixedExpenseRecord({
@@ -7506,16 +7950,18 @@
             dateStr: getTodayDateInputValue(),
             category: 'رواتب',
             title: `راتب ${user.name} (${month})`,
-            amount: netPayable,
+            amount: p.netPayable,
             paymentMethod: 'خزنة الإدارة',
             user: state.currentUser ? state.currentUser.name : 'الإدارة',
-            note: `أساسي ${formatEGP(baseSalary)} | سلف ${formatEGP(advances)} | خصومات ${formatEGP(deductions)} | مكافآت ${formatEGP(bonuses)}`
+            note: `أساسي ${formatEGP(p.baseSalary)} | إضافي ${formatEGP(p.overtimeBonus)} | مكافآت ${formatEGP(p.bonuses)} | سلف ${formatEGP(p.advances)} | خصومات ${formatEGP(p.deductions)} | تأخير ${formatEGP(p.lateDeduction)}`,
+            hrPayrollUserId: user.id,
+            hrPayrollMonth: month
           });
           state.fixedExpenses.unshift(expRec);
-          logAudit('صرف راتب', `صرف راتب ${user.name} عن ${month} بقيمة ${formatEGP(netPayable)} (مُرحّل للمصروفات الثابتة)`);
+          logAudit('صرف راتب', `صرف راتب ${user.name} عن ${month} بقيمة ${formatEGP(p.netPayable)} (مُرحّل للمصروفات الثابتة)`);
           saveState();
           renderStaffHR();
-          showToast(`تم صرف راتب ${user.name} (${formatEGP(netPayable)}) وتسجيله في المصروفات الثابتة`);
+          showToast(`تم صرف راتب ${user.name} (${formatEGP(p.netPayable)}) وتسجيله في المصروفات الثابتة`);
         }
       );
     }
@@ -7527,6 +7973,24 @@
 
       const txDateEl = document.getElementById('hr-tx-date');
       if (txDateEl && !txDateEl.value) txDateEl.value = getTodayDateInputValue();
+
+      // Populate HR policy settings card
+      const hr = normalizeHrSettings(state.hrSettings);
+      const wdEl = document.getElementById('hr-set-working-days');
+      const geEl = document.getElementById('hr-set-grace-enabled');
+      const gmEl = document.getElementById('hr-set-grace-mins');
+      const lmEl = document.getElementById('hr-set-late-mult');
+      const omEl = document.getElementById('hr-set-ot-mult');
+      const moEl = document.getElementById('hr-set-min-ot');
+      if (wdEl) wdEl.value = String(hr.workingDaysPerMonth);
+      if (geEl) geEl.checked = Boolean(hr.enableGracePeriod);
+      if (gmEl) {
+        gmEl.value = String(hr.graceMinutes);
+        gmEl.disabled = !hr.enableGracePeriod;
+      }
+      if (lmEl) lmEl.value = String(hr.latePenaltyMultiplier);
+      if (omEl) omEl.value = String(hr.overtimeMultiplier);
+      if (moEl) moEl.value = String(hr.minOvertimeMinutes);
 
       const activeUsers = state.users.filter(u => u.active !== false);
       const attLogs = Array.isArray(state.attendanceLogs) ? state.attendanceLogs : [];
@@ -7564,6 +8028,7 @@
                 <div class="min-w-0 space-y-1">
                   <p class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(u.name)}</p>
                   ${u.jobTitle ? `<p class="text-[11px] font-bold text-slate-500 truncate">${escapeHtml(u.jobTitle)}</p>` : ''}
+                  ${u.shiftStart ? `<p class="text-[10px] font-extrabold text-indigo-700">🕒 ${escapeHtml(u.shiftStart)} (${u.shiftHours || 8} س)</p>` : ''}
                   <div>${statusHtml}</div>
                 </div>
                 <div class="shrink-0">${actionBtn}</div>
@@ -7573,6 +8038,41 @@
       }
       const attBadge = document.getElementById('hr-attendance-summary-badge');
       if (attBadge) attBadge.textContent = `${presentCount} حاضر الآن من ${activeUsers.length}`;
+
+      // Section A2: Monthly Attendance Log table
+      const monthAttLogs = attLogs
+        .filter(a => (a.dateStr || '').startsWith(monthStr))
+        .sort((a, b) => (Number(b.checkInAt) || 0) - (Number(a.checkInAt) || 0));
+      const attLogBadge = document.getElementById('hr-att-log-badge');
+      if (attLogBadge) attLogBadge.textContent = `${monthAttLogs.length} سجل في ${monthStr}`;
+
+      const attLogTbody = document.getElementById('hr-att-log-tbody');
+      if (attLogTbody) {
+        attLogTbody.innerHTML = !monthAttLogs.length
+          ? `<tr><td colspan="8" class="py-8 text-center text-slate-400 font-bold">لا توجد سجلات حضور وانصراف في هذا الشهر</td></tr>`
+          : monthAttLogs.map(log => {
+            const hrsText = log.checkOutAt ? `${((Number(log.durationMinutes) || 0) / 60).toFixed(1)} س` : '—';
+            const lateMins = Number(log.lateMinutes) || 0;
+            const otMins = Number(log.overtimeMinutes) || 0;
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-3 text-xs font-bold text-slate-600 whitespace-nowrap">${escapeHtml(log.dateStr || '')}</td>
+                <td class="py-2.5 px-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(log.userName)}</td>
+                <td class="py-2.5 px-3 text-xs font-mono font-bold text-slate-700 whitespace-nowrap">${formatTimeHHMM(log.checkInAt)}</td>
+                <td class="py-2.5 px-3 text-xs font-mono font-bold ${log.checkOutAt ? 'text-slate-700' : 'text-emerald-700'} whitespace-nowrap">${log.checkOutAt ? formatTimeHHMM(log.checkOutAt) : 'حاضر الآن'}</td>
+                <td class="py-2.5 px-3 text-xs font-bold text-slate-700 whitespace-nowrap">${hrsText}</td>
+                <td class="py-2.5 px-3 text-xs font-extrabold whitespace-nowrap ${lateMins > 0 ? 'text-rose-600' : 'text-slate-400'}">${lateMins > 0 ? `${lateMins} د` : '—'}</td>
+                <td class="py-2.5 px-3 text-xs font-extrabold whitespace-nowrap ${otMins > 0 ? 'text-emerald-600' : 'text-slate-400'}">${otMins > 0 ? `${otMins} د` : '—'}</td>
+                <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" onclick="editAttendanceCheckOut('${escapeHtml(log.id)}')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">✏️ تعديل</button>
+                    <button type="button" onclick="deleteAttendanceLog('${escapeHtml(log.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition" title="حذف السجل">🗑️</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+      }
 
       // Section B: Staff Advances, Deductions & Bonuses table
       const monthTxs = staffTxs
@@ -7613,41 +8113,44 @@
       const payrollTbody = document.getElementById('hr-payroll-tbody');
       if (payrollTbody) {
         payrollTbody.innerHTML = !activeUsers.length
-          ? `<tr><td colspan="8" class="py-8 text-center text-slate-400 font-bold">لا يوجد عمال نشطون</td></tr>`
+          ? `<tr><td colspan="10" class="py-8 text-center text-slate-400 font-bold">لا يوجد عمال نشطون</td></tr>`
           : activeUsers.map(u => {
-            const userAtt = attLogs.filter(a => String(a.userId) === String(u.id) && (a.dateStr || '').startsWith(monthStr));
-            const attDays = new Set(userAtt.map(a => a.dateStr)).size;
-            const attHours = userAtt.reduce((s, a) => s + (Number(a.durationMinutes) || 0), 0) / 60;
+            const p = computeUserMonthlyPayroll(u, monthStr);
+            if (p.netPayable > 0) totalPayrollNet += p.netPayable;
 
-            const userTxs = monthTxs.filter(t => String(t.userId) === String(u.id));
-            const advances = userTxs.filter(t => t.type === 'advance').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-            const deductions = userTxs.filter(t => t.type === 'deduction').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-            const bonuses = userTxs.filter(t => t.type === 'bonus').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-
-            const baseSalary = Math.max(0, Number(u.monthlySalary) || 0);
-            const netPayable = baseSalary - advances - deductions + bonuses;
-            if (netPayable > 0) totalPayrollNet += netPayable;
-
-            const alreadyPaid = (Array.isArray(state.fixedExpenses) ? state.fixedExpenses : [])
-              .some(e => e.category === 'رواتب' && e.title === `راتب ${u.name} (${monthStr})`);
+            const payoutBtnHtml = p.isPaid
+              ? `<button type="button" disabled class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-not-allowed">✅ تم الصرف</button>`
+              : `<button type="button" onclick="payoutStaffSalary(${u.id}, '${escapeHtml(monthStr)}')" ${p.netPayable <= 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition ${p.netPayable <= 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'}">💸 صرف الراتب</button>`;
 
             return `
               <tr class="hover:bg-slate-50">
                 <td class="py-3 px-3">
-                  <div class="font-extrabold text-slate-900">${escapeHtml(u.name)}</div>
+                  <div class="font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(u.name)}</div>
                   ${u.jobTitle ? `<div class="text-[11px] font-semibold text-slate-400">${escapeHtml(u.jobTitle)}</div>` : ''}
+                  ${p.dailyRate > 0 ? `<div class="text-[10px] font-bold text-slate-500">اليومية: ${formatEGP(p.dailyRate)}</div>` : ''}
                 </td>
-                <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">${formatEGP(baseSalary)}</td>
-                <td class="py-3 px-3 text-xs font-bold text-slate-600 whitespace-nowrap">${attDays} يوم • ${attHours.toFixed(1)} س</td>
-                <td class="py-3 px-3 font-bold text-amber-700 whitespace-nowrap">${formatEGP(advances)}</td>
-                <td class="py-3 px-3 font-bold text-rose-600 whitespace-nowrap">${formatEGP(deductions)}</td>
-                <td class="py-3 px-3 font-bold text-emerald-600 whitespace-nowrap">${formatEGP(bonuses)}</td>
-                <td class="py-3 px-3 font-black ${netPayable < 0 ? 'text-rose-700' : 'text-slate-950'} whitespace-nowrap">
-                  ${formatEGP(netPayable)}
-                  ${alreadyPaid ? `<span class="block text-[10px] font-extrabold text-emerald-700">✓ تم الصرف</span>` : ''}
+                <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">${formatEGP(p.baseSalary)}</td>
+                <td class="py-3 px-3 text-xs font-bold text-slate-600 whitespace-nowrap">${p.daysCount} يوم • ${p.totalHours.toFixed(1)} س</td>
+                <td class="py-3 px-3 whitespace-nowrap">
+                  <div class="font-bold text-rose-600">${formatEGP(p.lateDeduction)}</div>
+                  ${p.totalLateMins > 0 ? `<div class="text-[10px] font-bold text-rose-400">${p.totalLateMins} د</div>` : ''}
                 </td>
-                <td class="py-3 px-3 text-center">
-                  <button type="button" onclick="payoutStaffSalary(${u.id}, '${escapeHtml(monthStr)}')" ${netPayable <= 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${netPayable <= 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'}">💸 صرف الراتب</button>
+                <td class="py-3 px-3 whitespace-nowrap">
+                  <div class="font-bold text-emerald-600">${formatEGP(p.overtimeBonus)}</div>
+                  ${p.totalOvertimeMins > 0 ? `<div class="text-[10px] font-bold text-emerald-500">${p.totalOvertimeMins} د</div>` : ''}
+                </td>
+                <td class="py-3 px-3 font-bold text-amber-700 whitespace-nowrap">${formatEGP(p.advances)}</td>
+                <td class="py-3 px-3 font-bold text-rose-600 whitespace-nowrap">${formatEGP(p.deductions)}</td>
+                <td class="py-3 px-3 font-bold text-emerald-600 whitespace-nowrap">${formatEGP(p.bonuses)}</td>
+                <td class="py-3 px-3 font-black ${p.netPayable < 0 ? 'text-rose-700' : 'text-slate-950'} whitespace-nowrap">
+                  ${formatEGP(p.netPayable)}
+                </td>
+                <td class="py-3 px-3 text-center whitespace-nowrap">
+                  <div class="inline-flex flex-wrap items-center justify-center gap-1.5">
+                    <button type="button" onclick="deductAbsenceDay(${u.id}, '${escapeHtml(monthStr)}')" ${p.dailyRate <= 0 ? 'disabled' : ''} class="px-2 py-1.5 rounded-xl text-xs font-extrabold transition ${p.dailyRate <= 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'}">➖ خصم غياب يوم</button>
+                    <button type="button" onclick="printSalaryReceipt(${u.id}, '${escapeHtml(monthStr)}')" class="px-2 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">🖨️ إيصال</button>
+                    ${payoutBtnHtml}
+                  </div>
                 </td>
               </tr>
             `;
@@ -7720,6 +8223,7 @@
                   </span>
                   ${isCurrentUser ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 text-white">أنت</span>` : ''}
                   ${u.monthlySalary > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">💵 ${formatEGP(u.monthlySalary)} / شهر</span>` : ''}
+                  ${u.shiftStart ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-800 border border-indigo-200">🕒 ${escapeHtml(u.shiftStart)} (${u.shiftHours || 8} س)</span>` : ''}
                 </div>
 
                 ${u.jobTitle ? `<p class="text-xs font-bold text-slate-600">🏷️ ${escapeHtml(u.jobTitle)}</p>` : ''}
