@@ -981,7 +981,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4">
+        <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3 sm:gap-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs font-bold text-slate-500">إجمالي المبيعات</p>
             <p id="rep-total-sales" class="text-lg font-black text-slate-900 mt-1">0 ج.م</p>
@@ -1007,6 +1007,10 @@
             <p class="text-xs font-bold text-slate-500">المصروفات النثرية</p>
             <p id="rep-expenses" class="text-lg font-black text-rose-600 mt-1">0 ج.م</p>
           </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold text-slate-500">المصروفات الثابتة</p>
+            <p id="rep-fixed-expenses" class="text-lg font-black text-orange-600 mt-1">0 ج.م</p>
+          </div>
           <div class="bg-purple-50 p-4 rounded-2xl border border-purple-200 shadow-sm">
             <p class="text-xs font-bold text-purple-800">ضيافة الإدارة</p>
             <p id="rep-comps-cost" class="text-lg font-black text-purple-900 mt-1">0 ج.م</p>
@@ -1019,6 +1023,7 @@
           <button onclick="switchReportSubTab('topitems')" id="subtab-topitems" class="rep-subtab px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🏆 الأكثر مبيعاً</button>
           <button onclick="switchReportSubTab('shifts')" id="subtab-shifts" class="rep-subtab px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">📑 سجل الورديات</button>
           <button onclick="switchReportSubTab('audit')" id="subtab-audit" class="rep-subtab px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🛡️ سجل المراقبة (Audit Log)</button>
+          <button onclick="switchReportSubTab('fixed')" id="subtab-fixed-expenses" class="rep-subtab px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🏢 المصروفات الثابتة</button>
         </div>
 
         <div id="rep-panel-invoices" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
@@ -1076,6 +1081,78 @@
                 </tr>
               </thead>
               <tbody id="rep-audit-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="rep-panel-fixed" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-900">🏢 إدارة المصروفات الثابتة والتشغيلية</h3>
+              <p class="text-xs text-slate-500 font-bold mt-0.5">الإيجار، المرافق، الإنترنت، الصيانة والرواتب — تُخصم من صافي الربح ولا تؤثر على درج الكاشير أو الوردية.</p>
+            </div>
+            <span id="rep-fixed-summary-badge" class="px-3 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-800 text-xs font-extrabold">0 بند • 0 ج.م</span>
+          </div>
+
+          <form id="fixed-expense-form" onsubmit="addFixedExpense(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <div>
+              <label for="fixed-exp-category" class="block text-xs font-bold text-slate-600 mb-1">التصنيف *</label>
+              <select id="fixed-exp-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500">
+                <option value="إيجار">إيجار</option>
+                <option value="كهرباء">كهرباء</option>
+                <option value="مياه">مياه</option>
+                <option value="غاز">غاز</option>
+                <option value="إنترنت">إنترنت</option>
+                <option value="صيانة">صيانة</option>
+                <option value="رواتب">رواتب</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label for="fixed-exp-title" class="block text-xs font-bold text-slate-600 mb-1">البيان *</label>
+              <input type="text" id="fixed-exp-title" required placeholder="مثلاً: إيجار شهر ديسمبر، فاتورة كهرباء" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label for="fixed-exp-amount" class="block text-xs font-bold text-slate-600 mb-1">المبلغ (ج.م) *</label>
+              <input type="number" id="fixed-exp-amount" required min="1" step="0.5" placeholder="المبلغ (ج.م)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label for="fixed-exp-date" class="block text-xs font-bold text-slate-600 mb-1">التاريخ *</label>
+              <input type="date" id="fixed-exp-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label for="fixed-exp-method" class="block text-xs font-bold text-slate-600 mb-1">طريقة الدفع</label>
+              <select id="fixed-exp-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500">
+                <option value="خزنة الإدارة">خزنة الإدارة</option>
+                <option value="تحويل بنكي">تحويل بنكي</option>
+                <option value="إنستا باي">إنستا باي</option>
+                <option value="كاش خارجي">كاش خارجي</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4">
+              <label for="fixed-exp-note" class="block text-xs font-bold text-slate-600 mb-1">ملاحظات (اختياري)</label>
+              <input type="text" id="fixed-exp-note" placeholder="ملاحظة أو رقم إيصال (اختياري)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-2">
+              <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition shadow-sm">➕ تسجيل مصروف ثابت</button>
+            </div>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-3 px-3 font-bold">التاريخ</th>
+                  <th class="py-3 px-3 font-bold">التصنيف</th>
+                  <th class="py-3 px-3 font-bold">البيان</th>
+                  <th class="py-3 px-3 font-bold">طريقة الدفع</th>
+                  <th class="py-3 px-3 font-bold">المبلغ</th>
+                  <th class="py-3 px-3 font-bold">المسؤول</th>
+                  <th class="py-3 px-3 font-bold">ملاحظات</th>
+                  <th class="py-3 px-3 font-bold text-center">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="rep-fixed-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
@@ -2369,6 +2446,11 @@
           </div>
 
           <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-amber-300 bg-slate-50/70 cursor-pointer transition">
+            <input type="checkbox" id="clear-opt-fixed-expenses" class="w-4 h-4 accent-amber-600 rounded shrink-0" />
+            <div class="text-sm font-extrabold text-slate-900">🏢 المصروفات الثابتة</div>
+          </label>
+
+          <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-amber-300 bg-slate-50/70 cursor-pointer transition">
             <input type="checkbox" id="clear-opt-audit" class="w-4 h-4 accent-amber-600 rounded shrink-0" />
             <div class="text-sm font-extrabold text-slate-900">🛡️ سجل المراقبة (Audit Log)</div>
           </label>
@@ -2586,6 +2668,7 @@
       stocktakeHistory: [],
       suppliers: [],
       supplierTransactions: [],
+      fixedExpenses: [],
       orderCounter: 1001,
 
       // UI / Session State
@@ -2726,6 +2809,33 @@
       };
     }
 
+    function normalizeFixedExpenseRecord(e) {
+      if (!e || typeof e !== 'object') return null;
+      let dateStr = String(e.dateStr || '').trim();
+      let timestamp = Number(e.timestamp);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        if (!Number.isFinite(timestamp) || timestamp <= 0) {
+          const [y, m, d] = dateStr.split('-').map(Number);
+          timestamp = new Date(y, m - 1, d, 12, 0, 0, 0).getTime();
+        }
+      } else {
+        if (!Number.isFinite(timestamp) || timestamp <= 0) timestamp = Date.now();
+        const dt = new Date(timestamp);
+        dateStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+      return {
+        id: String(e.id || ('fexp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        timestamp,
+        dateStr,
+        category: String(e.category || 'أخرى').trim(),
+        title: String(e.title || '').trim(),
+        amount: Math.max(0, Number(e.amount) || 0),
+        paymentMethod: String(e.paymentMethod || 'خزنة الإدارة').trim(),
+        user: String(e.user || 'النظام').trim(),
+        note: String(e.note || '').trim()
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2748,6 +2858,7 @@
           state.stocktakeHistory = Array.isArray(parsed.stocktakeHistory) ? parsed.stocktakeHistory : [];
           state.suppliers = Array.isArray(parsed.suppliers) ? parsed.suppliers.map(normalizeSupplierRecord).filter(Boolean) : [];
           state.supplierTransactions = Array.isArray(parsed.supplierTransactions) ? parsed.supplierTransactions.map(normalizeSupplierTransaction).filter(Boolean) : [];
+          state.fixedExpenses = Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses.map(normalizeFixedExpenseRecord).filter(Boolean) : [];
           state.orderCounter = parsed.orderCounter || 1001;
         } else {
           state.users = DEFAULT_USERS.map(normalizeUserRecord);
@@ -2761,6 +2872,7 @@
           state.stocktakeHistory = [];
           state.suppliers = [];
           state.supplierTransactions = [];
+          state.fixedExpenses = [];
         }
       } catch (e) {
         console.error('Load state error:', e);
@@ -2775,6 +2887,7 @@
         state.stocktakeHistory = [];
         state.suppliers = [];
         state.supplierTransactions = [];
+        state.fixedExpenses = [];
       }
       ensureOrderSlot(state.activeTarget);
       updateInventoryLowStockBadge();
@@ -2850,6 +2963,7 @@
         stocktakeHistory: state.stocktakeHistory,
         suppliers: state.suppliers,
         supplierTransactions: state.supplierTransactions,
+        fixedExpenses: state.fixedExpenses,
         orderCounter: state.orderCounter,
         _lastClientId: CLIENT_SESSION_ID
       };
@@ -2874,6 +2988,7 @@
       state.stocktakeHistory = Array.isArray(parsed.stocktakeHistory) ? parsed.stocktakeHistory : [];
       state.suppliers = Array.isArray(parsed.suppliers) ? parsed.suppliers.map(normalizeSupplierRecord).filter(Boolean) : [];
       state.supplierTransactions = Array.isArray(parsed.supplierTransactions) ? parsed.supplierTransactions.map(normalizeSupplierTransaction).filter(Boolean) : [];
+      state.fixedExpenses = Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses.map(normalizeFixedExpenseRecord).filter(Boolean) : [];
       state.orderCounter = parsed.orderCounter || 1001;
       ensureOrderSlot(state.activeTarget);
       updateInventoryLowStockBadge();
@@ -5282,13 +5397,109 @@
     }
 
     // ==================== ADMIN REPORTS & AUDIT LOG ====================
+    function getTodayDateInputValue() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
     function switchReportSubTab(name) {
-      ['invoices', 'topitems', 'shifts', 'audit'].forEach(p => {
-        document.getElementById(`rep-panel-${p}`).classList.add('hidden');
-        document.getElementById(`subtab-${p}`).className = 'rep-subtab px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      const tabBtnIds = {
+        invoices: 'subtab-invoices',
+        topitems: 'subtab-topitems',
+        shifts: 'subtab-shifts',
+        audit: 'subtab-audit',
+        fixed: 'subtab-fixed-expenses'
+      };
+      Object.keys(tabBtnIds).forEach(p => {
+        const panel = document.getElementById(`rep-panel-${p}`);
+        const btn = document.getElementById(tabBtnIds[p]);
+        if (panel) panel.classList.add('hidden');
+        if (btn) btn.className = 'rep-subtab px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
       });
-      document.getElementById(`rep-panel-${name}`).classList.remove('hidden');
-      document.getElementById(`subtab-${name}`).className = 'rep-subtab px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-900 text-white transition';
+      const activePanel = document.getElementById(`rep-panel-${name}`);
+      const activeBtn = document.getElementById(tabBtnIds[name]);
+      if (activePanel) activePanel.classList.remove('hidden');
+      if (activeBtn) activeBtn.className = 'rep-subtab px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-900 text-white transition';
+      if (name === 'fixed') {
+        const dateEl = document.getElementById('fixed-exp-date');
+        if (dateEl && !dateEl.value) dateEl.value = getTodayDateInputValue();
+      }
+    }
+
+    function addFixedExpense(event) {
+      event.preventDefault();
+      const category = (document.getElementById('fixed-exp-category')?.value || 'أخرى').trim();
+      const title = (document.getElementById('fixed-exp-title')?.value || '').trim();
+      const amount = Number(document.getElementById('fixed-exp-amount')?.value);
+      const dateStr = (document.getElementById('fixed-exp-date')?.value || getTodayDateInputValue()).trim();
+      const paymentMethod = (document.getElementById('fixed-exp-method')?.value || 'خزنة الإدارة').trim();
+      const note = (document.getElementById('fixed-exp-note')?.value || '').trim();
+
+      if (!title) {
+        showToast('أدخل بيان المصروف الثابت', 'error');
+        return;
+      }
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً أكبر من 0', 'error');
+        return;
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        showToast('اختر تاريخاً صحيحاً', 'error');
+        return;
+      }
+
+      const todayStr = getTodayDateInputValue();
+      let timestamp;
+      if (dateStr === todayStr) {
+        timestamp = Date.now();
+      } else {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        timestamp = new Date(y, m - 1, d, 12, 0, 0, 0).getTime();
+      }
+
+      const record = normalizeFixedExpenseRecord({
+        id: 'fexp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        timestamp,
+        dateStr,
+        category,
+        title,
+        amount,
+        paymentMethod,
+        user: state.currentUser ? state.currentUser.name : 'الإدارة',
+        note
+      });
+
+      if (!Array.isArray(state.fixedExpenses)) state.fixedExpenses = [];
+      state.fixedExpenses.unshift(record);
+      logAudit('إضافة مصروف ثابت', `${record.category} — ${record.title} (${formatEGP(record.amount)}) [${record.paymentMethod}]`);
+      saveState();
+
+      const titleEl = document.getElementById('fixed-exp-title');
+      const amountEl = document.getElementById('fixed-exp-amount');
+      const noteEl = document.getElementById('fixed-exp-note');
+      if (titleEl) titleEl.value = '';
+      if (amountEl) amountEl.value = '';
+      if (noteEl) noteEl.value = '';
+
+      renderAdminReports();
+      showToast('تم تسجيل المصروف الثابت بنجاح');
+    }
+
+    function deleteFixedExpense(id) {
+      if (!Array.isArray(state.fixedExpenses)) return;
+      const target = state.fixedExpenses.find(e => e.id === id);
+      if (!target) return;
+      showConfirm(
+        'حذف مصروف ثابت',
+        `هل أنت متأكد من حذف المصروف الثابت "${target.title}" بقيمة ${formatEGP(target.amount)}؟`,
+        () => {
+          state.fixedExpenses = state.fixedExpenses.filter(e => e.id !== id);
+          logAudit('حذف مصروف ثابت', `${target.category} — ${target.title} (${formatEGP(target.amount)})`);
+          saveState();
+          renderAdminReports();
+          showToast('تم حذف المصروف الثابت');
+        }
+      );
     }
 
     function setReportFilterPreset(preset) {
@@ -5388,11 +5599,15 @@
       const closedExp = filteredShifts.reduce((s, sh) => s + (Number(sh.totalExpenses) || 0), 0);
       const activeExp = filteredActiveExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const totalExp = closedExp + activeExp;
-      const netProfit = totalSales - paidCOGS - compCOGS - totalExp;
+      const filteredFixedExpenses = (Array.isArray(state.fixedExpenses) ? state.fixedExpenses : [])
+        .filter(e => isWithinReportBounds(e.timestamp, bounds))
+        .sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+      const fixedExpTotal = filteredFixedExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const netProfit = totalSales - paidCOGS - compCOGS - totalExp - fixedExpTotal;
 
       return {
-        filteredOrders, paidOrders, compOrders, filteredShifts, filteredAudit,
-        totalSales, paidCOGS, compCOGS, compOriginalValue, cash, visa, instapay, totalExp, netProfit
+        filteredOrders, paidOrders, compOrders, filteredShifts, filteredAudit, filteredFixedExpenses,
+        totalSales, paidCOGS, compCOGS, compOriginalValue, cash, visa, instapay, totalExp, fixedExpTotal, netProfit
       };
     }
 
@@ -5419,8 +5634,12 @@
       document.getElementById('rep-visa').textContent = formatEGP(data.visa);
       document.getElementById('rep-instapay').textContent = formatEGP(data.instapay);
       document.getElementById('rep-expenses').textContent = formatEGP(data.totalExp);
+      const fixedExpEl = document.getElementById('rep-fixed-expenses');
+      if (fixedExpEl) fixedExpEl.textContent = formatEGP(data.fixedExpTotal);
       document.getElementById('rep-comps-cost').textContent = formatEGP(data.compCOGS);
       document.getElementById('rep-comps-meta').textContent = `${data.compOrders.length} طلب (قيمة ${formatEGP(data.compOriginalValue)})`;
+      const fixedDateInput = document.getElementById('fixed-exp-date');
+      if (fixedDateInput && !fixedDateInput.value) fixedDateInput.value = getTodayDateInputValue();
 
       document.getElementById('rep-invoices-tbody').innerHTML = !data.filteredOrders.length
         ? `<tr><td colspan="8" class="py-8 text-center text-slate-400 font-bold">لا توجد فواتير في هذه الفترة</td></tr>`
@@ -5493,6 +5712,30 @@
             <td class="py-2.5 px-3 text-xs font-medium text-slate-600">${log.details}</td>
           </tr>
         `).join('');
+
+      const fixedBadge = document.getElementById('rep-fixed-summary-badge');
+      if (fixedBadge) {
+        fixedBadge.textContent = `${data.filteredFixedExpenses.length} بند • ${formatEGP(data.fixedExpTotal)}`;
+      }
+      const fixedTbody = document.getElementById('rep-fixed-tbody');
+      if (fixedTbody) {
+        fixedTbody.innerHTML = !data.filteredFixedExpenses.length
+          ? `<tr><td colspan="8" class="py-8 text-center text-slate-400 font-bold">لا توجد مصروفات ثابتة مسجلة في هذه الفترة</td></tr>`
+          : data.filteredFixedExpenses.map(exp => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 text-xs font-bold text-slate-600 whitespace-nowrap">${escapeHtml(exp.dateStr || '')}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-lg bg-orange-50 text-orange-800 border border-orange-200 text-xs font-extrabold">${escapeHtml(exp.category)}</span></td>
+              <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(exp.title)}</td>
+              <td class="py-2.5 px-3 text-xs font-bold text-slate-600">${escapeHtml(exp.paymentMethod)}</td>
+              <td class="py-2.5 px-3 font-black text-orange-700 whitespace-nowrap">${formatEGP(exp.amount)}</td>
+              <td class="py-2.5 px-3 text-xs font-bold text-slate-700">${escapeHtml(exp.user)}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-500">${escapeHtml(exp.note || '—')}</td>
+              <td class="py-2.5 px-3 text-center">
+                <button type="button" onclick="deleteFixedExpense('${escapeHtml(exp.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">🗑️ حذف</button>
+              </td>
+            </tr>
+          `).join('');
+      }
     }
 
     function exportReportsCSV() {
@@ -5785,6 +6028,7 @@
             ['تكلفة البضاعة المباعة', Number(data.paidCOGS) || 0, false],
             [`تكلفة الضيافة (${data.compOrders.length} طلب)`, Number(data.compCOGS) || 0, false],
             ['إجمالي المصروفات', Number(data.totalExp) || 0, false],
+            ['المصروفات الثابتة', Number(data.fixedExpTotal) || 0, false],
             ['صافي الربح', Number(data.netProfit) || 0, true]
           ];
 
@@ -7091,6 +7335,7 @@
       'clear-opt-inv-zero',
       'clear-opt-supplier-tx',
       'clear-opt-suppliers-list',
+      'clear-opt-fixed-expenses',
       'clear-opt-audit'
     ];
 
@@ -7112,9 +7357,10 @@
       const clearInvZero = Boolean(document.getElementById('clear-opt-inv-zero')?.checked);
       const clearSupplierTx = Boolean(document.getElementById('clear-opt-supplier-tx')?.checked);
       const clearSuppliersList = Boolean(document.getElementById('clear-opt-suppliers-list')?.checked);
+      const clearFixedExpenses = Boolean(document.getElementById('clear-opt-fixed-expenses')?.checked);
       const clearAudit = Boolean(document.getElementById('clear-opt-audit')?.checked);
 
-      if (!clearSales && !clearInvLogs && !clearInvZero && !clearSupplierTx && !clearSuppliersList && !clearAudit) {
+      if (!clearSales && !clearInvLogs && !clearInvZero && !clearSupplierTx && !clearSuppliersList && !clearFixedExpenses && !clearAudit) {
         showToast('اختر بنداً واحداً على الأقل للمسح', 'error');
         return;
       }
@@ -7125,6 +7371,7 @@
       if (clearInvZero) selectedLabels.push('تصفير أرصدة الخامات الحالية إلى 0');
       if (clearSupplierTx) selectedLabels.push('معاملات ومديونيات الموردين');
       if (clearSuppliersList) selectedLabels.push('قائمة الموردين المسجلين');
+      if (clearFixedExpenses) selectedLabels.push('المصروفات الثابتة');
       if (clearAudit) selectedLabels.push('سجل المراقبة');
 
       requireAdminApproval('مسح بيانات التجارب المحددة', (adminUser) => {
@@ -7158,6 +7405,9 @@
             if (clearSuppliersList) {
               state.suppliers = [];
               state.supplierTransactions = [];
+            }
+            if (clearFixedExpenses) {
+              state.fixedExpenses = [];
             }
             if (clearAudit) {
               state.auditLog = [];
