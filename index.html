@@ -1160,6 +1160,12 @@
 
       <!-- ==================== TAB 6: WORKERS & USERS MANAGEMENT (ADMIN ONLY) ==================== -->
       <section id="view-users" class="hidden space-y-5">
+        <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+          <button type="button" onclick="switchUsersSubTab('accounts')" id="users-subtab-accounts" class="px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-900 text-white transition">👥 الحسابات والصلاحيات</button>
+          <button type="button" onclick="switchUsersSubTab('hr')" id="users-subtab-hr" class="px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">⏱️ الحضور والسلف والرواتب</button>
+        </div>
+
+        <div id="users-panel-accounts">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- Create / Edit User Form -->
           <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
@@ -1220,6 +1226,11 @@
               </div>
 
               <div>
+                <label for="user-form-salary" class="block text-xs font-bold text-slate-600 mb-1">الراتب الشهري (ج.م)</label>
+                <input type="number" id="user-form-salary" min="0" step="50" placeholder="مثلاً: 4500 (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+              </div>
+
+              <div>
                 <label for="user-form-phone" class="block text-xs font-bold text-slate-600 mb-1">رقم التليفون *</label>
                 <input type="tel" id="user-form-phone" required dir="ltr" placeholder="01012345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-left outline-none focus:border-amber-500" />
               </div>
@@ -1261,6 +1272,110 @@
               </button>
             </div>
             <div id="users-manage-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+        </div>
+
+        <div id="users-panel-hr" class="hidden space-y-5">
+          <!-- Month Filter Bar -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">⏱️ الحضور والسلف والرواتب</h2>
+              <p class="text-xs font-semibold text-slate-500 mt-0.5">متابعة حضور العمال اليومي، السلف والخصومات والمكافآت، وصرف الرواتب الشهرية إلى المصروفات الثابتة.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="hr-month-filter" class="text-xs font-extrabold text-slate-600">الشهر:</label>
+              <input type="month" id="hr-month-filter" onchange="renderStaffHR()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-extrabold text-slate-800 bg-white outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <!-- Section A: Daily Attendance -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-slate-900">⏱️ الحضور والانصراف اليومي</h3>
+              <span id="hr-attendance-summary-badge" class="px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold">0 حاضر الآن</span>
+            </div>
+            <div id="hr-attendance-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Section B: Staff Advances, Deductions & Bonuses -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-slate-900">💸 السلف والخصومات والمكافآت</h3>
+              <span id="hr-tx-summary-badge" class="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold">0 حركة</span>
+            </div>
+
+            <form id="hr-tx-form" onsubmit="addStaffTransaction(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+              <div>
+                <label for="hr-tx-user" class="block text-xs font-bold text-slate-600 mb-1">العامل *</label>
+                <select id="hr-tx-user" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500"></select>
+              </div>
+              <div>
+                <label for="hr-tx-type" class="block text-xs font-bold text-slate-600 mb-1">النوع *</label>
+                <select id="hr-tx-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500">
+                  <option value="advance">سلفة</option>
+                  <option value="deduction">خصم</option>
+                  <option value="bonus">مكافأة</option>
+                </select>
+              </div>
+              <div>
+                <label for="hr-tx-amount" class="block text-xs font-bold text-slate-600 mb-1">المبلغ (ج.م) *</label>
+                <input type="number" id="hr-tx-amount" min="1" step="0.5" required placeholder="المبلغ (ج.م)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label for="hr-tx-date" class="block text-xs font-bold text-slate-600 mb-1">التاريخ *</label>
+                <input type="date" id="hr-tx-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label for="hr-tx-note" class="block text-xs font-bold text-slate-600 mb-1">ملاحظة (اختياري)</label>
+                <input type="text" id="hr-tx-note" placeholder="سبب السلفة أو الخصم أو المكافأة" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition shadow-sm">➕ تسجيل الحركة</button>
+              </div>
+            </form>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <th class="py-3 px-3 font-bold">التاريخ</th>
+                    <th class="py-3 px-3 font-bold">العامل</th>
+                    <th class="py-3 px-3 font-bold">النوع</th>
+                    <th class="py-3 px-3 font-bold">المبلغ</th>
+                    <th class="py-3 px-3 font-bold">المسؤول</th>
+                    <th class="py-3 px-3 font-bold">ملاحظات</th>
+                    <th class="py-3 px-3 font-bold text-center">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="hr-tx-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Section C: Monthly Payroll Summary -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-slate-900">📑 كشف الرواتب الشهري</h3>
+              <span id="hr-payroll-total-badge" class="px-3 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold">إجمالي المستحق: 0 ج.م</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <th class="py-3 px-3 font-bold">العامل</th>
+                    <th class="py-3 px-3 font-bold">الراتب الأساسي</th>
+                    <th class="py-3 px-3 font-bold">أيام / ساعات الحضور</th>
+                    <th class="py-3 px-3 font-bold">إجمالي السلف</th>
+                    <th class="py-3 px-3 font-bold">الخصومات</th>
+                    <th class="py-3 px-3 font-bold">المكافآت</th>
+                    <th class="py-3 px-3 font-bold">صافي المستحق</th>
+                    <th class="py-3 px-3 font-bold text-center">صرف الراتب</th>
+                  </tr>
+                </thead>
+                <tbody id="hr-payroll-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -2451,6 +2566,11 @@
           </label>
 
           <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-amber-300 bg-slate-50/70 cursor-pointer transition">
+            <input type="checkbox" id="clear-opt-hr" class="w-4 h-4 accent-amber-600 rounded shrink-0" />
+            <div class="text-sm font-extrabold text-slate-900">⏱️ سجلات الحضور والسلف والرواتب</div>
+          </label>
+
+          <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-amber-300 bg-slate-50/70 cursor-pointer transition">
             <input type="checkbox" id="clear-opt-audit" class="w-4 h-4 accent-amber-600 rounded shrink-0" />
             <div class="text-sm font-extrabold text-slate-900">🛡️ سجل المراقبة (Audit Log)</div>
           </label>
@@ -2669,6 +2789,8 @@
       suppliers: [],
       supplierTransactions: [],
       fixedExpenses: [],
+      attendanceLogs: [],
+      staffTransactions: [],
       orderCounter: 1001,
 
       // UI / Session State
@@ -2692,6 +2814,7 @@
       recipeDraft: null,
       modifierRecipeDraft: null,
       activeInventorySubTab: 'stock',
+      activeUsersSubTab: 'accounts',
       pendingSupplierPaymentId: null
     };
 
@@ -2748,6 +2871,7 @@
           pinHash: '',
           avatar: '',
           active: true,
+          monthlySalary: 0,
           createdAt: Date.now(),
           lastLoginAt: null,
           isMain: false
@@ -2771,6 +2895,7 @@
         pinHash: legacyPin,
         avatar: typeof u.avatar === 'string' ? u.avatar : '',
         active: u.active !== false,
+        monthlySalary: Math.max(0, Number(u.monthlySalary) || 0),
         createdAt: Number(u.createdAt) || Date.now(),
         lastLoginAt: u.lastLoginAt ? Number(u.lastLoginAt) : null,
         isMain: Boolean(u.isMain)
@@ -2836,6 +2961,63 @@
       };
     }
 
+    function normalizeAttendanceRecord(a) {
+      if (!a || typeof a !== 'object') return null;
+      const checkInAt = Number(a.checkInAt) || Date.now();
+      const checkOutAt = a.checkOutAt ? Number(a.checkOutAt) : null;
+      let dateStr = String(a.dateStr || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        const dt = new Date(checkInAt);
+        dateStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+      let durationMinutes = Number(a.durationMinutes);
+      if (!Number.isFinite(durationMinutes) || durationMinutes < 0) {
+        durationMinutes = (checkOutAt && checkOutAt >= checkInAt)
+          ? Math.max(0, Math.round((checkOutAt - checkInAt) / 60000))
+          : 0;
+      } else {
+        durationMinutes = Math.round(durationMinutes);
+      }
+      return {
+        id: String(a.id || ('att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        userId: a.userId !== undefined && a.userId !== null ? a.userId : '',
+        userName: String(a.userName || '').trim(),
+        dateStr,
+        checkInAt,
+        checkOutAt,
+        durationMinutes,
+        note: String(a.note || '').trim()
+      };
+    }
+
+    function normalizeStaffTransactionRecord(tx) {
+      if (!tx || typeof tx !== 'object') return null;
+      let dateStr = String(tx.dateStr || '').trim();
+      let timestamp = Number(tx.timestamp);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        if (!Number.isFinite(timestamp) || timestamp <= 0) {
+          const [y, m, d] = dateStr.split('-').map(Number);
+          timestamp = new Date(y, m - 1, d, 12, 0, 0, 0).getTime();
+        }
+      } else {
+        if (!Number.isFinite(timestamp) || timestamp <= 0) timestamp = Date.now();
+        const dt = new Date(timestamp);
+        dateStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+      const type = ['advance', 'deduction', 'bonus'].includes(tx.type) ? tx.type : 'advance';
+      return {
+        id: String(tx.id || ('hrtx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        timestamp,
+        dateStr,
+        userId: tx.userId !== undefined && tx.userId !== null ? tx.userId : '',
+        userName: String(tx.userName || '').trim(),
+        type,
+        amount: Math.max(0, Number(tx.amount) || 0),
+        user: String(tx.user || 'الإدارة').trim(),
+        note: String(tx.note || '').trim()
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2859,6 +3041,8 @@
           state.suppliers = Array.isArray(parsed.suppliers) ? parsed.suppliers.map(normalizeSupplierRecord).filter(Boolean) : [];
           state.supplierTransactions = Array.isArray(parsed.supplierTransactions) ? parsed.supplierTransactions.map(normalizeSupplierTransaction).filter(Boolean) : [];
           state.fixedExpenses = Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses.map(normalizeFixedExpenseRecord).filter(Boolean) : [];
+          state.attendanceLogs = Array.isArray(parsed.attendanceLogs) ? parsed.attendanceLogs.map(normalizeAttendanceRecord).filter(Boolean) : [];
+          state.staffTransactions = Array.isArray(parsed.staffTransactions) ? parsed.staffTransactions.map(normalizeStaffTransactionRecord).filter(Boolean) : [];
           state.orderCounter = parsed.orderCounter || 1001;
         } else {
           state.users = DEFAULT_USERS.map(normalizeUserRecord);
@@ -2873,6 +3057,8 @@
           state.suppliers = [];
           state.supplierTransactions = [];
           state.fixedExpenses = [];
+          state.attendanceLogs = [];
+          state.staffTransactions = [];
         }
       } catch (e) {
         console.error('Load state error:', e);
@@ -2888,6 +3074,8 @@
         state.suppliers = [];
         state.supplierTransactions = [];
         state.fixedExpenses = [];
+        state.attendanceLogs = [];
+        state.staffTransactions = [];
       }
       ensureOrderSlot(state.activeTarget);
       updateInventoryLowStockBadge();
@@ -2964,6 +3152,8 @@
         suppliers: state.suppliers,
         supplierTransactions: state.supplierTransactions,
         fixedExpenses: state.fixedExpenses,
+        attendanceLogs: state.attendanceLogs,
+        staffTransactions: state.staffTransactions,
         orderCounter: state.orderCounter,
         _lastClientId: CLIENT_SESSION_ID
       };
@@ -2989,6 +3179,8 @@
       state.suppliers = Array.isArray(parsed.suppliers) ? parsed.suppliers.map(normalizeSupplierRecord).filter(Boolean) : [];
       state.supplierTransactions = Array.isArray(parsed.supplierTransactions) ? parsed.supplierTransactions.map(normalizeSupplierTransaction).filter(Boolean) : [];
       state.fixedExpenses = Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses.map(normalizeFixedExpenseRecord).filter(Boolean) : [];
+      state.attendanceLogs = Array.isArray(parsed.attendanceLogs) ? parsed.attendanceLogs.map(normalizeAttendanceRecord).filter(Boolean) : [];
+      state.staffTransactions = Array.isArray(parsed.staffTransactions) ? parsed.staffTransactions.map(normalizeStaffTransactionRecord).filter(Boolean) : [];
       state.orderCounter = parsed.orderCounter || 1001;
       ensureOrderSlot(state.activeTarget);
       updateInventoryLowStockBadge();
@@ -6952,6 +7144,8 @@
       document.getElementById('user-form-role').value = 'cashier';
       document.getElementById('user-form-active').value = 'true';
       document.getElementById('user-form-job-title').value = '';
+      const salaryInput = document.getElementById('user-form-salary');
+      if (salaryInput) salaryInput.value = '';
       document.getElementById('user-form-phone').value = '';
       document.getElementById('user-form-email').value = '';
       const passInput = document.getElementById('user-form-password');
@@ -6978,6 +7172,8 @@
       document.getElementById('user-form-role').value = u.role || 'cashier';
       document.getElementById('user-form-active').value = u.active === false ? 'false' : 'true';
       document.getElementById('user-form-job-title').value = u.jobTitle || '';
+      const salaryInput = document.getElementById('user-form-salary');
+      if (salaryInput) salaryInput.value = u.monthlySalary > 0 ? String(u.monthlySalary) : '';
       document.getElementById('user-form-phone').value = u.phone || '';
       document.getElementById('user-form-email').value = u.email || '';
 
@@ -7013,6 +7209,7 @@
       const role = document.getElementById('user-form-role').value === 'admin' ? 'admin' : 'cashier';
       const active = document.getElementById('user-form-active').value !== 'false';
       const jobTitle = document.getElementById('user-form-job-title').value.trim();
+      const monthlySalary = Math.max(0, Number(document.getElementById('user-form-salary')?.value) || 0);
       const phone = normalizePhone(document.getElementById('user-form-phone').value);
       const email = document.getElementById('user-form-email').value.trim().toLowerCase();
       const password = document.getElementById('user-form-password').value;
@@ -7057,6 +7254,7 @@
         existing.role = role;
         existing.active = active;
         existing.jobTitle = jobTitle;
+        existing.monthlySalary = monthlySalary;
         existing.phone = phone;
         existing.email = email;
         existing.avatar = avatar;
@@ -7084,6 +7282,7 @@
           name,
           role,
           jobTitle,
+          monthlySalary,
           phone,
           email,
           passwordHash,
@@ -7143,7 +7342,344 @@
       });
     }
 
+    function switchUsersSubTab(subTab) {
+      state.activeUsersSubTab = subTab === 'hr' ? 'hr' : 'accounts';
+      renderUsersManagement();
+    }
+
+    function getCurrentMonthInputValue() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatTimeHHMM(ts) {
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function staffCheckIn(userId) {
+      const u = state.users.find(x => String(x.id) === String(userId));
+      if (!u) return;
+      if (!Array.isArray(state.attendanceLogs)) state.attendanceLogs = [];
+      const openLog = state.attendanceLogs.find(a => String(a.userId) === String(u.id) && !a.checkOutAt);
+      if (openLog) {
+        showToast(`${u.name} مسجل حضور بالفعل`, 'info');
+        return;
+      }
+      const now = Date.now();
+      const rec = normalizeAttendanceRecord({
+        id: 'att_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        userId: u.id,
+        userName: u.name,
+        dateStr: getTodayDateInputValue(),
+        checkInAt: now,
+        checkOutAt: null,
+        durationMinutes: 0,
+        note: ''
+      });
+      state.attendanceLogs.unshift(rec);
+      logAudit('تسجيل حضور', `تسجيل حضور ${u.name} الساعة ${formatTimeHHMM(now)}`);
+      saveState();
+      renderStaffHR();
+      showToast(`تم تسجيل حضور ${u.name}`);
+    }
+
+    function staffCheckOut(userId) {
+      const u = state.users.find(x => String(x.id) === String(userId));
+      if (!u || !Array.isArray(state.attendanceLogs)) return;
+      const openLog = state.attendanceLogs.find(a => String(a.userId) === String(u.id) && !a.checkOutAt);
+      if (!openLog) {
+        showToast(`${u.name} غير مسجل حضور حالياً`, 'error');
+        return;
+      }
+      const now = Date.now();
+      openLog.checkOutAt = now;
+      openLog.durationMinutes = Math.max(0, Math.round((now - openLog.checkInAt) / 60000));
+      const hrs = (openLog.durationMinutes / 60).toFixed(1);
+      logAudit('تسجيل انصراف', `تسجيل انصراف ${u.name} الساعة ${formatTimeHHMM(now)} (مدة ${hrs} ساعة)`);
+      saveState();
+      renderStaffHR();
+      showToast(`تم تسجيل انصراف ${u.name} (${hrs} ساعة)`);
+    }
+
+    function addStaffTransaction(event) {
+      event.preventDefault();
+      const userIdRaw = document.getElementById('hr-tx-user')?.value;
+      const u = state.users.find(x => String(x.id) === String(userIdRaw));
+      if (!u) {
+        showToast('اختر العامل أولاً', 'error');
+        return;
+      }
+      const type = document.getElementById('hr-tx-type')?.value || 'advance';
+      const amount = Number(document.getElementById('hr-tx-amount')?.value);
+      const dateStr = (document.getElementById('hr-tx-date')?.value || getTodayDateInputValue()).trim();
+      const note = (document.getElementById('hr-tx-note')?.value || '').trim();
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً أكبر من 0', 'error');
+        return;
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        showToast('اختر تاريخاً صحيحاً', 'error');
+        return;
+      }
+
+      const todayStr = getTodayDateInputValue();
+      let timestamp;
+      if (dateStr === todayStr) {
+        timestamp = Date.now();
+      } else {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        timestamp = new Date(y, m - 1, d, 12, 0, 0, 0).getTime();
+      }
+
+      const rec = normalizeStaffTransactionRecord({
+        id: 'hrtx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        timestamp,
+        dateStr,
+        userId: u.id,
+        userName: u.name,
+        type,
+        amount,
+        user: state.currentUser ? state.currentUser.name : 'الإدارة',
+        note
+      });
+
+      if (!Array.isArray(state.staffTransactions)) state.staffTransactions = [];
+      state.staffTransactions.unshift(rec);
+      const typeLabel = type === 'advance' ? 'سلفة' : (type === 'deduction' ? 'خصم' : 'مكافأة');
+      logAudit('حركة رواتب', `${typeLabel} لـ ${u.name} بقيمة ${formatEGP(amount)}${note ? ` (${note})` : ''}`);
+      saveState();
+
+      const amtEl = document.getElementById('hr-tx-amount');
+      const noteEl = document.getElementById('hr-tx-note');
+      if (amtEl) amtEl.value = '';
+      if (noteEl) noteEl.value = '';
+
+      renderStaffHR();
+      showToast(`تم تسجيل ${typeLabel} لـ ${u.name} بنجاح`);
+    }
+
+    function deleteStaffTransaction(id) {
+      if (!Array.isArray(state.staffTransactions)) return;
+      const target = state.staffTransactions.find(t => t.id === id);
+      if (!target) return;
+      const typeLabel = target.type === 'advance' ? 'سلفة' : (target.type === 'deduction' ? 'خصم' : 'مكافأة');
+      showConfirm(
+        'حذف حركة رواتب',
+        `هل أنت متأكد من حذف ${typeLabel} لـ "${target.userName}" بقيمة ${formatEGP(target.amount)}؟`,
+        () => {
+          state.staffTransactions = state.staffTransactions.filter(t => t.id !== id);
+          logAudit('حذف حركة رواتب', `حذف ${typeLabel} لـ ${target.userName} بقيمة ${formatEGP(target.amount)}`);
+          saveState();
+          renderStaffHR();
+          showToast('تم حذف الحركة');
+        }
+      );
+    }
+
+    function payoutStaffSalary(userId, monthStr) {
+      const user = state.users.find(x => String(x.id) === String(userId));
+      if (!user) return;
+      const month = (monthStr || getCurrentMonthInputValue()).trim();
+      const userTxs = (Array.isArray(state.staffTransactions) ? state.staffTransactions : [])
+        .filter(t => String(t.userId) === String(user.id) && (t.dateStr || '').startsWith(month));
+      const advances = userTxs.filter(t => t.type === 'advance').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const deductions = userTxs.filter(t => t.type === 'deduction').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const bonuses = userTxs.filter(t => t.type === 'bonus').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const baseSalary = Math.max(0, Number(user.monthlySalary) || 0);
+      const netPayable = baseSalary - advances - deductions + bonuses;
+
+      if (netPayable <= 0) {
+        showToast('لا يوجد صافي مستحق أكبر من 0 لصرفه لهذا الشهر', 'error');
+        return;
+      }
+
+      showConfirm(
+        'تأكيد صرف الراتب',
+        `هل تريد صرف راتب "${user.name}" عن شهر ${month} بقيمة ${formatEGP(netPayable)} وترحيله تلقائياً إلى المصروفات الثابتة (تصنيف: رواتب)؟`,
+        () => {
+          if (!Array.isArray(state.fixedExpenses)) state.fixedExpenses = [];
+          const expRec = normalizeFixedExpenseRecord({
+            id: 'fexp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            timestamp: Date.now(),
+            dateStr: getTodayDateInputValue(),
+            category: 'رواتب',
+            title: `راتب ${user.name} (${month})`,
+            amount: netPayable,
+            paymentMethod: 'خزنة الإدارة',
+            user: state.currentUser ? state.currentUser.name : 'الإدارة',
+            note: `أساسي ${formatEGP(baseSalary)} | سلف ${formatEGP(advances)} | خصومات ${formatEGP(deductions)} | مكافآت ${formatEGP(bonuses)}`
+          });
+          state.fixedExpenses.unshift(expRec);
+          logAudit('صرف راتب', `صرف راتب ${user.name} عن ${month} بقيمة ${formatEGP(netPayable)} (مُرحّل للمصروفات الثابتة)`);
+          saveState();
+          renderStaffHR();
+          showToast(`تم صرف راتب ${user.name} (${formatEGP(netPayable)}) وتسجيله في المصروفات الثابتة`);
+        }
+      );
+    }
+
+    function renderStaffHR() {
+      const monthEl = document.getElementById('hr-month-filter');
+      if (monthEl && !monthEl.value) monthEl.value = getCurrentMonthInputValue();
+      const monthStr = (monthEl && monthEl.value) ? monthEl.value : getCurrentMonthInputValue();
+
+      const txDateEl = document.getElementById('hr-tx-date');
+      if (txDateEl && !txDateEl.value) txDateEl.value = getTodayDateInputValue();
+
+      const activeUsers = state.users.filter(u => u.active !== false);
+      const attLogs = Array.isArray(state.attendanceLogs) ? state.attendanceLogs : [];
+      const staffTxs = Array.isArray(state.staffTransactions) ? state.staffTransactions : [];
+
+      // Populate employee select in advances/deductions/bonuses form
+      const txUserSelect = document.getElementById('hr-tx-user');
+      if (txUserSelect) {
+        const prevVal = txUserSelect.value;
+        txUserSelect.innerHTML = !activeUsers.length
+          ? `<option value="">لا يوجد عمال نشطون</option>`
+          : activeUsers.map(u => `<option value="${escapeHtml(String(u.id))}">${escapeHtml(u.name)}</option>`).join('');
+        if (prevVal && activeUsers.some(u => String(u.id) === String(prevVal))) {
+          txUserSelect.value = prevVal;
+        }
+      }
+
+      // Section A: Daily Attendance cards
+      let presentCount = 0;
+      const attListEl = document.getElementById('hr-attendance-list');
+      if (attListEl) {
+        attListEl.innerHTML = !activeUsers.length
+          ? `<p class="text-sm text-slate-400 font-bold text-center py-6 col-span-full">لا يوجد عمال نشطون حالياً</p>`
+          : activeUsers.map(u => {
+            const openLog = attLogs.find(a => String(a.userId) === String(u.id) && !a.checkOutAt);
+            if (openLog) presentCount += 1;
+            const statusHtml = openLog
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">🟢 حاضر منذ ${formatTimeHHMM(openLog.checkInAt)}</span>`
+              : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-600">⚪ غير مسجل حضور</span>`;
+            const actionBtn = openLog
+              ? `<button type="button" onclick="staffCheckOut(${u.id})" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition shadow-sm">🔴 تسجيل انصراف</button>`
+              : `<button type="button" onclick="staffCheckIn(${u.id})" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">🟢 تسجيل حضور</button>`;
+            return `
+              <div class="p-3.5 rounded-2xl border ${openLog ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/60'} flex items-center justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <p class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(u.name)}</p>
+                  ${u.jobTitle ? `<p class="text-[11px] font-bold text-slate-500 truncate">${escapeHtml(u.jobTitle)}</p>` : ''}
+                  <div>${statusHtml}</div>
+                </div>
+                <div class="shrink-0">${actionBtn}</div>
+              </div>
+            `;
+          }).join('');
+      }
+      const attBadge = document.getElementById('hr-attendance-summary-badge');
+      if (attBadge) attBadge.textContent = `${presentCount} حاضر الآن من ${activeUsers.length}`;
+
+      // Section B: Staff Advances, Deductions & Bonuses table
+      const monthTxs = staffTxs
+        .filter(t => (t.dateStr || '').startsWith(monthStr))
+        .sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+      const txBadge = document.getElementById('hr-tx-summary-badge');
+      if (txBadge) txBadge.textContent = `${monthTxs.length} حركة في ${monthStr}`;
+
+      const txTbody = document.getElementById('hr-tx-tbody');
+      if (txTbody) {
+        txTbody.innerHTML = !monthTxs.length
+          ? `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-bold">لا توجد سلف أو خصومات أو مكافآت في هذا الشهر</td></tr>`
+          : monthTxs.map(tx => {
+            const typeBadge = tx.type === 'advance'
+              ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">سلفة</span>`
+              : tx.type === 'deduction'
+                ? `<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold">خصم</span>`
+                : `<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">مكافأة</span>`;
+            const amountClass = tx.type === 'bonus' ? 'text-emerald-700' : 'text-rose-700';
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-3 text-xs font-bold text-slate-600 whitespace-nowrap">${escapeHtml(tx.dateStr || '')}</td>
+                <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(tx.userName)}</td>
+                <td class="py-2.5 px-3">${typeBadge}</td>
+                <td class="py-2.5 px-3 font-black ${amountClass} whitespace-nowrap">${formatEGP(tx.amount)}</td>
+                <td class="py-2.5 px-3 text-xs font-bold text-slate-700">${escapeHtml(tx.user)}</td>
+                <td class="py-2.5 px-3 text-xs text-slate-500">${escapeHtml(tx.note || '—')}</td>
+                <td class="py-2.5 px-3 text-center">
+                  <button type="button" onclick="deleteStaffTransaction('${escapeHtml(tx.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">🗑️ حذف</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+      }
+
+      // Section C: Monthly Payroll Summary table
+      let totalPayrollNet = 0;
+      const payrollTbody = document.getElementById('hr-payroll-tbody');
+      if (payrollTbody) {
+        payrollTbody.innerHTML = !activeUsers.length
+          ? `<tr><td colspan="8" class="py-8 text-center text-slate-400 font-bold">لا يوجد عمال نشطون</td></tr>`
+          : activeUsers.map(u => {
+            const userAtt = attLogs.filter(a => String(a.userId) === String(u.id) && (a.dateStr || '').startsWith(monthStr));
+            const attDays = new Set(userAtt.map(a => a.dateStr)).size;
+            const attHours = userAtt.reduce((s, a) => s + (Number(a.durationMinutes) || 0), 0) / 60;
+
+            const userTxs = monthTxs.filter(t => String(t.userId) === String(u.id));
+            const advances = userTxs.filter(t => t.type === 'advance').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+            const deductions = userTxs.filter(t => t.type === 'deduction').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+            const bonuses = userTxs.filter(t => t.type === 'bonus').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+            const baseSalary = Math.max(0, Number(u.monthlySalary) || 0);
+            const netPayable = baseSalary - advances - deductions + bonuses;
+            if (netPayable > 0) totalPayrollNet += netPayable;
+
+            const alreadyPaid = (Array.isArray(state.fixedExpenses) ? state.fixedExpenses : [])
+              .some(e => e.category === 'رواتب' && e.title === `راتب ${u.name} (${monthStr})`);
+
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-3">
+                  <div class="font-extrabold text-slate-900">${escapeHtml(u.name)}</div>
+                  ${u.jobTitle ? `<div class="text-[11px] font-semibold text-slate-400">${escapeHtml(u.jobTitle)}</div>` : ''}
+                </td>
+                <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">${formatEGP(baseSalary)}</td>
+                <td class="py-3 px-3 text-xs font-bold text-slate-600 whitespace-nowrap">${attDays} يوم • ${attHours.toFixed(1)} س</td>
+                <td class="py-3 px-3 font-bold text-amber-700 whitespace-nowrap">${formatEGP(advances)}</td>
+                <td class="py-3 px-3 font-bold text-rose-600 whitespace-nowrap">${formatEGP(deductions)}</td>
+                <td class="py-3 px-3 font-bold text-emerald-600 whitespace-nowrap">${formatEGP(bonuses)}</td>
+                <td class="py-3 px-3 font-black ${netPayable < 0 ? 'text-rose-700' : 'text-slate-950'} whitespace-nowrap">
+                  ${formatEGP(netPayable)}
+                  ${alreadyPaid ? `<span class="block text-[10px] font-extrabold text-emerald-700">✓ تم الصرف</span>` : ''}
+                </td>
+                <td class="py-3 px-3 text-center">
+                  <button type="button" onclick="payoutStaffSalary(${u.id}, '${escapeHtml(monthStr)}')" ${netPayable <= 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${netPayable <= 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'}">💸 صرف الراتب</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+      }
+      const payrollBadge = document.getElementById('hr-payroll-total-badge');
+      if (payrollBadge) payrollBadge.textContent = `إجمالي المستحق: ${formatEGP(totalPayrollNet)}`;
+    }
+
     function renderUsersManagement() {
+      const isHR = state.activeUsersSubTab === 'hr';
+      const accPanel = document.getElementById('users-panel-accounts');
+      const hrPanel = document.getElementById('users-panel-hr');
+      const accBtn = document.getElementById('users-subtab-accounts');
+      const hrBtn = document.getElementById('users-subtab-hr');
+      if (accPanel) accPanel.classList.toggle('hidden', isHR);
+      if (hrPanel) hrPanel.classList.toggle('hidden', !isHR);
+      if (accBtn) {
+        accBtn.className = isHR
+          ? 'px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition'
+          : 'px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-900 text-white transition';
+      }
+      if (hrBtn) {
+        hrBtn.className = isHR
+          ? 'px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-900 text-white transition'
+          : 'px-4 py-2 rounded-xl text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      }
+      if (isHR) {
+        renderStaffHR();
+        return;
+      }
+
       const listEl = document.getElementById('users-manage-list');
       const summaryEl = document.getElementById('users-manage-summary');
       if (!listEl) return;
@@ -7183,6 +7719,7 @@
                     ${isActive ? 'نشط' : 'موقوف'}
                   </span>
                   ${isCurrentUser ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 text-white">أنت</span>` : ''}
+                  ${u.monthlySalary > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">💵 ${formatEGP(u.monthlySalary)} / شهر</span>` : ''}
                 </div>
 
                 ${u.jobTitle ? `<p class="text-xs font-bold text-slate-600">🏷️ ${escapeHtml(u.jobTitle)}</p>` : ''}
@@ -7336,6 +7873,7 @@
       'clear-opt-supplier-tx',
       'clear-opt-suppliers-list',
       'clear-opt-fixed-expenses',
+      'clear-opt-hr',
       'clear-opt-audit'
     ];
 
@@ -7358,9 +7896,10 @@
       const clearSupplierTx = Boolean(document.getElementById('clear-opt-supplier-tx')?.checked);
       const clearSuppliersList = Boolean(document.getElementById('clear-opt-suppliers-list')?.checked);
       const clearFixedExpenses = Boolean(document.getElementById('clear-opt-fixed-expenses')?.checked);
+      const clearHR = Boolean(document.getElementById('clear-opt-hr')?.checked);
       const clearAudit = Boolean(document.getElementById('clear-opt-audit')?.checked);
 
-      if (!clearSales && !clearInvLogs && !clearInvZero && !clearSupplierTx && !clearSuppliersList && !clearFixedExpenses && !clearAudit) {
+      if (!clearSales && !clearInvLogs && !clearInvZero && !clearSupplierTx && !clearSuppliersList && !clearFixedExpenses && !clearHR && !clearAudit) {
         showToast('اختر بنداً واحداً على الأقل للمسح', 'error');
         return;
       }
@@ -7372,6 +7911,7 @@
       if (clearSupplierTx) selectedLabels.push('معاملات ومديونيات الموردين');
       if (clearSuppliersList) selectedLabels.push('قائمة الموردين المسجلين');
       if (clearFixedExpenses) selectedLabels.push('المصروفات الثابتة');
+      if (clearHR) selectedLabels.push('سجلات الحضور والسلف والرواتب');
       if (clearAudit) selectedLabels.push('سجل المراقبة');
 
       requireAdminApproval('مسح بيانات التجارب المحددة', (adminUser) => {
@@ -7408,6 +7948,10 @@
             }
             if (clearFixedExpenses) {
               state.fixedExpenses = [];
+            }
+            if (clearHR) {
+              state.attendanceLogs = [];
+              state.staffTransactions = [];
             }
             if (clearAudit) {
               state.auditLog = [];
