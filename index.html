@@ -64,6 +64,204 @@
       background: #94a3b8;
     }
 
+    /* ==================== DARK DESK-LAMP LOGIN SCREEN ==================== */
+    #login-screen {
+      background:
+        radial-gradient(circle at 20% 18%, rgba(245, 158, 11, 0.12), transparent 44%),
+        radial-gradient(circle at 82% 84%, rgba(111, 78, 55, 0.22), transparent 52%),
+        linear-gradient(145deg, #07090f 0%, #120d0b 52%, #090d16 100%);
+      transition: background 0.55s ease;
+    }
+
+    #login-screen .login-ambient-orb {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #login-screen .login-ambient-orb::before {
+      content: "";
+      position: absolute;
+      top: -12%;
+      right: 18%;
+      width: 520px;
+      height: 520px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(180, 83, 9, 0.06) 45%, transparent 72%);
+      opacity: 0.22;
+      transform: scale(0.92);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #login-screen.lamp-on .login-ambient-orb::before {
+      opacity: 0.92;
+      transform: scale(1);
+    }
+
+    #login-screen.lamp-on.lamp-focus .login-ambient-orb::before {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+
+    #login-screen .login-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(20, 24, 34, 0.92) 0%, rgba(12, 15, 22, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 28px 70px -16px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: border-color 0.45s ease, box-shadow 0.45s ease;
+    }
+
+    #login-screen.lamp-on .login-card {
+      border-color: rgba(251, 191, 36, 0.22);
+      box-shadow:
+        0 28px 70px -16px rgba(0, 0, 0, 0.85),
+        0 0 44px -12px rgba(245, 158, 11, 0.22),
+        inset 0 1px 0 rgba(253, 224, 71, 0.16);
+    }
+
+    #login-screen.lamp-on.lamp-focus .login-card {
+      border-color: rgba(251, 191, 36, 0.38);
+      box-shadow:
+        0 30px 76px -16px rgba(0, 0, 0, 0.88),
+        0 0 58px -10px rgba(245, 158, 11, 0.32),
+        inset 0 1px 0 rgba(253, 224, 71, 0.24);
+    }
+
+    #login-screen .login-card-topbeam {
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.85), transparent);
+      opacity: 0.14;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+
+    #login-screen.lamp-on .login-card-topbeam {
+      opacity: 0.85;
+    }
+
+    #login-screen.lamp-on.lamp-focus .login-card-topbeam {
+      opacity: 1;
+    }
+
+    #login-screen .login-dark-input {
+      background-color: rgba(15, 19, 29, 0.86);
+      border: 1.5px solid rgba(148, 163, 184, 0.18);
+      color: #f8fafc;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    }
+
+    #login-screen .login-dark-input::placeholder {
+      color: #64748b;
+    }
+
+    #login-screen .login-dark-input:hover {
+      border-color: rgba(251, 191, 36, 0.34);
+    }
+
+    #login-screen .login-dark-input:focus {
+      background-color: rgba(18, 22, 34, 0.98);
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+    }
+
+    #login-screen .login-dark-input:-webkit-autofill,
+    #login-screen .login-dark-input:-webkit-autofill:hover,
+    #login-screen .login-dark-input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #f8fafc;
+      -webkit-box-shadow: 0 0 0 1000px #121622 inset;
+      transition: background-color 9999s ease-in-out 0s;
+    }
+
+    /* Interactive Desk Lamp Visual */
+    #login-screen .desk-lamp-btn {
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #login-screen .desk-lamp-btn:focus-visible {
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.55);
+      border-radius: 1.5rem;
+    }
+
+    #login-screen .lamp-cone {
+      opacity: 0;
+      transform-origin: 120px 118px;
+      transform: scaleY(0.86);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    #login-screen.lamp-on .lamp-cone {
+      opacity: 0.88;
+      transform: scaleY(1);
+    }
+
+    #login-screen.lamp-on.lamp-focus .lamp-cone {
+      opacity: 1;
+      transform: scaleY(1.03);
+    }
+
+    #login-screen .lamp-bulb-core {
+      fill: #475569;
+      transition: fill 0.4s ease, filter 0.4s ease;
+    }
+
+    #login-screen.lamp-on .lamp-bulb-core {
+      fill: #fde68a;
+      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.95));
+    }
+
+    #login-screen .lamp-table-pool {
+      opacity: 0.08;
+      transition: opacity 0.55s ease;
+    }
+
+    #login-screen.lamp-on .lamp-table-pool {
+      opacity: 0.85;
+    }
+
+    #login-screen.lamp-on.lamp-focus .lamp-table-pool {
+      opacity: 1;
+    }
+
+    #login-screen .lamp-cord-group {
+      transform-origin: 146px 116px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #login-screen .desk-lamp-btn:hover .lamp-cord-group {
+      transform: translateY(3px);
+    }
+
+    @keyframes lampCordPull {
+      0%   { transform: translateY(0); }
+      35%  { transform: translateY(11px); }
+      75%  { transform: translateY(-2px); }
+      100% { transform: translateY(0); }
+    }
+
+    #login-screen .lamp-cord-group.is-pulling {
+      animation: lampCordPull 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #login-screen,
+      #login-screen * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
     /* 80mm Thermal Printer Print Styles */
     @media print {
       @page {
@@ -98,180 +296,282 @@
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- ==================== 1. FULL-SCREEN LOGIN SCREEN (PHONE + PASSWORD) ==================== -->
-  <div id="login-screen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-coffee-900 to-slate-900 flex items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden my-auto border border-slate-200/80">
+  <div id="login-screen" class="lamp-on fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto no-print">
+    <div class="login-ambient-orb" aria-hidden="true"></div>
 
-      <!-- Branding Header -->
-      <div class="bg-slate-900 text-white p-6 text-center space-y-2.5">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-500 to-coffee-700 flex items-center justify-center text-3xl shadow-lg">
-          ☕
-        </div>
-        <div>
-          <h1 id="login-cafe-name" class="text-xl sm:text-2xl font-black text-white tracking-tight">ISKANDER'S CAFE</h1>
-          <p class="text-xs text-amber-400 font-bold mt-0.5">نظام نقاط البيع والإدارة المتكامل</p>
+    <div class="relative z-10 w-full max-w-[900px] my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+
+      <!-- Left/Right Showcase Column: Interactive Desk Lamp (Desktop) -->
+      <div class="hidden lg:flex lg:col-span-5 flex-col items-center justify-center text-center select-none px-2">
+        <button
+          type="button"
+          id="login-desk-lamp-toggle"
+          onclick="toggleLoginLamp()"
+          aria-pressed="true"
+          title="اضغط لتشغيل أو خفض إضاءة المصباح"
+          class="desk-lamp-btn group relative flex flex-col items-center p-3 rounded-3xl transition"
+        >
+          <svg viewBox="0 0 240 295" class="w-60 h-72 overflow-visible" aria-hidden="true">
+            <defs>
+              <linearGradient id="lampShadeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3b322e" />
+                <stop offset="55%" stop-color="#1e1b1e" />
+                <stop offset="100%" stop-color="#0f1219" />
+              </linearGradient>
+              <linearGradient id="lampArmGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#64748b" />
+                <stop offset="50%" stop-color="#334155" />
+                <stop offset="100%" stop-color="#1e293b" />
+              </linearGradient>
+              <linearGradient id="lampConeGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.40" />
+                <stop offset="48%" stop-color="#f59e0b" stop-opacity="0.14" />
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+              </linearGradient>
+              <radialGradient id="lampTablePoolGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.42" />
+                <stop offset="60%" stop-color="#d97706" stop-opacity="0.14" />
+                <stop offset="100%" stop-color="#d97706" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- Warm Volumetric Light Cone -->
+            <polygon class="lamp-cone" points="78,118 162,118 228,272 12,272" fill="url(#lampConeGrad)" />
+
+            <!-- Warm Pool on Desk Surface -->
+            <ellipse class="lamp-table-pool" cx="120" cy="272" rx="92" ry="14" fill="url(#lampTablePoolGrad)" />
+
+            <!-- Articulated Lamp Arm -->
+            <path d="M120 264 L120 236 L176 164 L132 70" fill="none" stroke="url(#lampArmGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Brass Joint Pins -->
+            <circle cx="176" cy="164" r="6" fill="#d97706" stroke="#1e293b" stroke-width="2" />
+            <circle cx="132" cy="70" r="5" fill="#d97706" stroke="#1e293b" stroke-width="2" />
+
+            <!-- Pull Cord -->
+            <g class="lamp-cord-group" id="login-lamp-cord">
+              <line x1="146" y1="116" x2="146" y2="162" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="2 1.5" opacity="0.85" />
+              <circle cx="146" cy="166" r="4.5" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.2" />
+            </g>
+
+            <!-- Glowing Bulb Inside Shade -->
+            <ellipse class="lamp-bulb-core" cx="120" cy="117" rx="16" ry="8" />
+
+            <!-- Lamp Dome Shade -->
+            <path d="M100 68 C100 58 140 58 140 68 L166 116 C166 121 74 121 74 116 Z" fill="url(#lampShadeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2" />
+            <!-- Subtle Rim Highlight -->
+            <path d="M84 113 Q120 118 156 113" fill="none" stroke="rgba(251,191,36,0.45)" stroke-width="1.5" stroke-linecap="round" />
+            <!-- Cap -->
+            <rect x="111" y="53" width="18" height="10" rx="4" fill="#d97706" />
+
+            <!-- Weighted Desk Base -->
+            <ellipse cx="120" cy="268" rx="42" ry="9" fill="#0f172a" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" />
+            <path d="M88 266 C92 255 148 255 152 266 Z" fill="#1e293b" />
+            <rect x="115" y="252" width="10" height="8" rx="2" fill="#b45309" />
+          </svg>
+
+          <span id="login-lamp-status-pill" class="mt-1 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-amber-400/25 text-[11px] font-bold text-amber-200/90 group-hover:border-amber-400/50 transition">
+            <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></span>
+            <span>إضاءة دافئة • اضغط لسحب الخيط</span>
+          </span>
+        </button>
+
+        <div class="mt-4 max-w-xs space-y-1">
+          <p class="text-xs font-extrabold text-slate-300 tracking-wide">مساحة عمل سريعة وآمنة لإدارة الكافيه</p>
+          <p class="text-[11px] font-medium text-slate-500">نقاط البيع • الطاولات • الشيفتات • المخزون • التقارير</p>
         </div>
       </div>
 
-      <!-- Body -->
-      <div class="p-6 sm:p-7 space-y-5 bg-white">
+      <!-- Login Card Column -->
+      <div class="lg:col-span-7 w-full max-w-md mx-auto">
+        <div class="login-card rounded-3xl overflow-hidden">
+          <div class="login-card-topbeam" aria-hidden="true"></div>
 
-        <!-- One-Time Legacy Admin Migration Banner -->
-        <div id="legacy-migration-banner" class="hidden rounded-2xl bg-amber-50 border-2 border-amber-300 p-3.5 space-y-2">
-          <div class="flex items-start gap-2.5">
-            <span class="text-lg shrink-0">⚠️</span>
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-black text-amber-900">ترقية حساب الأدمن للدخول بالتليفون وكلمة المرور</p>
-              <p class="text-[11px] font-semibold text-amber-800 mt-0.5">يوجد حساب أدمن يعمل بالرمز السري القديم (PIN). قم بترقيته الآن لتفعيل الدخول الآمن.</p>
+          <!-- Branding Header -->
+          <div class="relative px-6 pt-7 pb-5 text-center border-b border-white/[0.06] bg-gradient-to-b from-white/[0.03] to-transparent">
+            <!-- Compact Lamp Toggle for Mobile / Tablet -->
+            <button
+              type="button"
+              id="login-lamp-mobile-toggle"
+              onclick="toggleLoginLamp()"
+              aria-pressed="true"
+              title="تبديل إضاءة المصباح"
+              class="lg:hidden absolute top-4 left-4 w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-amber-400/25 flex items-center justify-center text-base transition"
+            >
+              💡
+            </button>
+
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-500 via-amber-600 to-coffee-800 flex items-center justify-center text-3xl shadow-[0_10px_28px_-6px_rgba(245,158,11,0.5)] ring-1 ring-amber-300/30">
+              ☕
+            </div>
+            <div class="mt-3">
+              <h1 id="login-cafe-name" class="text-xl sm:text-2xl font-black text-white tracking-tight">ISKANDER'S CAFE</h1>
+              <p class="text-xs text-amber-400/90 font-bold mt-1">نظام نقاط البيع والإدارة المتكامل</p>
             </div>
           </div>
-          <button type="button" id="btn-toggle-legacy-migration" onclick="toggleLegacyMigrationMode()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow-sm transition">
-            🔄 ترقية حساب الأدمن الآن
-          </button>
+
+          <!-- Body -->
+          <div class="p-6 sm:p-7 space-y-5">
+
+            <!-- One-Time Legacy Admin Migration Banner -->
+            <div id="legacy-migration-banner" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/35 p-3.5 space-y-2.5">
+              <div class="flex items-start gap-2.5">
+                <span class="text-lg shrink-0">⚠️</span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-black text-amber-200">ترقية حساب الأدمن للدخول بالتليفون وكلمة المرور</p>
+                  <p class="text-[11px] font-semibold text-amber-100/80 mt-0.5">يوجد حساب أدمن يعمل بالرمز السري القديم (PIN). قم بترقيته الآن لتفعيل الدخول الآمن.</p>
+                </div>
+              </div>
+              <button type="button" id="btn-toggle-legacy-migration" onclick="toggleLegacyMigrationMode()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-sm transition">
+                🔄 ترقية حساب الأدمن الآن
+              </button>
+            </div>
+
+            <!-- ===== PANEL A: PHONE + PASSWORD LOGIN ===== -->
+            <form id="login-panel-signin" onsubmit="attemptPhonePasswordLogin(event)" class="space-y-4">
+              <div>
+                <label for="login-phone-input" class="block text-xs font-extrabold text-slate-300 mb-1.5">رقم التليفون</label>
+                <input
+                  type="tel"
+                  id="login-phone-input"
+                  required
+                  dir="ltr"
+                  autocomplete="tel"
+                  placeholder="01012345678"
+                  class="login-dark-input w-full px-4 py-3 rounded-2xl outline-none text-sm font-bold text-left"
+                />
+              </div>
+
+              <div>
+                <label for="login-password-input" class="block text-xs font-extrabold text-slate-300 mb-1.5">كلمة المرور</label>
+                <div class="relative">
+                  <input
+                    type="password"
+                    id="login-password-input"
+                    required
+                    autocomplete="current-password"
+                    placeholder="أدخل كلمة المرور"
+                    class="login-dark-input w-full px-4 py-3 pl-11 rounded-2xl outline-none text-sm font-bold"
+                  />
+                  <button type="button" onclick="togglePasswordVisibility('login-password-input', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-base font-bold transition" title="إظهار / إخفاء">👁️</button>
+                </div>
+              </div>
+
+              <label class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
+                <input type="checkbox" id="login-remember-phone" class="w-4 h-4 rounded accent-amber-500 bg-slate-900 border-slate-600" />
+                <span class="text-xs font-bold text-slate-300">تذكر رقم التليفون على هذا الجهاز</span>
+              </label>
+
+              <p id="login-error-msg" class="text-center text-xs font-bold text-rose-400 min-h-[1rem]"></p>
+
+              <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-amber-500 via-amber-600 to-coffee-700 hover:from-amber-400 hover:via-amber-500 hover:to-coffee-600 text-white font-extrabold text-base shadow-[0_12px_28px_-8px_rgba(245,158,11,0.55)] ring-1 ring-amber-300/25 transition active:scale-[0.99]">
+                🔐 تسجيل الدخول
+              </button>
+
+              <p class="text-center text-xs text-slate-400 font-semibold pt-0.5">
+                نسيت كلمة المرور؟ تواصل مع الأدمن لإعادة التعيين
+              </p>
+            </form>
+
+            <!-- ===== PANEL B: ONE-TIME LEGACY ADMIN MIGRATION ===== -->
+            <form id="login-panel-migration" onsubmit="submitLegacyAdminMigration(event)" class="hidden space-y-3.5">
+              <div class="text-center space-y-1 pb-2 border-b border-white/[0.08]">
+                <h2 class="text-base font-black text-white">ترقية حساب الأدمن للدخول بالتليفون وكلمة المرور</h2>
+                <p class="text-[11px] text-slate-400 font-semibold">أدخل الرمز السري القديم للأدمن ثم حدّد بيانات الدخول الجديدة</p>
+              </div>
+
+              <div>
+                <label for="migrate-legacy-pin" class="block text-xs font-bold text-slate-300 mb-1">الرمز السري القديم للأدمن (PIN) *</label>
+                <input
+                  type="password"
+                  id="migrate-legacy-pin"
+                  required
+                  maxlength="6"
+                  inputmode="numeric"
+                  dir="ltr"
+                  placeholder="••••"
+                  class="login-dark-input w-full px-4 py-2.5 rounded-xl outline-none text-center tracking-[0.4em] text-base font-black"
+                />
+              </div>
+
+              <div>
+                <label for="migrate-phone" class="block text-xs font-bold text-slate-300 mb-1">رقم التليفون *</label>
+                <input
+                  type="tel"
+                  id="migrate-phone"
+                  required
+                  dir="ltr"
+                  placeholder="01012345678"
+                  class="login-dark-input w-full px-3.5 py-2.5 rounded-xl outline-none text-sm font-bold text-left"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="migrate-email" class="block text-xs font-bold text-slate-300 mb-1">البريد الإلكتروني (اختياري)</label>
+                  <input
+                    type="email"
+                    id="migrate-email"
+                    dir="ltr"
+                    placeholder="admin@cafe.com"
+                    class="login-dark-input w-full px-3 py-2.5 rounded-xl outline-none text-xs font-bold text-left"
+                  />
+                </div>
+                <div>
+                  <label for="migrate-job-title" class="block text-xs font-bold text-slate-300 mb-1">المسمى / الشيفت (اختياري)</label>
+                  <input
+                    type="text"
+                    id="migrate-job-title"
+                    placeholder="مدير الكافيه"
+                    class="login-dark-input w-full px-3 py-2.5 rounded-xl outline-none text-xs font-bold"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="migrate-password" class="block text-xs font-bold text-slate-300 mb-1">كلمة المرور الجديدة *</label>
+                  <div class="relative">
+                    <input
+                      type="password"
+                      id="migrate-password"
+                      required
+                      minlength="6"
+                      placeholder="6 أحرف فأكثر"
+                      class="login-dark-input w-full px-3 py-2.5 pl-9 rounded-xl outline-none text-xs font-bold"
+                    />
+                    <button type="button" onclick="togglePasswordVisibility('migrate-password', this)" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-xs transition">👁️</button>
+                  </div>
+                </div>
+                <div>
+                  <label for="migrate-password-confirm" class="block text-xs font-bold text-slate-300 mb-1">تأكيد كلمة المرور *</label>
+                  <div class="relative">
+                    <input
+                      type="password"
+                      id="migrate-password-confirm"
+                      required
+                      minlength="6"
+                      placeholder="أعد كتابة كلمة المرور"
+                      class="login-dark-input w-full px-3 py-2.5 pl-9 rounded-xl outline-none text-xs font-bold"
+                    />
+                    <button type="button" onclick="togglePasswordVisibility('migrate-password-confirm', this)" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-xs transition">👁️</button>
+                  </div>
+                </div>
+              </div>
+
+              <p id="migrate-error-msg" class="text-center text-xs font-bold text-rose-400 min-h-[1rem]"></p>
+
+              <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-sm shadow-[0_10px_24px_-6px_rgba(16,185,129,0.45)] transition active:scale-[0.99]">
+                ✅ حفظ الترقية والدخول للنظام
+              </button>
+
+              <button type="button" onclick="toggleLegacyMigrationMode(false)" class="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.08] text-slate-200 font-bold text-xs transition">
+                العودة لشاشة تسجيل الدخول
+              </button>
+            </form>
+          </div>
         </div>
-
-        <!-- ===== PANEL A: PHONE + PASSWORD LOGIN ===== -->
-        <form id="login-panel-signin" onsubmit="attemptPhonePasswordLogin(event)" class="space-y-4">
-          <div>
-            <label for="login-phone-input" class="block text-xs font-extrabold text-slate-700 mb-1.5">رقم التليفون</label>
-            <input
-              type="tel"
-              id="login-phone-input"
-              required
-              dir="ltr"
-              autocomplete="tel"
-              placeholder="01012345678"
-              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-sm font-bold text-slate-900 text-left"
-            />
-          </div>
-
-          <div>
-            <label for="login-password-input" class="block text-xs font-extrabold text-slate-700 mb-1.5">كلمة المرور</label>
-            <div class="relative">
-              <input
-                type="password"
-                id="login-password-input"
-                required
-                autocomplete="current-password"
-                placeholder="أدخل كلمة المرور"
-                class="w-full px-4 py-3 pl-11 rounded-2xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-sm font-bold text-slate-900"
-              />
-              <button type="button" onclick="togglePasswordVisibility('login-password-input', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-base font-bold" title="إظهار / إخفاء">👁️</button>
-            </div>
-          </div>
-
-          <label class="flex items-center gap-2.5 cursor-pointer select-none">
-            <input type="checkbox" id="login-remember-phone" class="w-4 h-4 rounded accent-amber-600" />
-            <span class="text-xs font-bold text-slate-600">تذكر رقم التليفون على هذا الجهاز</span>
-          </label>
-
-          <p id="login-error-msg" class="text-center text-xs font-bold text-rose-600 min-h-[1rem]"></p>
-
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-amber-600 to-coffee-700 hover:from-amber-700 hover:to-coffee-800 text-white font-extrabold text-base shadow-lg transition">
-            🔐 تسجيل الدخول
-          </button>
-
-          <p class="text-center text-xs text-slate-400 font-semibold pt-0.5">
-            نسيت كلمة المرور؟ تواصل مع الأدمن لإعادة التعيين
-          </p>
-        </form>
-
-        <!-- ===== PANEL B: ONE-TIME LEGACY ADMIN MIGRATION ===== -->
-        <form id="login-panel-migration" onsubmit="submitLegacyAdminMigration(event)" class="hidden space-y-3.5">
-          <div class="text-center space-y-1 pb-1 border-b border-slate-100">
-            <h2 class="text-base font-black text-slate-900">ترقية حساب الأدمن للدخول بالتليفون وكلمة المرور</h2>
-            <p class="text-[11px] text-slate-500 font-semibold">أدخل الرمز السري القديم للأدمن ثم حدّد بيانات الدخول الجديدة</p>
-          </div>
-
-          <div>
-            <label for="migrate-legacy-pin" class="block text-xs font-bold text-slate-600 mb-1">الرمز السري القديم للأدمن (PIN) *</label>
-            <input
-              type="password"
-              id="migrate-legacy-pin"
-              required
-              maxlength="6"
-              inputmode="numeric"
-              dir="ltr"
-              placeholder="••••"
-              class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-center tracking-[0.4em] text-base font-black text-slate-900"
-            />
-          </div>
-
-          <div>
-            <label for="migrate-phone" class="block text-xs font-bold text-slate-600 mb-1">رقم التليفون *</label>
-            <input
-              type="tel"
-              id="migrate-phone"
-              required
-              dir="ltr"
-              placeholder="01012345678"
-              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-sm font-bold text-slate-900 text-left"
-            />
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label for="migrate-email" class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني (اختياري)</label>
-              <input
-                type="email"
-                id="migrate-email"
-                dir="ltr"
-                placeholder="admin@cafe.com"
-                class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-xs font-bold text-slate-900 text-left"
-              />
-            </div>
-            <div>
-              <label for="migrate-job-title" class="block text-xs font-bold text-slate-600 mb-1">المسمى / الشيفت (اختياري)</label>
-              <input
-                type="text"
-                id="migrate-job-title"
-                placeholder="مدير الكافيه"
-                class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-xs font-bold text-slate-900"
-              />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label for="migrate-password" class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور الجديدة *</label>
-              <div class="relative">
-                <input
-                  type="password"
-                  id="migrate-password"
-                  required
-                  minlength="6"
-                  placeholder="6 أحرف فأكثر"
-                  class="w-full px-3 py-2.5 pl-9 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-xs font-bold text-slate-900"
-                />
-                <button type="button" onclick="togglePasswordVisibility('migrate-password', this)" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">👁️</button>
-              </div>
-            </div>
-            <div>
-              <label for="migrate-password-confirm" class="block text-xs font-bold text-slate-600 mb-1">تأكيد كلمة المرور *</label>
-              <div class="relative">
-                <input
-                  type="password"
-                  id="migrate-password-confirm"
-                  required
-                  minlength="6"
-                  placeholder="أعد كتابة كلمة المرور"
-                  class="w-full px-3 py-2.5 pl-9 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none bg-slate-50 text-xs font-bold text-slate-900"
-                />
-                <button type="button" onclick="togglePasswordVisibility('migrate-password-confirm', this)" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">👁️</button>
-              </div>
-            </div>
-          </div>
-
-          <p id="migrate-error-msg" class="text-center text-xs font-bold text-rose-600 min-h-[1rem]"></p>
-
-          <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-sm shadow-lg transition">
-            ✅ حفظ الترقية والدخول للنظام
-          </button>
-
-          <button type="button" onclick="toggleLegacyMigrationMode(false)" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
-            العودة لشاشة تسجيل الدخول
-          </button>
-        </form>
       </div>
+
     </div>
   </div>
 
@@ -10533,6 +10833,53 @@
         el.textContent = new Date().toLocaleString('ar-EG', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
       }
     }
+
+    function toggleLoginLamp(forceOn) {
+      const screen = document.getElementById('login-screen');
+      if (!screen) return;
+      const nextOn = typeof forceOn === 'boolean' ? forceOn : !screen.classList.contains('lamp-on');
+      screen.classList.toggle('lamp-on', nextOn);
+
+      const cord = document.getElementById('login-lamp-cord');
+      if (cord) {
+        cord.classList.remove('is-pulling');
+        void cord.getBoundingClientRect();
+        cord.classList.add('is-pulling');
+      }
+
+      const deskBtn = document.getElementById('login-desk-lamp-toggle');
+      const mobileBtn = document.getElementById('login-lamp-mobile-toggle');
+      if (deskBtn) deskBtn.setAttribute('aria-pressed', String(nextOn));
+      if (mobileBtn) {
+        mobileBtn.setAttribute('aria-pressed', String(nextOn));
+        mobileBtn.textContent = nextOn ? '💡' : '🌙';
+      }
+
+      const pill = document.getElementById('login-lamp-status-pill');
+      if (pill) {
+        pill.innerHTML = nextOn
+          ? '<span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></span><span>إضاءة دافئة • اضغط لسحب الخيط</span>'
+          : '<span class="w-2 h-2 rounded-full bg-slate-500"></span><span>وضع خافت • اضغط لتشغيل الإضاءة</span>';
+      }
+    }
+
+    (function initLoginLampFocusEffect() {
+      const screen = document.getElementById('login-screen');
+      if (!screen) return;
+      screen.addEventListener('focusin', (e) => {
+        if (e.target && e.target.matches('input')) {
+          screen.classList.add('lamp-focus');
+        }
+      });
+      screen.addEventListener('focusout', () => {
+        requestAnimationFrame(() => {
+          const active = document.activeElement;
+          if (!active || !screen.contains(active) || !active.matches('input')) {
+            screen.classList.remove('lamp-focus');
+          }
+        });
+      });
+    })();
 
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
