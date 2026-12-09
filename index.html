@@ -47,7 +47,7 @@
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- ==================== 1. FULL-SCREEN LOGIN SCREEN (PHONE + PASSWORD) ==================== -->
-  <div id="login-screen" class="lamp-on fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto no-print">
+  <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto no-print">
     <div class="login-ambient-orb" aria-hidden="true"></div>
 
     <div class="relative z-10 w-full max-w-[900px] my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
@@ -58,8 +58,8 @@
           type="button"
           id="login-desk-lamp-toggle"
           onclick="toggleLoginLamp()"
-          aria-pressed="true"
-          title="اضغط لتشغيل أو خفض إضاءة المصباح"
+          aria-pressed="false"
+          title="اضغط للتبديل بين الوضع الليلي والوضع النهاري"
           class="desk-lamp-btn group relative flex flex-col items-center p-3 rounded-3xl transition"
         >
           <svg viewBox="0 0 240 295" class="w-60 h-72 overflow-visible" aria-hidden="true">
@@ -134,11 +134,11 @@
               type="button"
               id="login-lamp-mobile-toggle"
               onclick="toggleLoginLamp()"
-              aria-pressed="true"
-              title="تبديل إضاءة المصباح"
+              aria-pressed="false"
+              title="التبديل بين الوضع الليلي والنهاري"
               class="lg:hidden absolute top-4 left-4 w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-amber-400/25 flex items-center justify-center text-base transition"
             >
-              💡
+              🌙
             </button>
 
             <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-500 via-amber-600 to-coffee-800 flex items-center justify-center text-3xl shadow-[0_10px_28px_-6px_rgba(245,158,11,0.5)] ring-1 ring-amber-300/30">
@@ -9022,7 +9022,6 @@
           const subCost = invItem ? (Number(entry.qty) || 0) * (Number(invItem.unitCost) || 0) : 0;
           return `
             <tr class="hover:bg-slate-50">
-              <td class="py-2.5 px-3 font-extrabold text-slate-800 text-xs">
                 ${invItem ? escapeHtml(invItem.name) : `<span class="text-rose-600">خامة محذوفة</span>`}
               </td>
               <td class="py-2.5 px-3 font-bold text-slate-700 text-xs">
@@ -9664,17 +9663,23 @@
       }
     }
 
-    function toggleLoginLamp(forceOn) {
+    function toggleLoginLamp(forceOn, skipCordAnim) {
       const screen = document.getElementById('login-screen');
       if (!screen) return;
       const nextOn = typeof forceOn === 'boolean' ? forceOn : !screen.classList.contains('lamp-on');
       screen.classList.toggle('lamp-on', nextOn);
 
-      const cord = document.getElementById('login-lamp-cord');
-      if (cord) {
-        cord.classList.remove('is-pulling');
-        void cord.getBoundingClientRect();
-        cord.classList.add('is-pulling');
+      try {
+        localStorage.setItem('cafe_login_theme', nextOn ? 'light' : 'dark');
+      } catch (e) {}
+
+      if (!skipCordAnim) {
+        const cord = document.getElementById('login-lamp-cord');
+        if (cord) {
+          cord.classList.remove('is-pulling');
+          void cord.getBoundingClientRect();
+          cord.classList.add('is-pulling');
+        }
       }
 
       const deskBtn = document.getElementById('login-desk-lamp-toggle');
@@ -9682,7 +9687,7 @@
       if (deskBtn) deskBtn.setAttribute('aria-pressed', String(nextOn));
       if (mobileBtn) {
         mobileBtn.setAttribute('aria-pressed', String(nextOn));
-        mobileBtn.textContent = nextOn ? '💡' : '🌙';
+        mobileBtn.textContent = nextOn ? '☀️' : '🌙';
       }
     }
 
@@ -9705,6 +9710,12 @@
     })();
 
     window.addEventListener('DOMContentLoaded', () => {
+      let savedLoginTheme = 'dark';
+      try {
+        savedLoginTheme = localStorage.getItem('cafe_login_theme') || 'dark';
+      } catch (e) {}
+      toggleLoginLamp(savedLoginTheme === 'light', true);
+
       loadState();
       populateTableSelect();
       updateClock();
