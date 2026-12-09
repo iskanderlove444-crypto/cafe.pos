@@ -681,7 +681,57 @@
       });
     }
 
-    function submitExcelExportModal() {
+    const EXCELJS_CDN_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+    let excelJSLoadPromise = null;
+
+    function ensureExcelJSLoaded() {
+      if (typeof window.ExcelJS !== 'undefined') {
+        return Promise.resolve(window.ExcelJS);
+      }
+      if (excelJSLoadPromise) {
+        return excelJSLoadPromise;
+      }
+
+      excelJSLoadPromise = new Promise((resolve, reject) => {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          excelJSLoadPromise = null;
+          reject(new Error('لا يوجد اتصال بالإنترنت. يرجى الاتصال بالإنترنت لتحميل مكتبة تصدير Excel.'));
+          return;
+        }
+
+        const existingScript = document.querySelector('script[data-exceljs-loader="true"]');
+        if (existingScript) {
+          existingScript.remove();
+        }
+
+        const script = document.createElement('script');
+        script.src = EXCELJS_CDN_URL;
+        script.async = true;
+        script.dataset.exceljsLoader = 'true';
+
+        script.onload = () => {
+          if (typeof window.ExcelJS !== 'undefined') {
+            resolve(window.ExcelJS);
+          } else {
+            excelJSLoadPromise = null;
+            script.remove();
+            reject(new Error('تعذر تهيئة مكتبة تصدير Excel. يرجى المحاولة مرة أخرى.'));
+          }
+        };
+
+        script.onerror = () => {
+          excelJSLoadPromise = null;
+          script.remove();
+          reject(new Error('تعذر تحميل مكتبة تصدير Excel. يرجى التحقق من الاتصال بالإنترنت والمحاولة مرة أخرى.'));
+        };
+
+        document.head.appendChild(script);
+      });
+
+      return excelJSLoadPromise;
+    }
+
+    async function submitExcelExportModal() {
       const selectedSheets = {
         invoices: Boolean(document.getElementById('excel-opt-invoices')?.checked),
         summary: Boolean(document.getElementById('excel-opt-summary')?.checked),
@@ -694,7 +744,7 @@
         showToast('اختر شيت واحد على الأقل للتصدير', 'error');
         return;
       }
-      exportReportsExcel(selectedSheets);
+      await exportReportsExcel(selectedSheets);
     }
 
     async function exportReportsExcel(selectedSheets = null) {
@@ -707,10 +757,17 @@
         return;
       }
 
-      if (typeof ExcelJS === 'undefined') {
-        exportReportsCSV();
+      try {
+        if (typeof window.ExcelJS === 'undefined') {
+          showToast('جاري تحميل مكتبة تصدير Excel...', 'info');
+        }
+        await ensureExcelJSLoaded();
+      } catch (loadErr) {
+        console.error('ExcelJS lazy-load failed:', loadErr);
+        showToast(loadErr.message || 'تعذر تحميل مكتبة تصدير Excel. تحقق من الاتصال بالإنترنت.', 'error');
         return;
       }
+
       try {
         const bounds = getReportDateBounds();
         const data = (sheets.invoices || sheets.summary) ? getFilteredReportData() : null;

@@ -420,8 +420,23 @@
       const file = e.target && e.target.files && e.target.files[0];
       e.target.value = '';
       if (!file || !state.currentUser) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('يرجى اختيار ملف صورة صالح', 'error');
+        return;
+      }
       try {
-        const dataUrl = await compressAvatarImage(file);
+        let dataUrl;
+        try {
+          dataUrl = await compressImageFile(file, 256, 0.78);
+        } catch (compressErr) {
+          console.warn('Profile avatar compression failed, falling back to original image:', compressErr);
+          dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (ev) => resolve(ev.target.result);
+            reader.onerror = () => reject(new Error('تعذر قراءة ملف الصورة'));
+            reader.readAsDataURL(file);
+          });
+        }
         state.currentUser.avatar = dataUrl;
         const target = state.users.find(x => x.id === state.currentUser.id);
         if (target) target.avatar = dataUrl;

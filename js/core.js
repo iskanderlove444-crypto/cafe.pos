@@ -762,7 +762,7 @@
       return escapeHtml(getUserInitials(user && user.name));
     }
 
-    function compressAvatarImage(file) {
+    function compressImageFile(file, maxSize = 256, quality = 0.78) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type || !file.type.startsWith('image/')) {
           reject(new Error('يرجى اختيار ملف صورة صالح'));
@@ -775,18 +775,33 @@
           img.onerror = () => reject(new Error('تعذر تحميل الصورة'));
           img.onload = () => {
             try {
-              const size = 160;
+              const srcWidth = img.naturalWidth || img.width;
+              const srcHeight = img.naturalHeight || img.height;
+              if (!srcWidth || !srcHeight) {
+                reject(new Error('أبعاد الصورة غير صالحة'));
+                return;
+              }
+              const scale = Math.min(1, maxSize / Math.max(srcWidth, srcHeight));
+              const targetWidth = Math.max(1, Math.round(srcWidth * scale));
+              const targetHeight = Math.max(1, Math.round(srcHeight * scale));
+
               const canvas = document.createElement('canvas');
-              canvas.width = size;
-              canvas.height = size;
+              canvas.width = targetWidth;
+              canvas.height = targetHeight;
               const ctx = canvas.getContext('2d');
-              const minDim = Math.min(img.width, img.height);
-              const sx = Math.max(0, (img.width - minDim) / 2);
-              const sy = Math.max(0, (img.height - minDim) / 2);
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, size, size);
-              ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-              const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+              if (!ctx) {
+                reject(new Error('تعذر تهيئة أداة ضغط الصورة'));
+                return;
+              }
+
+              ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+              let dataUrl = canvas.toDataURL('image/webp', quality);
+              if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, targetWidth, targetHeight);
+                ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+              }
               resolve(dataUrl);
             } catch (err) {
               reject(err);
@@ -796,6 +811,10 @@
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    function compressAvatarImage(file) {
+      return compressImageFile(file, 256, 0.78);
     }
 
     function countUserShifts(user) {
