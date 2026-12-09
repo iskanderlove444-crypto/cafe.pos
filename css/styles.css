@@ -1,0 +1,248 @@
+body {
+  font-family: 'Cairo', sans-serif;
+  background-color: #f8fafc;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ==================== DARK DESK-LAMP LOGIN SCREEN ==================== */
+#login-screen {
+  background:
+    radial-gradient(circle at 20% 18%, rgba(245, 158, 11, 0.12), transparent 44%),
+    radial-gradient(circle at 82% 84%, rgba(111, 78, 55, 0.22), transparent 52%),
+    linear-gradient(145deg, #07090f 0%, #120d0b 52%, #090d16 100%);
+  transition: background 0.55s ease;
+}
+
+#login-screen .login-ambient-orb {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#login-screen .login-ambient-orb::before {
+  content: "";
+  position: absolute;
+  top: -12%;
+  right: 18%;
+  width: 520px;
+  height: 520px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(180, 83, 9, 0.06) 45%, transparent 72%);
+  opacity: 0.22;
+  transform: scale(0.92);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+#login-screen.lamp-on .login-ambient-orb::before {
+  opacity: 0.92;
+  transform: scale(1);
+}
+
+#login-screen.lamp-on.lamp-focus .login-ambient-orb::before {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+#login-screen .login-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(20, 24, 34, 0.92) 0%, rgba(12, 15, 22, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 28px 70px -16px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: border-color 0.45s ease, box-shadow 0.45s ease;
+}
+
+#login-screen.lamp-on .login-card {
+  border-color: rgba(251, 191, 36, 0.22);
+  box-shadow:
+    0 28px 70px -16px rgba(0, 0, 0, 0.85),
+    0 0 44px -12px rgba(245, 158, 11, 0.22),
+    inset 0 1px 0 rgba(253, 224, 71, 0.16);
+}
+
+#login-screen.lamp-on.lamp-focus .login-card {
+  border-color: rgba(251, 191, 36, 0.38);
+  box-shadow:
+    0 30px 76px -16px rgba(0, 0, 0, 0.88),
+    0 0 58px -10px rgba(245, 158, 11, 0.32),
+    inset 0 1px 0 rgba(253, 224, 71, 0.24);
+}
+
+#login-screen .login-card-topbeam {
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.85), transparent);
+  opacity: 0.14;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+#login-screen.lamp-on .login-card-topbeam {
+  opacity: 0.85;
+}
+
+#login-screen.lamp-on.lamp-focus .login-card-topbeam {
+  opacity: 1;
+}
+
+#login-screen .login-dark-input {
+  background-color: rgba(15, 19, 29, 0.86);
+  border: 1.5px solid rgba(148, 163, 184, 0.18);
+  color: #f8fafc;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+#login-screen .login-dark-input::placeholder {
+  color: #64748b;
+}
+
+#login-screen .login-dark-input:hover {
+  border-color: rgba(251, 191, 36, 0.34);
+}
+
+#login-screen .login-dark-input:focus {
+  background-color: rgba(18, 22, 34, 0.98);
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+}
+
+#login-screen .login-dark-input:-webkit-autofill,
+#login-screen .login-dark-input:-webkit-autofill:hover,
+#login-screen .login-dark-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f8fafc;
+  -webkit-box-shadow: 0 0 0 1000px #121622 inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Interactive Desk Lamp Visual */
+#login-screen .desk-lamp-btn {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#login-screen .desk-lamp-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.55);
+  border-radius: 1.5rem;
+}
+
+#login-screen .lamp-cone {
+  opacity: 0;
+  transform-origin: 120px 118px;
+  transform: scaleY(0.86);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+#login-screen.lamp-on .lamp-cone {
+  opacity: 0.88;
+  transform: scaleY(1);
+}
+
+#login-screen.lamp-on.lamp-focus .lamp-cone {
+  opacity: 1;
+  transform: scaleY(1.03);
+}
+
+#login-screen .lamp-bulb-core {
+  fill: #475569;
+  transition: fill 0.4s ease, filter 0.4s ease;
+}
+
+#login-screen.lamp-on .lamp-bulb-core {
+  fill: #fde68a;
+  filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.95));
+}
+
+#login-screen .lamp-table-pool {
+  opacity: 0.08;
+  transition: opacity 0.55s ease;
+}
+
+#login-screen.lamp-on .lamp-table-pool {
+  opacity: 0.85;
+}
+
+#login-screen.lamp-on.lamp-focus .lamp-table-pool {
+  opacity: 1;
+}
+
+#login-screen .lamp-cord-group {
+  transform-origin: 146px 116px;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#login-screen .desk-lamp-btn:hover .lamp-cord-group {
+  transform: translateY(3px);
+}
+
+@keyframes lampCordPull {
+  0%   { transform: translateY(0); }
+  35%  { transform: translateY(11px); }
+  75%  { transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}
+
+#login-screen .lamp-cord-group.is-pulling {
+  animation: lampCordPull 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #login-screen,
+  #login-screen * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* 80mm Thermal Printer Print Styles */
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  #print-area, #print-area * {
+    visibility: visible !important;
+  }
+  #print-area {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 80mm !important;
+    padding: 4mm !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: none !important;
+    font-size: 12px !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
