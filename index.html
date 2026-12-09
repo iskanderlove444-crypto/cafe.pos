@@ -368,17 +368,7 @@
             <path d="M88 266 C92 255 148 255 152 266 Z" fill="#1e293b" />
             <rect x="115" y="252" width="10" height="8" rx="2" fill="#b45309" />
           </svg>
-
-          <span id="login-lamp-status-pill" class="mt-1 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-amber-400/25 text-[11px] font-bold text-amber-200/90 group-hover:border-amber-400/50 transition">
-            <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></span>
-            <span>إضاءة دافئة • اضغط لسحب الخيط</span>
-          </span>
         </button>
-
-        <div class="mt-4 max-w-xs space-y-1">
-          <p class="text-xs font-extrabold text-slate-300 tracking-wide">مساحة عمل سريعة وآمنة لإدارة الكافيه</p>
-          <p class="text-[11px] font-medium text-slate-500">نقاط البيع • الطاولات • الشيفتات • المخزون • التقارير</p>
-        </div>
       </div>
 
       <!-- Login Card Column -->
@@ -10853,13 +10843,6 @@
       if (mobileBtn) {
         mobileBtn.setAttribute('aria-pressed', String(nextOn));
         mobileBtn.textContent = nextOn ? '💡' : '🌙';
-      }
-
-      const pill = document.getElementById('login-lamp-status-pill');
-      if (pill) {
-        pill.innerHTML = nextOn
-          ? '<span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></span><span>إضاءة دافئة • اضغط لسحب الخيط</span>'
-          : '<span class="w-2 h-2 rounded-full bg-slate-500"></span><span>وضع خافت • اضغط لتشغيل الإضاءة</span>';
       }
     }
 
