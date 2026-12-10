@@ -82,7 +82,11 @@
       try {
         sessionStorage.setItem(SESSION_UID_KEY, String(user.id));
       } catch (e) {}
-      logAudit('تسجيل دخول', `دخول المستخدم ${user.name} (${user.role === 'admin' ? 'أدمن' : 'كاشير'})${methodLabel ? ` — ${methodLabel}` : ''}`);
+      logAudit(
+        'تسجيل دخول',
+        `دخول المستخدم ${user.name} (${user.role === 'admin' ? 'أدمن' : 'كاشير'})${user.phone ? ` — ${user.phone}` : ''}${methodLabel ? ` — ${methodLabel}` : ''}`,
+        user.name
+      );
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       applyRoleUI();
@@ -107,22 +111,26 @@
 
       const matched = state.users.find(u => u.phone && normalizePhone(u.phone) === normPhone);
       if (!matched) {
+        logAudit('login_failed', `محاولة دخول فاشلة — رقم غير مسجل (${normPhone})`, normPhone);
         errEl.textContent = 'رقم التليفون أو كلمة المرور غير صحيحة!';
         return;
       }
 
       if (matched.active === false) {
+        logAudit('login_failed', `محاولة دخول فاشلة لحساب موقوف (${normPhone})`, matched.name);
         errEl.textContent = 'هذا الحساب موقوف حالياً. تواصل مع الأدمن لإعادة تفعيله.';
         return;
       }
 
       if (!matched.passwordHash) {
+        logAudit('login_failed', `محاولة دخول فاشلة — لم يتم تعيين كلمة مرور (${normPhone})`, matched.name);
         errEl.textContent = 'لم يتم تعيين كلمة مرور لهذا الحساب بعد. تواصل مع الأدمن.';
         return;
       }
 
       const passOk = await verifySecret(password, matched.passwordHash);
       if (!passOk) {
+        logAudit('login_failed', `محاولة دخول فاشلة — كلمة مرور غير صحيحة (${normPhone})`, matched.name);
         errEl.textContent = 'رقم التليفون أو كلمة المرور غير صحيحة!';
         return;
       }
@@ -230,7 +238,7 @@
 
     function logoutUser(silent = false) {
       if (state.currentUser && !silent) {
-        logAudit('تسجيل خروج', `خروج المستخدم ${state.currentUser.name}`);
+        logAudit('تسجيل خروج', `خروج المستخدم ${state.currentUser.name}`, state.currentUser.name);
       }
       state.currentUser = null;
       state.pendingAdminAction = null;
