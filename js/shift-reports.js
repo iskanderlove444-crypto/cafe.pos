@@ -11,6 +11,7 @@
       };
       logAudit('فتح وردية', `فتح وردية جديدة بعهدة ${formatEGP(cash)}`);
       saveState();
+      syncShiftRow(state.currentShift);
       updateShiftHeaderIndicator();
       renderShiftView();
       showToast('تم فتح الوردية بنجاح');
@@ -94,13 +95,15 @@
       const amount = Number(document.getElementById('expense-amount').value) || 0;
       if (!desc || amount <= 0) return;
 
-      state.currentShift.expenses.unshift({
+      const expense = {
         id: Date.now(), desc, amount, user: state.currentUser.name, timestamp: Date.now()
-      });
+      };
+      state.currentShift.expenses.unshift(expense);
       logAudit('مصروف نثري', `${desc} بمبلغ ${formatEGP(amount)}`);
       document.getElementById('expense-desc').value = '';
       document.getElementById('expense-amount').value = '';
       saveState();
+      insertExpenseRow(expense, { expenseType: 'shift', shiftId: state.currentShift.id, category: 'نثرية وردية' });
       renderShiftView();
       showToast('تم تسجيل المصروف');
     }
@@ -157,6 +160,7 @@
       state.currentShift = null;
       logAudit('إغلاق وردية (Z-Report)', `بواسطة ${closedRecord.cashierName} | المتوقع: ${formatEGP(closedRecord.expectedCash)} | الفعلي: ${formatEGP(actual)} | الفرق: ${formatEGP(diff)}`);
       saveState();
+      syncShiftRow(closedRecord);
       closeModal('modal-close-shift');
       updateShiftHeaderIndicator();
       renderShiftView();
@@ -201,6 +205,7 @@
       ord.voidedBy = adminUser.name;
       logAudit('إلغاء فاتورة (Void)', `تم إلغاء الفاتورة #${ord.orderNo} (${formatEGP(ord.total)}) بواسطة ${adminUser.name}`);
       saveState();
+      updateOrderStatusRow(ord.orderNo, 'voided', { voided: true, voidedBy: adminUser.name });
       updateInventoryLowStockBadge();
       const invView = document.getElementById('view-inventory');
       if (invView && !invView.classList.contains('hidden')) {
@@ -300,6 +305,7 @@
       state.fixedExpenses.unshift(record);
       logAudit('إضافة مصروف ثابت', `${record.category} — ${record.title} (${formatEGP(record.amount)}) [${record.paymentMethod}]`);
       saveState();
+      insertExpenseRow(record, { expenseType: 'fixed' });
 
       const titleEl = document.getElementById('fixed-exp-title');
       const amountEl = document.getElementById('fixed-exp-amount');
@@ -323,6 +329,7 @@
           state.fixedExpenses = state.fixedExpenses.filter(e => e.id !== id);
           logAudit('حذف مصروف ثابت', `${target.category} — ${target.title} (${formatEGP(target.amount)})`);
           saveState();
+          deleteExpenseRow(target.cloudId || target.id);
           renderAdminReports();
           showToast('تم حذف المصروف الثابت');
         }

@@ -232,6 +232,7 @@
         if (state.activeTarget === id) state.activeTarget = 'takeaway';
         logAudit('حذف ترابيزة', `تم حذف ${t.name}`);
         saveState();
+        syncActiveTableRow(id);
         populateTableSelect();
         renderTablesGrid();
         renderTablesManageList();
@@ -431,6 +432,7 @@
         });
       }
       saveState();
+      syncActiveTableRow(state.activeTarget);
       renderCart();
       populateTableSelect();
       updateOccupiedTablesBadge();
@@ -513,6 +515,7 @@
       }
       if (!order.items.length) order.openedAt = null;
       saveState();
+      syncActiveTableRow(state.activeTarget);
       renderCart();
       populateTableSelect();
       updateOccupiedTablesBadge();
@@ -523,6 +526,7 @@
       order.items.splice(idx, 1);
       if (!order.items.length) order.openedAt = null;
       saveState();
+      syncActiveTableRow(state.activeTarget);
       renderCart();
       populateTableSelect();
       updateOccupiedTablesBadge();
@@ -537,6 +541,7 @@
           order.discountVal = 0;
           order.openedAt = null;
           saveState();
+          syncActiveTableRow(state.activeTarget);
           renderCart();
           populateTableSelect();
           updateOccupiedTablesBadge();
@@ -556,6 +561,7 @@
       const order = getCurrentOrder();
       if (!order.items.length) return showToast('السلة فارغة', 'error');
       saveState();
+      syncActiveTableRow(state.activeTarget);
       populateTableSelect();
       updateOccupiedTablesBadge();
       showToast(`تم حفظ طلب ${getTargetLabel(state.activeTarget)}`);
@@ -576,6 +582,7 @@
       order.discountVal = Math.max(0, Number(document.getElementById('modal-discount-val').value) || 0);
       order.discountType = document.getElementById('modal-discount-type').value;
       saveState();
+      syncActiveTableRow(state.activeTarget);
       renderCart();
       closeModal('modal-discount');
       logAudit('تطبيق خصم', `خصم ${order.discountVal} (${order.discountType === 'percent' ? '%' : 'ج.م'}) على ${getTargetLabel(state.activeTarget)}`);
@@ -937,6 +944,7 @@
       document.getElementById('print-area').innerHTML = html;
       order.items.forEach(it => { it.sentToBarQty = it.qty; });
       saveState();
+      syncActiveTableRow(state.activeTarget);
       renderCart();
       openModal('modal-receipt');
     }
@@ -1031,6 +1039,8 @@
       state.pendingTransferTarget = null;
       logAudit('نقل ترابيزة', `${toIsEmpty ? 'نقل' : 'دمج'} طلب ${getTargetLabel(from)} إلى ${getTargetLabel(to)}`);
       saveState();
+      syncActiveTableRow(from);
+      syncActiveTableRow(to);
       closeModal('modal-transfer-table');
       populateTableSelect();
       updateOccupiedTablesBadge();
@@ -1257,9 +1267,11 @@
         paymentBreakdown = { cash: cashRecorded, visa: mVisa, instapay: mInstapay };
       }
 
+      const affectedTarget = split ? split.sourceTarget : state.activeTarget;
       const completed = {
         orderNo: state.orderCounter++,
         shiftId: state.currentShift ? state.currentShift.id : null,
+        tableId: affectedTarget !== 'takeaway' ? affectedTarget : null,
         timestamp: Date.now(),
         cashierName: state.currentUser.name,
         target: split ? `${getTargetLabel(split.sourceTarget)} (حساب منفصل)` : getTargetLabel(state.activeTarget),
@@ -1300,6 +1312,11 @@
       }
       deductInventoryForOrder(completed);
       saveState();
+      insertOrderRow(completed);
+      syncActiveTableRow(affectedTarget);
+      if (split && state.activeTarget !== affectedTarget) {
+        syncActiveTableRow(state.activeTarget);
+      }
       closeModal('modal-checkout');
       renderCart();
       populateTableSelect();
@@ -1333,9 +1350,11 @@
       const totals = calculateOrderTotals(order);
       const compReason = (document.getElementById('comp-reason-input').value || '').trim();
 
+      const affectedTarget = split ? split.sourceTarget : state.activeTarget;
       const completed = {
         orderNo: state.orderCounter++,
         shiftId: state.currentShift ? state.currentShift.id : null,
+        tableId: affectedTarget !== 'takeaway' ? affectedTarget : null,
         timestamp: Date.now(),
         cashierName: state.currentUser.name,
         target: split ? `${getTargetLabel(split.sourceTarget)} (حساب منفصل)` : getTargetLabel(state.activeTarget),
@@ -1382,6 +1401,11 @@
       logAudit('ضيافة إدارة', `فاتورة #${completed.orderNo} — القيمة الأصلية: ${formatEGP(completed.compOriginalValue)} | التكلفة: ${formatEGP(completed.totalCost)} | موافقة: ${adminUser.name}${compReason ? ` | السبب: ${compReason}` : ''}`);
       deductInventoryForOrder(completed);
       saveState();
+      insertOrderRow(completed);
+      syncActiveTableRow(affectedTarget);
+      if (split && state.activeTarget !== affectedTarget) {
+        syncActiveTableRow(state.activeTarget);
+      }
       closeModal('modal-checkout');
       renderCart();
       populateTableSelect();
