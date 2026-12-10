@@ -661,6 +661,7 @@
           applyParsedState(data.data);
           await loadBranchTablesAndOrders(true);
           await loadBranchShiftsAndExpenses(true);
+          await loadBranchInventoryLogs(true);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(buildPersistPayload()));
           refreshCurrentView();
           setCloudSyncStatus('synced', '☁️ متصل بالسحابة');
@@ -668,6 +669,7 @@
           // First run: seed cloud database with current state
           await loadBranchTablesAndOrders(true);
           await loadBranchShiftsAndExpenses(true);
+          await loadBranchInventoryLogs(true);
           await pushStateToCloud(buildPersistPayload());
         }
       } catch (e) {
@@ -1383,6 +1385,193 @@
         }
       } catch (e) {
         console.error('Supabase loadBranchShiftsAndExpenses error:', e);
+      }
+    }
+
+    // ==================== PHASE 4: ROW-LEVEL BRANCH SYNC (INVENTORY LOGS) ====================
+    function mapInventoryLogReason(logObj) {
+      const validReasons = ['sale', 'restock', 'waste', 'stocktake', 'void_return'];
+      const explicit = String((logObj && logObj.reason) || '').trim().toLowerCase();
+      if (validReasons.includes(explicit)) return explicit;
+      const rawType = String((logObj && logObj.type) || '').trim().toLowerCase();
+      if (rawType === 'sale') return 'sale';
+      if (rawType === 'purchase' || rawType === 'restock') return 'restock';
+      if (rawType === 'waste') return 'waste';
+      if (rawType === 'void_return') return 'void_return';
+      if (rawType === 'stocktake') return 'stocktake';
+      if (rawType === 'adjust') {
+        const noteStr = String((logObj && logObj.note) || '');
+        if (noteStr.includes('استرجاع إلغاء فاتورة')) return 'void_return';
+        return 'stocktake';
+      }
+      return 'stocktake';
+    }
+
+    function mapInventoryReasonToLocalType(reason) {
+      const r = String(reason || '').trim().toLowerCase();
+      if (r === 'sale') return 'sale';
+      if (r === 'restock') return 'purchase';
+      if (r === 'waste') return 'waste';
+      return 'adjust';
+    }
+
+    function buildInventoryLogRowPayload(logObj) {
+      if (!logObj || typeof logObj !== 'object') return null;
+      const itemId = logObj.itemId !== undefined && logObj.itemId !== null
+        ? String(logObj.itemId)
+        : (logObj.item_id !== undefined && logObj.item_id !== null ? String(logObj.item_id) : '');
+      if (!itemId) return null;
+      const changeQty = Number(logObj.qtyDelta ?? logObj.change_qty ?? logObj.changeQty ?? 0);
+      const refRaw = logObj.refId ?? logObj.ref_id ?? logObj.id ?? null;
+      const refId = (refRaw !== null && refRaw !== undefined && String(refRaw).trim() !== '')
+        ? String(refRaw)
+        : null;
+      return {
+        branch_id: BRANCH_ID,
+        item_id: itemId,
+        change_qty: Number.isFinite(changeQty) ? changeQty : 0,
+        reason: mapInventoryLogReason(logObj),
+        ref_id: refId,
+        actor: String(logObj.user || logObj.actor || (state.currentUser && state.currentUser.name) || 'النظام')
+      };
+    }
+
+    function mergeInventoryLogRowIntoLocalState(row) {
+      if (!row || typeof row !== 'object') return false;
+      const itemId = row.item_id !== null && row.item_id !== undefined ? String(row.item_id) : '';
+      if (!itemId) return false;
+      if (!Array.isArray(state.inventoryLogs)) state.inventoryLogs = [];
+
+      const rowId = row.id !== null && row.id !== undefined ? String(row.id) : null;
+      const refId = row.ref_id !== null && row.ref_id !== undefined && String(row.ref_id).trim() !== ''
+        ? String(row.ref_id)
+        : '';
+      const reason = mapInventoryLogReason({ reason: row.reason });
+      const qtyDelta = Number(row.change_qty) || 0;
+      const createdTs = row.created_at ? Date.parse(row.created_at) : NaN;
+      const timestamp = Number.isFinite(createdTs) ? createdTs : Date.now();
+      const actor = String(row.actor || 'النظام').trim();
+
+      const existing = state.inventoryLogs.find(l => {
+        if (!l) return false;
+        if (rowId && (String(l.id) === rowId || String(l.cloudId || '') === rowId)) return true;
+        if (refId) {
+          if (String(l.id) === refId) return true;
+          if (String(l.refId || '') === refId && String(l.itemId) === itemId && mapInventoryLogReason(l) === reason) {
+            return true;
+          }
+        }
+        return (
+          String(l.itemId) === itemId &&
+          mapInventoryLogReason(l) === reason &&
+          Math.abs((Number(l.qtyDelta) || 0) - qtyDelta) < 1e-4 &&
+          Math.abs((Number(l.timestamp) || 0) - timestamp) < 15000
+        );
+      });
+
+      if (existing) {
+        if (rowId && !existing.cloudId) existing.cloudId = rowId;
+        return false;
+      }
+
+      const invItem = (Array.isArray(state.inventory) ? state.inventory : []).find(i => String(i.id) === itemId);
+      const unitCost = invItem ? (Number(invItem.unitCost) || 0) : 0;
+      const totalValue = Number((qtyDelta * unitCost).toFixed(2));
+      const reasonLabels = {
+        sale: 'استهلاك بيع',
+        restock: 'توريد مخزن',
+        waste: 'هالك مخزن',
+        stocktake: 'جرد وتعديل مخزن',
+        void_return: 'استرجاع إلغاء فاتورة'
+      };
+      const note = refId
+        ? `${reasonLabels[reason] || 'حركة مخزن'} (${refId})`
+        : (reasonLabels[reason] || 'حركة مخزن');
+
+      state.inventoryLogs.push({
+        id: rowId || ('invlog_' + timestamp + '_' + Math.random().toString(36).slice(2, 6)),
+        cloudId: rowId || undefined,
+        refId: refId || undefined,
+        reason,
+        timestamp,
+        itemId: invItem ? invItem.id : itemId,
+        itemName: invItem ? invItem.name : itemId,
+        unit: invItem ? (invItem.unit || '') : '',
+        type: mapInventoryReasonToLocalType(reason),
+        qtyDelta,
+        newStock: invItem ? (Number(invItem.stock) || 0) : 0,
+        unitCost,
+        totalValue,
+        user: actor,
+        note
+      });
+      return true;
+    }
+
+    async function insertInventoryLogRow(logObj) {
+      if (!supabaseClient || !logObj || typeof logObj !== 'object') return;
+      try {
+        const row = buildInventoryLogRowPayload(logObj);
+        if (!row) return;
+        const { error } = await supabaseClient
+          .from('inventory_logs')
+          .insert(row);
+        if (error) console.error('Supabase insertInventoryLogRow error:', error);
+      } catch (e) {
+        console.error('Supabase insertInventoryLogRow error:', e);
+      }
+    }
+
+    async function insertInventoryLogBatch(logsArray) {
+      if (!supabaseClient || !Array.isArray(logsArray) || !logsArray.length) return;
+      try {
+        const rows = logsArray
+          .map(buildInventoryLogRowPayload)
+          .filter(Boolean);
+        if (!rows.length) return;
+        const { error } = await supabaseClient
+          .from('inventory_logs')
+          .insert(rows);
+        if (error) console.error('Supabase insertInventoryLogBatch error:', error);
+      } catch (e) {
+        console.error('Supabase insertInventoryLogBatch error:', e);
+      }
+    }
+
+    async function loadBranchInventoryLogs(skipRefresh = false) {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('inventory_logs')
+          .select('id, branch_id, item_id, change_qty, reason, ref_id, actor, created_at')
+          .eq('branch_id', BRANCH_ID)
+          .order('created_at', { ascending: false })
+          .limit(300);
+
+        if (error) {
+          console.error('Supabase loadBranchInventoryLogs error:', error);
+          return;
+        }
+        if (!Array.isArray(data) || data.length === 0) return;
+
+        let changed = false;
+        data.forEach(row => {
+          if (mergeInventoryLogRowIntoLocalState(row)) changed = true;
+        });
+
+        if (changed) {
+          state.inventoryLogs.sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+          if (!skipRefresh) {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(buildPersistPayload()));
+            } catch (e) {
+              console.error('Save state error:', e);
+            }
+            refreshCurrentView();
+          }
+        }
+      } catch (e) {
+        console.error('Supabase loadBranchInventoryLogs error:', e);
       }
     }
 

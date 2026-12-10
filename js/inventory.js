@@ -245,8 +245,11 @@
       state.inventory.push(newItem);
 
       if (stock > 0) {
-        state.inventoryLogs.unshift({
-          id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        const invLogId = 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6);
+        const invLog = {
+          id: invLogId,
+          refId: invLogId,
+          reason: 'restock',
           timestamp: now,
           itemId: newItem.id,
           itemName: newItem.name,
@@ -258,7 +261,9 @@
           totalValue: stock * unitCost,
           user: state.currentUser ? state.currentUser.name : 'النظام',
           note: 'رصيد افتتاحي'
-        });
+        };
+        state.inventoryLogs.unshift(invLog);
+        if (typeof insertInventoryLogRow === 'function') insertInventoryLogRow(invLog);
       }
 
       logAudit('إضافة خامة للمخزن', `إضافة "${name}" برصيد ${formatInvQty(stock)} ${unit} (حد التنبيه: ${formatInvQty(minStock)}، سعر الوحدة: ${formatInvUnitCost(unitCost)})`);
@@ -515,8 +520,10 @@
           : '';
         const finalLogNote = [supplierSuffix, note].filter(Boolean).join(' — ');
 
-        state.inventoryLogs.unshift({
+        const invLog = {
           id: invLogId,
+          refId: invLogId,
+          reason: 'restock',
           timestamp: now,
           itemId: item.id,
           itemName: item.name,
@@ -528,7 +535,9 @@
           totalValue: logTotalVal,
           user: actor,
           note: finalLogNote
-        });
+        };
+        state.inventoryLogs.unshift(invLog);
+        if (typeof insertInventoryLogRow === 'function') insertInventoryLogRow(invLog);
 
         if (supplier) {
           if (!Array.isArray(state.supplierTransactions)) state.supplierTransactions = [];
@@ -565,8 +574,11 @@
         item.stock = Math.max(0, (Number(item.stock) || 0) - qty);
         item.updatedAt = now;
         const wasteValue = qty * (Number(item.unitCost) || 0);
-        state.inventoryLogs.unshift({
-          id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        const wasteLogId = 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6);
+        const wasteLog = {
+          id: wasteLogId,
+          refId: wasteLogId,
+          reason: 'waste',
           timestamp: now,
           itemId: item.id,
           itemName: item.name,
@@ -578,7 +590,9 @@
           totalValue: wasteValue,
           user: actor,
           note
-        });
+        };
+        state.inventoryLogs.unshift(wasteLog);
+        if (typeof insertInventoryLogRow === 'function') insertInventoryLogRow(wasteLog);
         logAudit('تسجيل هالك مخزن', `هالك -${formatInvQty(qty)} ${item.unit} من "${item.name}" بقيمة ${formatEGP(wasteValue)} — السبب: ${note}`);
         saveState();
         showToast(`تم تسجيل هالك ${formatInvQty(qty)} ${item.unit} من "${item.name}"`);
@@ -594,8 +608,11 @@
         item.stock = actualStock;
         item.updatedAt = now;
         const diffValue = diff * (Number(item.unitCost) || 0);
-        state.inventoryLogs.unshift({
-          id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        const adjustLogId = 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6);
+        const adjustLog = {
+          id: adjustLogId,
+          refId: adjustLogId,
+          reason: 'stocktake',
           timestamp: now,
           itemId: item.id,
           itemName: item.name,
@@ -607,7 +624,9 @@
           totalValue: diffValue,
           user: actor,
           note
-        });
+        };
+        state.inventoryLogs.unshift(adjustLog);
+        if (typeof insertInventoryLogRow === 'function') insertInventoryLogRow(adjustLog);
         logAudit('جرد وتعديل مخزن', `جرد "${item.name}" من ${formatInvQty(prevStock)} إلى ${formatInvQty(actualStock)} ${item.unit} (الفرق: ${diff > 0 ? '+' : ''}${formatInvQty(diff)})${note ? ' — ' + note : ''}`);
         saveState();
         showToast(`تم اعتماد الجرد لـ "${item.name}"`);
@@ -1599,14 +1618,18 @@
       const actor = state.currentUser ? state.currentUser.name : 'النظام';
       const orderRef = order.orderNo !== undefined && order.orderNo !== null ? order.orderNo : (order.id ?? '');
       const noteText = (order.isComp ? 'ضيافة إدارة - فاتورة #' : 'بيع - فاتورة #') + orderRef;
+      const batchLogs = [];
 
       usageList.forEach(usage => {
         const invItem = state.inventory.find(i => String(i.id) === String(usage.itemId));
         if (!invItem) return;
         invItem.stock = Number(((Number(invItem.stock) || 0) - usage.qty).toFixed(6));
         invItem.updatedAt = now;
-        state.inventoryLogs.unshift({
-          id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        const logId = 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6);
+        const logEntry = {
+          id: logId,
+          refId: orderRef !== '' ? ('order_' + orderRef) : logId,
+          reason: 'sale',
           timestamp: now,
           itemId: invItem.id,
           itemName: usage.itemName,
@@ -1618,8 +1641,14 @@
           totalValue: -(usage.qty * usage.unitCost),
           user: actor,
           note: noteText
-        });
+        };
+        state.inventoryLogs.unshift(logEntry);
+        batchLogs.push(logEntry);
       });
+
+      if (batchLogs.length && typeof insertInventoryLogBatch === 'function') {
+        insertInventoryLogBatch(batchLogs);
+      }
 
       order.inventoryDeductions = usageList;
       order.inventoryVoidAction = null;
@@ -1670,6 +1699,7 @@
       const actor = adminUser ? adminUser.name : (state.currentUser ? state.currentUser.name : 'النظام');
 
       if (action === 'restock') {
+        const batchLogs = [];
         deductions.forEach(d => {
           const qty = Number(d.qty) || 0;
           const unitCost = Number(d.unitCost) || 0;
@@ -1678,8 +1708,11 @@
           if (!invItem) return;
           invItem.stock = Number(((Number(invItem.stock) || 0) + qty).toFixed(6));
           invItem.updatedAt = now;
-          state.inventoryLogs.unshift({
-            id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          const logId = 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6);
+          const logEntry = {
+            id: logId,
+            refId: orderRef !== '' ? ('void_' + orderRef) : logId,
+            reason: 'void_return',
             timestamp: now,
             itemId: invItem.id,
             itemName: invItem.name,
@@ -1691,14 +1724,20 @@
             totalValue: qty * unitCost,
             user: actor,
             note: 'استرجاع إلغاء فاتورة #' + orderRef
-          });
+          };
+          state.inventoryLogs.unshift(logEntry);
+          batchLogs.push(logEntry);
         });
+        if (batchLogs.length && typeof insertInventoryLogBatch === 'function') {
+          insertInventoryLogBatch(batchLogs);
+        }
         ord.inventoryVoidAction = 'restocked';
         logAudit('استرجاع خامات إلغاء فاتورة', `تم إرجاع خامات الفاتورة #${orderRef} للمخزن (${deductions.length} خامة) بواسطة ${actor}`);
         closeModal('modal-void-inventory');
         finalizeVoidInvoice(ord, adminUser, `تم إلغاء الفاتورة #${orderRef} وإرجاع الخامات للمخزن`);
       } else if (action === 'waste') {
         let totalWasteVal = 0;
+        const batchLogs = [];
         deductions.forEach(d => {
           const qty = Number(d.qty) || 0;
           const unitCost = Number(d.unitCost) || 0;
@@ -1707,8 +1746,11 @@
           const currentStock = invItem ? (Number(invItem.stock) || 0) : 0;
           const lossVal = qty * unitCost;
           totalWasteVal += lossVal;
-          state.inventoryLogs.unshift({
-            id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          const logId = 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6);
+          const logEntry = {
+            id: logId,
+            refId: orderRef !== '' ? ('void_waste_' + orderRef) : logId,
+            reason: 'waste',
             timestamp: now,
             itemId: invItem ? invItem.id : d.itemId,
             itemName: invItem ? invItem.name : d.itemName,
@@ -1720,8 +1762,13 @@
             totalValue: -lossVal,
             user: actor,
             note: 'هالك إلغاء فاتورة بعد التحضير #' + orderRef
-          });
+          };
+          state.inventoryLogs.unshift(logEntry);
+          batchLogs.push(logEntry);
         });
+        if (batchLogs.length && typeof insertInventoryLogBatch === 'function') {
+          insertInventoryLogBatch(batchLogs);
+        }
         ord.inventoryVoidAction = 'waste';
         logAudit('تسجيل هالك إلغاء فاتورة', `تم تسجيل خامات الفاتورة #${orderRef} كهالك بعد التحضير بقيمة ${formatEGP(totalWasteVal)} بواسطة ${actor}`);
         closeModal('modal-void-inventory');
@@ -1884,8 +1931,10 @@
 
       const now = Date.now();
       const actor = state.currentUser ? state.currentUser.name : 'النظام';
+      const stocktakeId = 'st_' + now + '_' + Math.random().toString(36).slice(2, 6);
       const logNote = 'جرد شامل' + (note ? ' - ' + note : '');
       const recordItems = [];
+      const batchLogs = [];
       let totalVarianceValue = 0;
 
       changes.forEach(({ invItem, expected, actual, diffQty }) => {
@@ -1896,8 +1945,10 @@
         invItem.stock = actual;
         invItem.updatedAt = now;
 
-        state.inventoryLogs.unshift({
+        const logEntry = {
           id: 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          refId: stocktakeId,
+          reason: 'stocktake',
           timestamp: now,
           itemId: invItem.id,
           itemName: invItem.name,
@@ -1909,7 +1960,9 @@
           totalValue: diffValue,
           user: actor,
           note: logNote
-        });
+        };
+        state.inventoryLogs.unshift(logEntry);
+        batchLogs.push(logEntry);
 
         recordItems.push({
           itemId: invItem.id,
@@ -1923,10 +1976,14 @@
         });
       });
 
+      if (batchLogs.length && typeof insertInventoryLogBatch === 'function') {
+        insertInventoryLogBatch(batchLogs);
+      }
+
       totalVarianceValue = Number(totalVarianceValue.toFixed(2));
       if (!Array.isArray(state.stocktakeHistory)) state.stocktakeHistory = [];
       state.stocktakeHistory.unshift({
-        id: 'st_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        id: stocktakeId,
         timestamp: now,
         user: actor,
         note,
