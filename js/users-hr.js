@@ -744,6 +744,7 @@
           state.fixedExpenses.unshift(expRec);
           logAudit('صرف راتب', `صرف راتب ${user.name} عن ${month} بقيمة ${formatEGP(p.netPayable)} (مُرحّل للمصروفات الثابتة)`);
           saveState();
+          if (typeof insertExpenseRow === 'function') insertExpenseRow(expRec, { expenseType: 'fixed' });
           renderStaffHR();
           showToast(`تم صرف راتب ${user.name} (${formatEGP(p.netPayable)}) وتسجيله في المصروفات الثابتة`);
         }

@@ -136,7 +136,7 @@
         showConfirm(
           'تأكيد مسح بيانات التجارب',
           `سيتم مسح البنود التالية نهائياً: ${selectedLabels.join('، ')}. لن يتم المساس بالمستخدمين أو المنيو أو الوصفات أو الترابيزات أو الإعدادات. هل أنت متأكد؟`,
-          () => {
+          async () => {
             if (clearSales) {
               state.completedOrders = [];
               state.openOrders = {};
@@ -178,6 +178,44 @@
             }
 
             saveState();
+
+            if (supabaseClient) {
+              const runBranchDelete = async (table, extraFilter = null) => {
+                try {
+                  let query = supabaseClient
+                    .from(table)
+                    .delete()
+                    .eq('branch_id', BRANCH_ID);
+                  if (extraFilter) query = query.eq(extraFilter.column, extraFilter.value);
+                  const { error } = await query;
+                  if (error) console.error(`Supabase clear test data (${table}) error:`, error);
+                } catch (e) {
+                  console.error(`Supabase clear test data (${table}) error:`, e);
+                }
+              };
+              try {
+                const deleteTasks = [];
+                if (clearSales) {
+                  deleteTasks.push(runBranchDelete('orders'));
+                  deleteTasks.push(runBranchDelete('shifts'));
+                  deleteTasks.push(runBranchDelete('active_tables'));
+                  deleteTasks.push(runBranchDelete('expenses', { column: 'expense_type', value: 'shift' }));
+                }
+                if (clearInvLogs) {
+                  deleteTasks.push(runBranchDelete('inventory_logs'));
+                }
+                if (clearFixedExpenses) {
+                  deleteTasks.push(runBranchDelete('expenses', { column: 'expense_type', value: 'fixed' }));
+                }
+                if (clearAudit) {
+                  deleteTasks.push(runBranchDelete('audit_logs'));
+                }
+                await Promise.all(deleteTasks);
+              } catch (e) {
+                console.error('Supabase clear test data error:', e);
+              }
+            }
+
             closeModal('modal-clear-test-data');
             updateShiftHeaderIndicator();
             updateOccupiedTablesBadge();

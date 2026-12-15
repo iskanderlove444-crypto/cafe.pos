@@ -1417,6 +1417,7 @@
           const subCost = invItem ? (Number(entry.qty) || 0) * (Number(invItem.unitCost) || 0) : 0;
           return `
             <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-extrabold text-slate-800 text-xs">
                 ${invItem ? escapeHtml(invItem.name) : `<span class="text-rose-600">خامة محذوفة</span>`}
               </td>
               <td class="py-2.5 px-3 font-bold text-slate-700 text-xs">
