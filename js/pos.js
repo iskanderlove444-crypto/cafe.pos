@@ -302,26 +302,26 @@
         return `
           <div
             onclick="${isOut ? '' : (item.hasOptions !== false ? `openAddonModal(${item.id})` : `quickAddItem(${item.id})`)}"
-            class="bg-white rounded-2xl p-3.5 border border-slate-200 flex flex-col justify-between gap-2.5 select-none transition ${
-              isOut ? 'opacity-45 grayscale cursor-not-allowed' : 'hover:border-amber-400 hover:shadow-md cursor-pointer group'
+            class="pos-product-card bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col justify-between gap-3 select-none transition ${
+              isOut ? 'opacity-45 grayscale cursor-not-allowed' : 'hover:border-amber-400/90 hover:shadow-md cursor-pointer group'
             }"
           >
             <div class="flex items-start justify-between gap-2">
-              <div class="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+              <div class="pos-product-icon w-11 h-11 rounded-xl bg-amber-50/90 flex items-center justify-center text-2xl group-hover:scale-105 transition">
                 ${item.icon || '☕'}
               </div>
               ${isOut
                 ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">غير متاح</span>`
-                : `<button type="button" onclick="event.stopPropagation(); quickAddItem(${item.id})" title="إضافة سريعة" class="w-9 h-9 rounded-xl bg-amber-100 hover:bg-amber-600 text-amber-800 hover:text-white font-black text-lg flex items-center justify-center transition">+</button>`
+                : `<button type="button" onclick="event.stopPropagation(); quickAddItem(${item.id})" title="إضافة سريعة" class="pos-quick-add-btn w-9 h-9 rounded-xl bg-amber-100/90 hover:bg-amber-600 text-amber-800 hover:text-white font-black text-lg flex items-center justify-center transition">+</button>`
               }
             </div>
-            <div>
-              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug">${item.name}</h3>
-              <p class="text-[11px] font-semibold text-slate-400 mt-0.5">${item.category}</p>
+            <div class="space-y-0.5">
+              <h3 class="pos-product-title font-extrabold text-slate-900 text-sm sm:text-base leading-snug">${item.name}</h3>
+              <p class="pos-product-cat text-[11px] font-semibold text-slate-400">${item.category}</p>
             </div>
-            <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-              <span class="font-black text-amber-700 text-sm sm:text-base">${item.price} ج.م</span>
-              ${!isOut && item.hasOptions !== false ? `<span class="text-[11px] font-bold text-slate-400 group-hover:text-amber-600">تخصيص ⚙</span>` : ''}
+            <div class="pos-product-footer pt-2.5 border-t border-slate-100 flex items-center justify-between">
+              <span class="pos-product-price font-black text-amber-700 text-sm sm:text-base">${item.price} ج.م</span>
+              ${!isOut && item.hasOptions !== false ? `<span class="text-[11px] font-bold text-slate-400 group-hover:text-amber-600 transition">تخصيص ⚙</span>` : ''}
             </div>
           </div>
         `;
@@ -1227,24 +1227,70 @@
       }
     }
 
-    function completePayment() {
+    let isCheckoutProcessing = false;
+
+    function setCheckoutButtonsBusy(busy) {
+      document.querySelectorAll('.pos-quick-checkout-btn, #btn-pos-checkout-options').forEach(btn => {
+        btn.disabled = busy;
+        btn.classList.toggle('opacity-60', busy);
+        btn.classList.toggle('pointer-events-none', busy);
+      });
+    }
+
+    function quickDirectCheckout(method) {
+      if (isCheckoutProcessing) return;
       if (!state.currentShift) {
-        closeModal('modal-checkout');
+        state.pendingSplitCheckout = null;
         showToast('يجب فتح الوردية أولاً قبل إتمام الدفع', 'error');
         switchTab('shift');
         return;
       }
-      const split = state.pendingSplitCheckout;
-      const order = getCheckoutOrder();
+      state.pendingSplitCheckout = null;
+      const order = getCurrentOrder();
+      if (!order.items.length) return showToast('السلة فارغة', 'error');
+
+      const normalizedMethod = method === 'إنستاباي' ? 'إنستا باي' : method;
+      isCheckoutProcessing = true;
+      setCheckoutButtonsBusy(true);
+      try {
+        state.selectedPaymentMethod = normalizedMethod;
+        completePayment({ direct: true, method: normalizedMethod });
+      } finally {
+        setTimeout(() => {
+          isCheckoutProcessing = false;
+          setCheckoutButtonsBusy(false);
+        }, 450);
+      }
+    }
+
+    function completePayment(opts = null) {
+      const isDirect = Boolean(opts && opts.direct);
+      if (!isDirect && isCheckoutProcessing) return;
+      if (!state.currentShift) {
+        if (!isDirect) closeModal('modal-checkout');
+        showToast('يجب فتح الوردية أولاً قبل إتمام الدفع', 'error');
+        switchTab('shift');
+        return;
+      }
+      const split = isDirect ? null : state.pendingSplitCheckout;
+      const order = isDirect ? getCurrentOrder() : getCheckoutOrder();
+      if (!order || !order.items || !order.items.length) {
+        return showToast('السلة فارغة', 'error');
+      }
       const totals = calculateOrderTotals(order);
-      const method = state.selectedPaymentMethod;
+      const method = (isDirect && opts.method) ? opts.method : state.selectedPaymentMethod;
       let paid = totals.total, change = 0;
       let paymentBreakdown = { cash: 0, visa: 0, instapay: 0 };
 
       if (method === 'كاش') {
-        paid = Number(document.getElementById('cash-received-input').value) || 0;
-        if (paid < totals.total - 0.01) return showToast('المبلغ المدفوع أقل من المطلوب', 'error');
-        change = Math.max(0, paid - totals.total);
+        if (isDirect) {
+          paid = totals.total;
+          change = 0;
+        } else {
+          paid = Number(document.getElementById('cash-received-input').value) || 0;
+          if (paid < totals.total - 0.01) return showToast('المبلغ المدفوع أقل من المطلوب', 'error');
+          change = Math.max(0, paid - totals.total);
+        }
         paymentBreakdown = { cash: totals.total, visa: 0, instapay: 0 };
       } else if (method === 'فيزا') {
         paymentBreakdown = { cash: 0, visa: totals.total, instapay: 0 };
@@ -1265,6 +1311,15 @@
         change = Math.max(0, sum - totals.total);
         const cashRecorded = Math.max(0, mCash - change);
         paymentBreakdown = { cash: cashRecorded, visa: mVisa, instapay: mInstapay };
+      }
+
+      if (!isDirect) {
+        isCheckoutProcessing = true;
+        setCheckoutButtonsBusy(true);
+        setTimeout(() => {
+          isCheckoutProcessing = false;
+          setCheckoutButtonsBusy(false);
+        }, 450);
       }
 
       const affectedTarget = split ? split.sourceTarget : state.activeTarget;
