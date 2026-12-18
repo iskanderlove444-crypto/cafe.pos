@@ -67,7 +67,7 @@
           <svg viewBox="0 0 240 295" class="w-60 h-72 overflow-visible" aria-hidden="true">
             <defs>
               <linearGradient id="lampShadeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#3b322e" />
+                <stop offset="0%" stop-color="#334155" />
                 <stop offset="55%" stop-color="#1e1b1e" />
                 <stop offset="100%" stop-color="#0f1219" />
               </linearGradient>
@@ -77,33 +77,33 @@
                 <stop offset="100%" stop-color="#1e293b" />
               </linearGradient>
               <linearGradient id="lampConeGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.40" />
-                <stop offset="48%" stop-color="#f59e0b" stop-opacity="0.14" />
-                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.32" />
+                <stop offset="48%" stop-color="#10b981" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
               </linearGradient>
               <radialGradient id="lampTablePoolGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.42" />
-                <stop offset="60%" stop-color="#d97706" stop-opacity="0.14" />
-                <stop offset="100%" stop-color="#d97706" stop-opacity="0" />
+                <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.34" />
+                <stop offset="60%" stop-color="#10b981" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
               </radialGradient>
             </defs>
 
-            <!-- Warm Volumetric Light Cone -->
+            <!-- Soft Emerald Light Cone -->
             <polygon class="lamp-cone" points="78,118 162,118 228,272 12,272" fill="url(#lampConeGrad)" />
 
-            <!-- Warm Pool on Desk Surface -->
+            <!-- Soft Light Pool on Desk Surface -->
             <ellipse class="lamp-table-pool" cx="120" cy="272" rx="92" ry="14" fill="url(#lampTablePoolGrad)" />
 
             <!-- Articulated Lamp Arm -->
             <path d="M120 264 L120 236 L176 164 L132 70" fill="none" stroke="url(#lampArmGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-            <!-- Brass Joint Pins -->
-            <circle cx="176" cy="164" r="6" fill="#d97706" stroke="#1e293b" stroke-width="2" />
-            <circle cx="132" cy="70" r="5" fill="#d97706" stroke="#1e293b" stroke-width="2" />
+            <!-- Emerald Joint Pins -->
+            <circle cx="176" cy="164" r="6" fill="#10b981" stroke="#1e293b" stroke-width="2" />
+            <circle cx="132" cy="70" r="5" fill="#10b981" stroke="#1e293b" stroke-width="2" />
 
             <!-- Pull Cord -->
             <g class="lamp-cord-group" id="login-lamp-cord">
               <line x1="146" y1="116" x2="146" y2="162" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="2 1.5" opacity="0.85" />
-              <circle cx="146" cy="166" r="4.5" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.2" />
+              <circle cx="146" cy="166" r="4.5" fill="#10b981" stroke="#d1fae5" stroke-width="1.2" />
             </g>
 
             <!-- Glowing Bulb Inside Shade -->
@@ -112,14 +112,14 @@
             <!-- Lamp Dome Shade -->
             <path d="M100 68 C100 58 140 58 140 68 L166 116 C166 121 74 121 74 116 Z" fill="url(#lampShadeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2" />
             <!-- Subtle Rim Highlight -->
-            <path d="M84 113 Q120 118 156 113" fill="none" stroke="rgba(251,191,36,0.45)" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M84 113 Q120 118 156 113" fill="none" stroke="rgba(16,185,129,0.45)" stroke-width="1.5" stroke-linecap="round" />
             <!-- Cap -->
-            <rect x="111" y="53" width="18" height="10" rx="4" fill="#d97706" />
+            <rect x="111" y="53" width="18" height="10" rx="4" fill="#10b981" />
 
             <!-- Weighted Desk Base -->
             <ellipse cx="120" cy="268" rx="42" ry="9" fill="#0f172a" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" />
             <path d="M88 266 C92 255 148 255 152 266 Z" fill="#1e293b" />
-            <rect x="115" y="252" width="10" height="8" rx="2" fill="#b45309" />
+            <rect x="115" y="252" width="10" height="8" rx="2" fill="#059669" />
           </svg>
         </button>
       </div>
@@ -138,17 +138,17 @@
               onclick="toggleLoginLamp()"
               aria-pressed="false"
               title="التبديل بين الوضع الليلي والنهاري"
-              class="lg:hidden absolute top-4 left-4 w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-amber-400/25 flex items-center justify-center text-base transition"
+              class="lg:hidden absolute top-4 left-4 w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-emerald-400/25 flex items-center justify-center text-base transition"
             >
               🌙
             </button>
 
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-500 via-amber-600 to-coffee-800 flex items-center justify-center text-3xl shadow-[0_10px_28px_-6px_rgba(245,158,11,0.5)] ring-1 ring-amber-300/30">
+            <div class="login-brand-badge w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-3xl">
               ☕
             </div>
             <div class="mt-3">
               <h1 id="login-cafe-name" class="text-xl sm:text-2xl font-black text-white tracking-tight">ISKANDER'S CAFE</h1>
-              <p class="text-xs text-amber-400/90 font-bold mt-1">نظام نقاط البيع والإدارة المتكامل</p>
+              <p class="login-subtitle text-xs font-bold mt-1">نظام نقاط البيع والإدارة المتكامل</p>
             </div>
           </div>
 
@@ -156,15 +156,15 @@
           <div class="p-6 sm:p-7 space-y-5">
 
             <!-- One-Time Legacy Admin Migration Banner -->
-            <div id="legacy-migration-banner" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/35 p-3.5 space-y-2.5">
+            <div id="legacy-migration-banner" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-400/35 p-3.5 space-y-2.5">
               <div class="flex items-start gap-2.5">
-                <span class="text-lg shrink-0">⚠️</span>
+                <span class="text-lg font-black text-emerald-300 shrink-0" aria-hidden="true">!</span>
                 <div class="min-w-0 flex-1">
-                  <p class="text-xs font-black text-amber-200">ترقية حساب الأدمن للدخول بالتليفون وكلمة المرور</p>
-                  <p class="text-[11px] font-semibold text-amber-100/80 mt-0.5">يوجد حساب أدمن يعمل بالرمز السري القديم (PIN). قم بترقيته الآن لتفعيل الدخول الآمن.</p>
+                  <p class="text-xs font-black text-emerald-200">ترقية حساب الأدمن للدخول بالتليفون وكلمة المرور</p>
+                  <p class="text-[11px] font-semibold text-emerald-100/80 mt-0.5">يوجد حساب أدمن يعمل بالرمز السري القديم (PIN). قم بترقيته الآن لتفعيل الدخول الآمن.</p>
                 </div>
               </div>
-              <button type="button" id="btn-toggle-legacy-migration" onclick="toggleLegacyMigrationMode()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-sm transition">
+              <button type="button" id="btn-toggle-legacy-migration" onclick="toggleLegacyMigrationMode()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition">
                 🔄 ترقية حساب الأدمن الآن
               </button>
             </div>
@@ -195,18 +195,18 @@
                     placeholder="أدخل كلمة المرور"
                     class="login-dark-input w-full px-4 py-3 pl-11 rounded-2xl outline-none text-sm font-bold"
                   />
-                  <button type="button" onclick="togglePasswordVisibility('login-password-input', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-base font-bold transition" title="إظهار / إخفاء">👁️</button>
+                  <button type="button" onclick="togglePasswordVisibility('login-password-input', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-300 text-base font-bold transition" title="إظهار / إخفاء">👁️</button>
                 </div>
               </div>
 
               <label class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
-                <input type="checkbox" id="login-remember-phone" class="w-4 h-4 rounded accent-amber-500 bg-slate-900 border-slate-600" />
+                <input type="checkbox" id="login-remember-phone" class="login-remember-checkbox w-4 h-4 rounded bg-slate-900 border-slate-600" />
                 <span class="text-xs font-bold text-slate-300">تذكر رقم التليفون على هذا الجهاز</span>
               </label>
 
               <p id="login-error-msg" class="text-center text-xs font-bold text-rose-400 min-h-[1rem]"></p>
 
-              <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-amber-500 via-amber-600 to-coffee-700 hover:from-amber-400 hover:via-amber-500 hover:to-coffee-600 text-white font-extrabold text-base shadow-[0_12px_28px_-8px_rgba(245,158,11,0.55)] ring-1 ring-amber-300/25 transition active:scale-[0.99]">
+              <button type="submit" class="login-submit-btn w-full py-3.5 rounded-2xl text-white font-extrabold text-base transition active:scale-[0.99]">
                 🔐 تسجيل الدخول
               </button>
 
@@ -282,7 +282,7 @@
                       placeholder="6 أحرف فأكثر"
                       class="login-dark-input w-full px-3 py-2.5 pl-9 rounded-xl outline-none text-xs font-bold"
                     />
-                    <button type="button" onclick="togglePasswordVisibility('migrate-password', this)" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-xs transition">👁️</button>
+                    <button type="button" onclick="togglePasswordVisibility('migrate-password', this)" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-300 text-xs transition">👁️</button>
                   </div>
                 </div>
                 <div>
@@ -296,7 +296,7 @@
                       placeholder="أعد كتابة كلمة المرور"
                       class="login-dark-input w-full px-3 py-2.5 pl-9 rounded-xl outline-none text-xs font-bold"
                     />
-                    <button type="button" onclick="togglePasswordVisibility('migrate-password-confirm', this)" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-xs transition">👁️</button>
+                    <button type="button" onclick="togglePasswordVisibility('migrate-password-confirm', this)" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-300 text-xs transition">👁️</button>
                   </div>
                 </div>
               </div>
