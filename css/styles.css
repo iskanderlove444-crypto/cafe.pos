@@ -864,6 +864,476 @@ body.theme-dark ::-webkit-scrollbar-thumb:hover {
   background: #64748b;
 }
 
+/* ==================== MODERN EMERALD & SLATE APP THEME ==================== */
+body.theme-light,
+#app-shell.theme-light {
+  --app-bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-subtle: #f1f5f9;
+  --surface-input: #f1f5f9;
+  --border-color: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --nav-bg: #0f172a;
+  --nav-hover: #1e293b;
+  --nav-muted: #94a3b8;
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-tint: #ecfdf5;
+  --focus-ring: rgba(5, 150, 105, 0.18);
+  --row-hover: #f0fdf4;
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.12);
+  --scrollbar-track: #f1f5f9;
+  --scrollbar-thumb: #cbd5e1;
+  color-scheme: light;
+}
+
+body.theme-dark,
+#app-shell.theme-dark {
+  --app-bg: #0b1120;
+  --surface: #131c2e;
+  --surface-raised: #1e293b;
+  --surface-subtle: #1e293b;
+  --surface-input: #0f172a;
+  --border-color: #253349;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --nav-bg: #070b14;
+  --nav-hover: #1e293b;
+  --nav-muted: #94a3b8;
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --accent-tint: #12352b;
+  --focus-ring: rgba(16, 185, 129, 0.24);
+  --row-hover: #1e293b;
+  --card-shadow: 0 8px 28px -18px rgba(0, 0, 0, 0.72);
+  --scrollbar-track: #0f172a;
+  --scrollbar-thumb: #475569;
+  color-scheme: dark;
+}
+
+body.theme-light,
+#app-shell.theme-light {
+  background-color: var(--app-bg);
+  color: var(--text-primary);
+}
+
+body.theme-dark,
+#app-shell.theme-dark {
+  background-color: var(--app-bg);
+  color: var(--text-primary);
+}
+
+#app-shell .pos-topbar,
+#app-shell #app-sidebar {
+  background-color: var(--nav-bg) !important;
+  border-color: var(--border-color) !important;
+  color: #ffffff;
+}
+
+#app-sidebar .nav-tab {
+  border: 1px solid transparent;
+  background-color: transparent !important;
+  color: var(--nav-muted) !important;
+}
+
+#app-sidebar .nav-tab:not(.bg-amber-500):hover {
+  background-color: var(--nav-hover) !important;
+  color: #ffffff !important;
+}
+
+#app-sidebar .nav-tab.bg-amber-500 {
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+}
+
+#app-sidebar .border-t {
+  border-color: var(--border-color) !important;
+}
+
+#app-shell button[class~="bg-amber-500"],
+#app-shell button[class~="bg-amber-600"],
+body.theme-light [id^="modal-"] button[class~="bg-amber-500"],
+body.theme-light [id^="modal-"] button[class~="bg-amber-600"],
+body.theme-dark [id^="modal-"] button[class~="bg-amber-500"],
+body.theme-dark [id^="modal-"] button[class~="bg-amber-600"] {
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+}
+
+#app-shell button[class~="bg-amber-500"]:hover,
+#app-shell button[class~="bg-amber-600"]:hover,
+body.theme-light [id^="modal-"] button[class~="bg-amber-500"]:hover,
+body.theme-light [id^="modal-"] button[class~="bg-amber-600"]:hover,
+body.theme-dark [id^="modal-"] button[class~="bg-amber-500"]:hover,
+body.theme-dark [id^="modal-"] button[class~="bg-amber-600"]:hover {
+  background-color: var(--accent-hover) !important;
+}
+
+#app-shell #btn-header-worker-icon {
+  background-image: linear-gradient(to left, var(--accent), var(--accent-hover)) !important;
+  color: #ffffff !important;
+}
+
+#app-shell #btn-header-worker-icon:hover {
+  background-image: linear-gradient(to left, var(--accent-hover), var(--accent)) !important;
+}
+
+#app-shell.theme-light .bg-white,
+body.theme-light [id^="modal-"] .bg-white {
+  background-color: var(--surface) !important;
+  border-color: var(--border-color);
+  box-shadow: var(--card-shadow);
+  color: var(--text-primary);
+}
+
+#app-shell.theme-dark .bg-white,
+body.theme-dark [id^="modal-"] .bg-white {
+  background-color: var(--surface) !important;
+  border-color: var(--border-color);
+  box-shadow: var(--card-shadow);
+  color: var(--text-primary);
+}
+
+#app-shell.theme-light [class~="bg-slate-50"],
+#app-shell.theme-light [class~="bg-slate-50/30"],
+#app-shell.theme-light [class~="bg-slate-50/40"],
+#app-shell.theme-light [class~="bg-slate-50/50"],
+#app-shell.theme-light [class~="bg-slate-50/70"],
+#app-shell.theme-light [class~="bg-slate-50/80"],
+#app-shell.theme-light [class~="bg-slate-100"],
+body.theme-light [id^="modal-"] [class~="bg-slate-50"],
+body.theme-light [id^="modal-"] [class~="bg-slate-50/30"],
+body.theme-light [id^="modal-"] [class~="bg-slate-50/40"],
+body.theme-light [id^="modal-"] [class~="bg-slate-50/50"],
+body.theme-light [id^="modal-"] [class~="bg-slate-50/70"],
+body.theme-light [id^="modal-"] [class~="bg-slate-50/80"],
+body.theme-light [id^="modal-"] [class~="bg-slate-100"] {
+  background-color: var(--surface-subtle) !important;
+}
+
+#app-shell.theme-dark [class~="bg-slate-50"],
+#app-shell.theme-dark [class~="bg-slate-50/30"],
+#app-shell.theme-dark [class~="bg-slate-50/40"],
+#app-shell.theme-dark [class~="bg-slate-50/50"],
+#app-shell.theme-dark [class~="bg-slate-50/70"],
+#app-shell.theme-dark [class~="bg-slate-50/80"],
+#app-shell.theme-dark [class~="bg-slate-100"],
+body.theme-dark [id^="modal-"] [class~="bg-slate-50"],
+body.theme-dark [id^="modal-"] [class~="bg-slate-50/30"],
+body.theme-dark [id^="modal-"] [class~="bg-slate-50/40"],
+body.theme-dark [id^="modal-"] [class~="bg-slate-50/50"],
+body.theme-dark [id^="modal-"] [class~="bg-slate-50/70"],
+body.theme-dark [id^="modal-"] [class~="bg-slate-50/80"],
+body.theme-dark [id^="modal-"] [class~="bg-slate-100"] {
+  background-color: var(--surface-subtle) !important;
+}
+
+#app-shell.theme-light [class~="bg-slate-200"],
+body.theme-light [id^="modal-"] [class~="bg-slate-200"] {
+  background-color: #e2e8f0 !important;
+}
+
+#app-shell.theme-dark [class~="bg-slate-200"],
+body.theme-dark [id^="modal-"] [class~="bg-slate-200"] {
+  background-color: #334155 !important;
+}
+
+#app-shell.theme-light [class~="bg-emerald-50"],
+#app-shell.theme-light [class~="bg-emerald-50/30"],
+#app-shell.theme-light [class~="bg-emerald-50/40"],
+#app-shell.theme-light [class~="bg-emerald-100"],
+body.theme-light [id^="modal-"] [class~="bg-emerald-50"],
+body.theme-light [id^="modal-"] [class~="bg-emerald-100"] {
+  background-color: var(--accent-tint) !important;
+}
+
+#app-shell.theme-light [class~="text-slate-900"],
+#app-shell.theme-light [class~="text-slate-800"],
+body.theme-light [id^="modal-"] [class~="text-slate-900"],
+body.theme-light [id^="modal-"] [class~="text-slate-800"] {
+  color: var(--text-primary) !important;
+}
+
+#app-shell.theme-light [class~="text-slate-700"],
+#app-shell.theme-light [class~="text-slate-600"],
+body.theme-light [id^="modal-"] [class~="text-slate-700"],
+body.theme-light [id^="modal-"] [class~="text-slate-600"] {
+  color: var(--text-secondary) !important;
+}
+
+#app-shell.theme-light [class~="text-slate-500"],
+#app-shell.theme-light [class~="text-slate-400"],
+body.theme-light [id^="modal-"] [class~="text-slate-500"],
+body.theme-light [id^="modal-"] [class~="text-slate-400"] {
+  color: var(--text-muted) !important;
+}
+
+#app-shell.theme-dark [class~="text-slate-900"],
+#app-shell.theme-dark [class~="text-slate-800"],
+body.theme-dark [id^="modal-"] [class~="text-slate-900"],
+body.theme-dark [id^="modal-"] [class~="text-slate-800"] {
+  color: var(--text-primary) !important;
+}
+
+#app-shell.theme-dark [class~="text-slate-700"],
+#app-shell.theme-dark [class~="text-slate-600"],
+body.theme-dark [id^="modal-"] [class~="text-slate-700"],
+body.theme-dark [id^="modal-"] [class~="text-slate-600"] {
+  color: var(--text-secondary) !important;
+}
+
+#app-shell.theme-dark [class~="text-slate-500"],
+#app-shell.theme-dark [class~="text-slate-400"],
+body.theme-dark [id^="modal-"] [class~="text-slate-500"],
+body.theme-dark [id^="modal-"] [class~="text-slate-400"] {
+  color: var(--text-muted) !important;
+}
+
+#app-shell.theme-light [class~="border-slate-100"],
+#app-shell.theme-light [class~="border-slate-200"],
+#app-shell.theme-light [class~="border-slate-200/80"],
+#app-shell.theme-light [class~="border-slate-200/90"],
+#app-shell.theme-light [class~="border-slate-300"],
+#app-shell.theme-light [class~="border-slate-300/90"],
+body.theme-light [id^="modal-"] [class~="border-slate-100"],
+body.theme-light [id^="modal-"] [class~="border-slate-200"],
+body.theme-light [id^="modal-"] [class~="border-slate-300"] {
+  border-color: var(--border-color) !important;
+}
+
+#app-shell.theme-dark [class~="border-slate-100"],
+#app-shell.theme-dark [class~="border-slate-200"],
+#app-shell.theme-dark [class~="border-slate-200/80"],
+#app-shell.theme-dark [class~="border-slate-200/90"],
+#app-shell.theme-dark [class~="border-slate-300"],
+#app-shell.theme-dark [class~="border-slate-300/90"],
+body.theme-dark [id^="modal-"] [class~="border-slate-100"],
+body.theme-dark [id^="modal-"] [class~="border-slate-200"],
+body.theme-dark [id^="modal-"] [class~="border-slate-300"] {
+  border-color: var(--border-color) !important;
+}
+
+#app-shell.theme-light input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#app-shell.theme-light select,
+#app-shell.theme-light textarea,
+body.theme-light [id^="modal-"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.theme-light [id^="modal-"] select,
+body.theme-light [id^="modal-"] textarea {
+  background-color: var(--surface-input) !important;
+  border-color: var(--border-color) !important;
+  border-radius: 0.75rem;
+  color: var(--text-primary) !important;
+}
+
+#app-shell.theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#app-shell.theme-dark select,
+#app-shell.theme-dark textarea,
+body.theme-dark [id^="modal-"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.theme-dark [id^="modal-"] select,
+body.theme-dark [id^="modal-"] textarea {
+  background-color: var(--surface-input) !important;
+  border-color: #334155 !important;
+  border-radius: 0.75rem;
+  color: #f8fafc !important;
+  color-scheme: dark;
+}
+
+#app-shell.theme-light input::placeholder,
+#app-shell.theme-light textarea::placeholder,
+body.theme-light [id^="modal-"] input::placeholder,
+body.theme-light [id^="modal-"] textarea::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 1;
+}
+
+#app-shell.theme-dark input::placeholder,
+#app-shell.theme-dark textarea::placeholder,
+body.theme-dark [id^="modal-"] input::placeholder,
+body.theme-dark [id^="modal-"] textarea::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 1;
+}
+
+#app-shell.theme-light input:focus,
+#app-shell.theme-light select:focus,
+#app-shell.theme-light textarea:focus,
+body.theme-light [id^="modal-"] input:focus,
+body.theme-light [id^="modal-"] select:focus,
+body.theme-light [id^="modal-"] textarea:focus,
+#app-shell.theme-dark input:focus,
+#app-shell.theme-dark select:focus,
+#app-shell.theme-dark textarea:focus,
+body.theme-dark [id^="modal-"] input:focus,
+body.theme-dark [id^="modal-"] select:focus,
+body.theme-dark [id^="modal-"] textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--focus-ring) !important;
+  outline: none;
+}
+
+#app-shell table thead th,
+body.theme-light [id^="modal-"] table thead th,
+body.theme-dark [id^="modal-"] table thead th {
+  background-color: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+
+#app-shell table tbody tr:hover,
+body.theme-light [id^="modal-"] table tbody tr:hover,
+body.theme-dark [id^="modal-"] table tbody tr:hover {
+  background-color: var(--row-hover) !important;
+}
+
+#app-shell.theme-light .pos-product-card,
+#app-shell.theme-light .pos-cart,
+#app-shell.theme-light .pos-surface,
+#app-shell.theme-dark .pos-product-card,
+#app-shell.theme-dark .pos-cart,
+#app-shell.theme-dark .pos-surface {
+  border-color: var(--border-color) !important;
+  border-radius: 1rem;
+  box-shadow: var(--card-shadow);
+}
+
+#app-shell.theme-light .pos-cart,
+#app-shell.theme-light .pos-cart-totals,
+#app-shell.theme-dark .pos-cart,
+#app-shell.theme-dark .pos-cart-totals {
+  background-color: var(--surface) !important;
+}
+
+#app-shell.theme-light .pos-cart > div:first-child,
+#app-shell.theme-dark .pos-cart > div:first-child {
+  background-color: var(--nav-bg) !important;
+}
+
+#app-shell.theme-dark #cart-items-list,
+#app-shell.theme-light #cart-items-list {
+  background-color: var(--surface) !important;
+}
+
+#app-shell.theme-light .pos-product-card:hover:not(.cursor-not-allowed),
+#app-shell.theme-dark .pos-product-card:hover:not(.cursor-not-allowed) {
+  border-color: #10b981 !important;
+  box-shadow: 0 10px 24px -14px rgba(16, 185, 129, 0.38);
+}
+
+#app-shell.theme-light .pos-product-price,
+#app-shell.theme-dark .pos-product-price,
+#app-shell.theme-light #cart-total,
+#app-shell.theme-dark #cart-total {
+  color: var(--accent) !important;
+}
+
+#app-shell.theme-light .pos-product-footer,
+#app-shell.theme-dark .pos-product-footer,
+#app-shell.theme-light #cart-items-list > :not([hidden]) ~ :not([hidden]),
+#app-shell.theme-dark #cart-items-list > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border-color) !important;
+}
+
+#app-shell.theme-light .pos-quick-add-btn {
+  background-color: var(--accent-tint) !important;
+  color: var(--accent) !important;
+}
+
+#app-shell.theme-light .pos-quick-add-btn:hover,
+#app-shell.theme-dark .pos-quick-add-btn:hover {
+  background-color: var(--accent-hover) !important;
+  color: #ffffff !important;
+}
+
+#app-shell.theme-dark .pos-quick-add-btn {
+  background-color: var(--accent-tint) !important;
+  color: #6ee7b7 !important;
+}
+
+#app-shell.theme-light .pos-product-icon,
+#app-shell.theme-dark .pos-product-icon {
+  background-color: var(--accent-tint) !important;
+}
+
+#app-shell.theme-light #category-pills button.bg-amber-600,
+#app-shell.theme-dark #category-pills button.bg-amber-600 {
+  background-color: var(--accent) !important;
+  color: #ffffff !important;
+}
+
+#app-shell.theme-light #category-pills button.bg-slate-100 {
+  background-color: var(--surface-subtle) !important;
+  color: var(--text-secondary) !important;
+}
+
+#app-shell.theme-dark #category-pills button.bg-slate-100 {
+  background-color: var(--surface-subtle) !important;
+  color: var(--text-secondary) !important;
+}
+
+#app-shell.theme-light #category-pills button:hover:not(.bg-amber-600),
+#app-shell.theme-dark #category-pills button:hover:not(.bg-amber-600) {
+  background-color: var(--accent-tint) !important;
+  color: var(--accent) !important;
+}
+
+#app-shell #btn-quick-pay-cash {
+  background-color: #059669 !important;
+}
+
+#app-shell #btn-quick-pay-cash:hover {
+  background-color: #047857 !important;
+}
+
+#app-shell #btn-quick-pay-visa {
+  background-color: #2563eb !important;
+}
+
+#app-shell #btn-quick-pay-visa:hover {
+  background-color: #1d4ed8 !important;
+}
+
+#app-shell #btn-quick-pay-instapay {
+  background-color: #7c3aed !important;
+}
+
+#app-shell #btn-quick-pay-instapay:hover {
+  background-color: #6d28d9 !important;
+}
+
+#app-shell.theme-light .pos-secondary-checkout-btn {
+  background-color: var(--surface-subtle) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-secondary) !important;
+}
+
+#app-shell.theme-dark .pos-secondary-checkout-btn {
+  background-color: var(--surface-raised) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-secondary) !important;
+}
+
+#app-shell.theme-light .pos-secondary-checkout-btn:hover,
+#app-shell.theme-dark .pos-secondary-checkout-btn:hover {
+  border-color: var(--accent) !important;
+}
+
+#app-shell.theme-light,
+#app-shell.theme-dark {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+body.theme-light [id^="modal-"],
+body.theme-dark [id^="modal-"] {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
 /* Receipt previews remain white and black regardless of the app theme. */
 #print-area {
   background-color: #ffffff !important;
