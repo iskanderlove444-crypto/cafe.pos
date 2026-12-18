@@ -89,6 +89,7 @@
       );
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
+      if (typeof window.applyAppTheme === 'function') window.applyAppTheme();
       applyRoleUI();
       populateTableSelect();
       switchTab('pos');

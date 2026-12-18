@@ -1,5 +1,17 @@
     // ==================== SETTINGS & RESET ====================
+    function updateThemeToggleUI(mode) {
+      const toggle = document.getElementById('settings-theme-toggle');
+      if (!toggle) return;
+      const isDark = mode === 'dark' || (mode !== 'light' && document.body.classList.contains('theme-dark'));
+      toggle.textContent = isDark ? 'الوضع الليلي 🌙' : 'الوضع النهاري ☀️';
+      toggle.setAttribute('aria-pressed', String(isDark));
+      toggle.className = isDark
+        ? 'min-w-44 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition shadow-sm'
+        : 'min-w-44 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-extrabold transition shadow-sm';
+    }
+
     function renderSettingsForm() {
+      updateThemeToggleUI();
       document.getElementById('set-cafe-name').value = state.settings.cafeName;
       document.getElementById('set-cafe-phone').value = state.settings.phone;
       document.getElementById('set-cafe-address').value = state.settings.address;
