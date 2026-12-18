@@ -159,10 +159,12 @@
             }
             if (clearSupplierTx) {
               state.supplierTransactions = [];
+              state.supplierPurchases = [];
             }
             if (clearSuppliersList) {
               state.suppliers = [];
               state.supplierTransactions = [];
+              state.supplierPurchases = [];
             }
             if (clearFixedExpenses) {
               state.fixedExpenses = [];

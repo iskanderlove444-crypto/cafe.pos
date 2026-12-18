@@ -142,6 +142,7 @@
       stocktakeHistory: [],
       suppliers: [],
       supplierTransactions: [],
+      supplierPurchases: [],
       fixedExpenses: [],
       attendanceLogs: [],
       staffTransactions: [],
@@ -275,7 +276,7 @@
 
     function normalizeSupplierTransaction(tx) {
       if (!tx || typeof tx !== 'object') return null;
-      const type = tx.type === 'payment' ? 'payment' : 'purchase';
+      const type = ['payment', 'advance', 'deduction'].includes(tx.type) ? tx.type : 'purchase';
       const amount = Math.max(0, Number(tx.amount) || 0);
       const paidNow = type === 'purchase' ? Math.max(0, Number(tx.paidNow) || 0) : amount;
       return {
@@ -286,10 +287,43 @@
         type,
         amount,
         paidNow,
-        paymentMethod: String(tx.paymentMethod || (type === 'payment' ? 'كاش' : 'آجل')).trim(),
+        paymentSource: tx.paymentSource === 'shift_drawer' ? 'shift_drawer' : 'main_safe',
+        paymentMethod: String(tx.paymentMethod || (
+          type === 'payment' || type === 'advance'
+            ? 'كاش'
+            : type === 'deduction' ? 'خصم / مرتجع' : 'آجل'
+        )).trim(),
         invLogId: tx.invLogId ? String(tx.invLogId) : '',
+        purchaseId: tx.purchaseId ? String(tx.purchaseId) : '',
+        invoiceDate: String(tx.invoiceDate || '').trim(),
         user: String(tx.user || 'النظام').trim(),
         note: String(tx.note || '').trim()
+      };
+    }
+
+    function normalizeSupplierPurchaseRecord(purchase) {
+      if (!purchase || typeof purchase !== 'object') return null;
+      const items = Array.isArray(purchase.items) ? purchase.items.map(item => ({
+        itemId: String(item && item.itemId || ''),
+        itemName: String(item && item.itemName || '').trim(),
+        unit: String(item && item.unit || '').trim(),
+        quantity: Math.max(0, Number(item && item.quantity) || 0),
+        unitCost: Math.max(0, Number(item && item.unitCost) || 0),
+        lineTotal: Math.max(0, Number(item && item.lineTotal) || 0)
+      })).filter(item => item.itemId && item.quantity > 0) : [];
+      return {
+        id: String(purchase.id || ('sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        timestamp: Number(purchase.timestamp) || Date.now(),
+        invoiceDate: String(purchase.invoiceDate || '').trim(),
+        supplierId: String(purchase.supplierId || ''),
+        supplierName: String(purchase.supplierName || '').trim(),
+        note: String(purchase.note || '').trim(),
+        items,
+        total: Math.max(0, Number(purchase.total) || 0),
+        paidNow: Math.max(0, Number(purchase.paidNow) || 0),
+        paymentType: String(purchase.paymentType || 'credit').trim(),
+        paymentSource: purchase.paymentSource === 'shift_drawer' ? 'shift_drawer' : 'main_safe',
+        user: String(purchase.user || 'النظام').trim()
       };
     }
 
@@ -408,6 +442,7 @@
           state.stocktakeHistory = Array.isArray(parsed.stocktakeHistory) ? parsed.stocktakeHistory : [];
           state.suppliers = Array.isArray(parsed.suppliers) ? parsed.suppliers.map(normalizeSupplierRecord).filter(Boolean) : [];
           state.supplierTransactions = Array.isArray(parsed.supplierTransactions) ? parsed.supplierTransactions.map(normalizeSupplierTransaction).filter(Boolean) : [];
+          state.supplierPurchases = Array.isArray(parsed.supplierPurchases) ? parsed.supplierPurchases.map(normalizeSupplierPurchaseRecord).filter(Boolean) : [];
           state.fixedExpenses = Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses.map(normalizeFixedExpenseRecord).filter(Boolean) : [];
           state.attendanceLogs = Array.isArray(parsed.attendanceLogs) ? parsed.attendanceLogs.map(normalizeAttendanceRecord).filter(Boolean) : [];
           state.staffTransactions = Array.isArray(parsed.staffTransactions) ? parsed.staffTransactions.map(normalizeStaffTransactionRecord).filter(Boolean) : [];
@@ -425,6 +460,7 @@
           state.stocktakeHistory = [];
           state.suppliers = [];
           state.supplierTransactions = [];
+          state.supplierPurchases = [];
           state.fixedExpenses = [];
           state.attendanceLogs = [];
           state.staffTransactions = [];
@@ -443,6 +479,7 @@
         state.stocktakeHistory = [];
         state.suppliers = [];
         state.supplierTransactions = [];
+        state.supplierPurchases = [];
         state.fixedExpenses = [];
         state.attendanceLogs = [];
         state.staffTransactions = [];
@@ -529,6 +566,7 @@
         stocktakeHistory: state.stocktakeHistory,
         suppliers: state.suppliers,
         supplierTransactions: state.supplierTransactions,
+        supplierPurchases: state.supplierPurchases,
         fixedExpenses: state.fixedExpenses,
         attendanceLogs: state.attendanceLogs,
         staffTransactions: state.staffTransactions,
@@ -557,6 +595,7 @@
       state.stocktakeHistory = Array.isArray(parsed.stocktakeHistory) ? parsed.stocktakeHistory : [];
       state.suppliers = Array.isArray(parsed.suppliers) ? parsed.suppliers.map(normalizeSupplierRecord).filter(Boolean) : [];
       state.supplierTransactions = Array.isArray(parsed.supplierTransactions) ? parsed.supplierTransactions.map(normalizeSupplierTransaction).filter(Boolean) : [];
+      state.supplierPurchases = Array.isArray(parsed.supplierPurchases) ? parsed.supplierPurchases.map(normalizeSupplierPurchaseRecord).filter(Boolean) : [];
       state.fixedExpenses = Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses.map(normalizeFixedExpenseRecord).filter(Boolean) : [];
       state.attendanceLogs = Array.isArray(parsed.attendanceLogs) ? parsed.attendanceLogs.map(normalizeAttendanceRecord).filter(Boolean) : [];
       state.staffTransactions = Array.isArray(parsed.staffTransactions) ? parsed.staffTransactions.map(normalizeStaffTransactionRecord).filter(Boolean) : [];
@@ -1036,6 +1075,7 @@
         actualCash: Number(row.closing_cash) || 0,
         diff: Number(row.cash_diff) || 0
       };
+      if (Array.isArray(summary.expenses)) closedRecord.expenses = summary.expenses;
 
       const idx = state.closedShifts.findIndex(sh => String(sh.id) === String(shiftId));
       if (idx >= 0) {
@@ -1075,6 +1115,7 @@
           id: existingIdx >= 0 ? state.currentShift.expenses[existingIdx].id : rowId,
           cloudId: rowId,
           desc,
+          category: String(row.category || 'نثرية وردية').trim(),
           amount,
           user,
           timestamp: existingIdx >= 0 ? state.currentShift.expenses[existingIdx].timestamp : timestamp

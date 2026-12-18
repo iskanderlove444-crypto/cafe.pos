@@ -1025,7 +1025,10 @@
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-extrabold text-base text-slate-900">🚚 دليل الموردين وحسابات المديونيات</h3>
-              <p id="sup-table-summary" class="text-xs font-semibold text-slate-500"></p>
+              <div class="flex flex-wrap items-center gap-2">
+                <p id="sup-table-summary" class="text-xs font-semibold text-slate-500"></p>
+                <button type="button" onclick="openSupplierPurchaseModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">+ فاتورة شراء</button>
+              </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-right">
@@ -1069,7 +1072,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3 sm:gap-4">
+        <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-9 gap-3 sm:gap-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs font-bold text-slate-500">إجمالي المبيعات</p>
             <p id="rep-total-sales" class="text-lg font-black text-slate-900 mt-1">0 ج.م</p>
@@ -1092,8 +1095,13 @@
             <p id="rep-instapay" class="text-lg font-black text-purple-600 mt-1">0 ج.م</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-xs font-bold text-slate-500">المصروفات النثرية</p>
+            <p class="text-xs font-bold text-slate-500">مصروفات الدرج والخزنة</p>
             <p id="rep-expenses" class="text-lg font-black text-rose-600 mt-1">0 ج.م</p>
+          </div>
+          <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 shadow-sm">
+            <p class="text-xs font-bold text-amber-800">مدفوعات الموردين</p>
+            <p id="rep-supplier-payments" class="text-lg font-black text-amber-900 mt-1">0 ج.م</p>
+            <p class="text-[10px] font-bold text-amber-700 mt-0.5">ضمن إجمالي المصروفات</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs font-bold text-slate-500">المصروفات الثابتة</p>
@@ -2198,6 +2206,13 @@
               <label for="inv-move-paid-now" class="block text-xs font-bold text-slate-700 mb-1">المبلغ المدفوع الآن (ج.م)</label>
               <input type="number" id="inv-move-paid-now" min="0.01" step="any" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold outline-none focus:border-amber-500" />
             </div>
+            <div id="inv-move-source-wrap" class="hidden">
+              <label for="inv-move-source" class="block text-xs font-bold text-slate-700 mb-1">مصدر السداد</label>
+              <select id="inv-move-source" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold outline-none focus:border-amber-500">
+                <option value="shift_drawer">درج الوردية</option>
+                <option value="main_safe" selected>الخزنة الرئيسية</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -2563,25 +2578,96 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: SUPPLIER PAYMENT ==================== -->
+  <!-- ==================== MODAL: SUPPLIER PURCHASE INVOICE ==================== -->
+  <div id="modal-supplier-purchase" class="fixed inset-0 bg-slate-900/60 z-[72] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base flex items-center gap-2"><span>📦</span> فاتورة شراء مورد</h3>
+          <p class="text-xs text-amber-300 font-bold mt-0.5">تسجيل التوريد وإضافة الخامات إلى المخزن</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-supplier-purchase')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="submitSupplierPurchase(event)" class="p-5 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sup-purchase-supplier" class="block text-xs font-bold text-slate-600 mb-1">المورد *</label>
+            <select id="sup-purchase-supplier" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-sm outline-none focus:border-amber-500"></select>
+          </div>
+          <div>
+            <label for="sup-purchase-date" class="block text-xs font-bold text-slate-600 mb-1">تاريخ الفاتورة *</label>
+            <input type="date" id="sup-purchase-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <label class="block text-xs font-bold text-slate-600">أصناف الفاتورة *</label>
+            <button type="button" onclick="addSupplierPurchaseRow()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">+ إضافة صنف</button>
+          </div>
+          <div id="sup-purchase-items" class="space-y-2"></div>
+          <div class="flex justify-end mt-3 text-sm font-extrabold text-slate-700">الإجمالي: <span id="sup-purchase-total" class="text-emerald-700 ms-1">0.00 ج.م</span></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sup-purchase-payment-type" class="block text-xs font-bold text-slate-600 mb-1">نوع الدفع *</label>
+            <select id="sup-purchase-payment-type" onchange="onSupplierPurchasePaymentTypeChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-sm outline-none focus:border-amber-500">
+              <option value="credit">آجل (على الحساب)</option>
+              <option value="paid">مدفوع بالكامل</option>
+              <option value="partial">دفع جزئي</option>
+            </select>
+          </div>
+          <div id="sup-purchase-paid-wrap" class="hidden">
+            <label for="sup-purchase-paid" class="block text-xs font-bold text-slate-600 mb-1">المبلغ المدفوع (ج.م) *</label>
+            <input type="number" id="sup-purchase-paid" min="0.01" step="any" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div id="sup-purchase-source-wrap" class="hidden">
+          <label for="sup-purchase-source" class="block text-xs font-bold text-slate-600 mb-1">مصدر السداد *</label>
+          <select id="sup-purchase-source" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-sm outline-none focus:border-amber-500">
+            <option value="shift_drawer">درج الوردية</option>
+            <option value="main_safe">الخزنة الرئيسية</option>
+          </select>
+        </div>
+        <div>
+          <label for="sup-purchase-note" class="block text-xs font-bold text-slate-600 mb-1">ملاحظة (اختياري)</label>
+          <input type="text" id="sup-purchase-note" placeholder="رقم الفاتورة أو تفاصيل إضافية..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">✅ حفظ فاتورة الشراء</button>
+          <button type="button" onclick="closeModal('modal-supplier-purchase')" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SUPPLIER FINANCIAL TRANSACTION ==================== -->
   <div id="modal-supplier-payment" class="fixed inset-0 bg-slate-900/60 z-[72] hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
       <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <h3 class="font-extrabold text-base flex items-center gap-2"><span>💵</span> سداد دفعة لمورد</h3>
+          <h3 class="font-extrabold text-base flex items-center gap-2"><span>💵</span> حركة مالية للمورد</h3>
           <p id="sup-pay-modal-name" class="text-xs text-amber-300 font-bold mt-0.5">--</p>
         </div>
         <button type="button" onclick="closeModal('modal-supplier-payment')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center">✕</button>
       </div>
       <form onsubmit="submitSupplierPayment(event)" class="p-5 space-y-4">
         <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-rose-800">المديونية الحالية:</span>
+          <span class="text-xs font-extrabold text-rose-800">الرصيد الحالي:</span>
           <span id="sup-pay-current-debt" class="text-base font-black text-rose-700">0.00 ج.م</span>
         </div>
 
         <div>
+          <label for="sup-pay-type" class="block text-xs font-bold text-slate-600 mb-1">نوع الحركة *</label>
+          <select id="sup-pay-type" onchange="onSupplierTransactionTypeChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-sm outline-none focus:border-amber-500">
+            <option value="payment">سداد دفعة من الحساب</option>
+            <option value="advance">عربون / دفعة مقدمة</option>
+            <option value="deduction">خصم / مرتجع بضاعة تالفة</option>
+          </select>
+        </div>
+
+        <div>
           <div class="flex items-center justify-between gap-2 mb-1">
-            <label for="sup-pay-amount" class="block text-xs font-bold text-slate-600">المبلغ المدفوع (ج.م) *</label>
+            <label id="sup-pay-amount-label" for="sup-pay-amount" class="block text-xs font-bold text-slate-600">المبلغ (ج.م) *</label>
             <button type="button" id="sup-pay-fill-full-btn" onclick="fillFullSupplierDebt()" class="text-[11px] font-extrabold text-amber-700 hover:text-amber-800 hover:underline">
               سداد كامل المديونية
             </button>
@@ -2589,7 +2675,7 @@
           <input type="number" id="sup-pay-amount" min="0.01" step="any" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-black text-base outline-none focus:border-amber-500" />
         </div>
 
-        <div>
+        <div id="sup-pay-method-wrap">
           <label for="sup-pay-method" class="block text-xs font-bold text-slate-600 mb-1">طريقة السداد</label>
           <select id="sup-pay-method" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-sm outline-none focus:border-amber-500">
             <option value="كاش">كاش</option>
@@ -2598,8 +2684,16 @@
           </select>
         </div>
 
+        <div id="sup-pay-source-wrap">
+          <label for="sup-pay-source" class="block text-xs font-bold text-slate-600 mb-1">مصدر السداد *</label>
+          <select id="sup-pay-source" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-sm outline-none focus:border-amber-500">
+            <option value="shift_drawer">درج الوردية</option>
+            <option value="main_safe">الخزنة الرئيسية</option>
+          </select>
+        </div>
+
         <div>
-          <label for="sup-pay-note" class="block text-xs font-bold text-slate-600 mb-1">ملاحظة / رقم إيصال (اختياري)</label>
+          <label id="sup-pay-note-label" for="sup-pay-note" class="block text-xs font-bold text-slate-600 mb-1">ملاحظة / رقم إيصال (اختياري)</label>
           <input type="text" id="sup-pay-note" placeholder="مثلاً: إيصال رقم 45 أو تحويل بنكي..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-amber-500" />
         </div>
 
@@ -2648,8 +2742,8 @@
               <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
                 <th class="py-2.5 px-3 font-bold">التاريخ</th>
                 <th class="py-2.5 px-3 font-bold">النوع</th>
-                <th class="py-2.5 px-3 font-bold">قيمة الفاتورة</th>
-                <th class="py-2.5 px-3 font-bold">المدفوع</th>
+                <th class="py-2.5 px-3 font-bold">الفاتورة / الخصم</th>
+                <th class="py-2.5 px-3 font-bold">المسدد</th>
                 <th class="py-2.5 px-3 font-bold">الرصيد بعد الحركة</th>
                 <th class="py-2.5 px-3 font-bold">طريقة الدفع</th>
                 <th class="py-2.5 px-3 font-bold">المسؤول</th>

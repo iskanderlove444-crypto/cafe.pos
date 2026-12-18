@@ -361,6 +361,8 @@
       actualInput.value = Number(item.stock) || 0;
       noteInput.value = '';
       if (paidNowInput) paidNowInput.value = '';
+      const sourceSelect = document.getElementById('inv-move-source');
+      if (sourceSelect) sourceSelect.value = 'main_safe';
       if (payStatusSelect) payStatusSelect.value = 'cash';
       if (payStatusWrap) payStatusWrap.classList.add('hidden');
       if (partialWrap) partialWrap.classList.add('hidden');
@@ -437,9 +439,11 @@
       const payStatusWrap = document.getElementById('inv-move-pay-status-wrap');
       const partialWrap = document.getElementById('inv-move-partial-wrap');
       const paidNowInput = document.getElementById('inv-move-paid-now');
+      const sourceWrap = document.getElementById('inv-move-source-wrap');
       if (payStatusWrap) payStatusWrap.classList.toggle('hidden', !supId);
       if (!supId) {
         if (partialWrap) partialWrap.classList.add('hidden');
+        if (sourceWrap) sourceWrap.classList.add('hidden');
         if (paidNowInput) paidNowInput.value = '';
       } else {
         onInvMovePayStatusChange();
@@ -450,9 +454,44 @@
       const status = document.getElementById('inv-move-pay-status')?.value || 'cash';
       const partialWrap = document.getElementById('inv-move-partial-wrap');
       const paidNowInput = document.getElementById('inv-move-paid-now');
+      const sourceWrap = document.getElementById('inv-move-source-wrap');
       const isPartial = status === 'partial';
       if (partialWrap) partialWrap.classList.toggle('hidden', !isPartial);
+      if (paidNowInput) paidNowInput.required = isPartial;
+      if (sourceWrap) sourceWrap.classList.toggle('hidden', status === 'credit');
       if (!isPartial && paidNowInput) paidNowInput.value = '';
+    }
+
+    function validateSupplierPaymentSource(source, amount) {
+      if (Number(amount) > 0 && source === 'shift_drawer' && !state.currentShift) {
+        showToast('لا يمكن السداد من درج الوردية بدون وجود وردية نشطة', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    function recordSupplierDrawerExpense(transaction, description) {
+      if (!transaction || transaction.paymentSource !== 'shift_drawer' || Number(transaction.paidNow ?? transaction.amount) <= 0) return;
+      const expense = {
+        id: 'sup-exp_' + transaction.id,
+        supplierTransactionId: transaction.id,
+        category: 'مدفوعات موردين',
+        desc: description,
+        amount: Number(transaction.paidNow ?? transaction.amount),
+        user: transaction.user || 'النظام',
+        timestamp: Number(transaction.timestamp) || Date.now(),
+        paymentSource: 'shift_drawer'
+      };
+      if (!Array.isArray(state.currentShift.expenses)) state.currentShift.expenses = [];
+      state.currentShift.expenses.unshift(expense);
+      if (typeof insertExpenseRow === 'function') {
+        insertExpenseRow(expense, {
+          expenseType: 'shift',
+          shiftId: state.currentShift.id,
+          category: 'مدفوعات موردين'
+        });
+      }
+      if (typeof renderShiftView === 'function') renderShiftView();
     }
 
     function submitInvMove(event) {
@@ -478,12 +517,17 @@
         const supplier = selectedSupplierId
           ? (state.suppliers || []).find(s => String(s.id) === String(selectedSupplierId))
           : null;
+        if (selectedSupplierId && !supplier) {
+          showToast('المورد المحدد غير موجود', 'error');
+          return;
+        }
 
         const nextUnitCost = totalCost > 0 ? (totalCost / qty) : (Number(item.unitCost) || 0);
         const logTotalVal = totalCost > 0 ? totalCost : qty * nextUnitCost;
 
         let paidNow = 0;
         let paymentMethodLabel = '';
+        const paymentSource = document.getElementById('inv-move-source')?.value === 'shift_drawer' ? 'shift_drawer' : 'main_safe';
         if (supplier) {
           if (logTotalVal <= 0) {
             showToast('يرجى إدخال إجمالي تكلفة الشراء (أكبر من صفر) عند ربط التوريد بمورد', 'error');
@@ -505,6 +549,7 @@
             paidNow = partialVal;
             paymentMethodLabel = 'دفع جزئي';
           }
+          if (!validateSupplierPaymentSource(paymentSource, paidNow)) return;
         }
 
         item.stock = (Number(item.stock) || 0) + qty;
@@ -541,7 +586,7 @@
 
         if (supplier) {
           if (!Array.isArray(state.supplierTransactions)) state.supplierTransactions = [];
-          state.supplierTransactions.unshift({
+          const transaction = {
             id: 'stx_' + now + '_' + Math.random().toString(36).slice(2, 6),
             timestamp: now,
             supplierId: supplier.id,
@@ -549,11 +594,14 @@
             type: 'purchase',
             amount: logTotalVal,
             paidNow,
+            paymentSource,
             paymentMethod: paymentMethodLabel,
             invLogId,
             user: actor,
             note: `توريد ${formatInvQty(qty)} ${item.unit} ${item.name}${note ? ' — ' + note : ''}`
-          });
+          };
+          state.supplierTransactions.unshift(transaction);
+          recordSupplierDrawerExpense(transaction, `مدفوعات موردين — ${supplier.name} (توريد ${item.name})`);
         }
 
         logAudit('توريد مخزن', `توريد +${formatInvQty(qty)} ${item.unit} من "${item.name}" بتكلفة ${formatEGP(logTotalVal)} (سعر الوحدة: ${formatInvUnitCost(item.unitCost)})${finalLogNote ? ' — ' + finalLogNote : ''}`);
@@ -635,6 +683,7 @@
       state.pendingInvMove = null;
       closeModal('modal-inv-move');
       renderInventory();
+      if (typeof renderAdminReports === 'function') renderAdminReports();
     }
 
     // ==================== SUPPLIERS & ACCOUNTS PAYABLE MODULE ====================
@@ -651,8 +700,10 @@
           totalPurchases += amt;
           totalPaid += paid;
           balance += (amt - paid);
-        } else if (tx.type === 'payment') {
+        } else if (tx.type === 'payment' || tx.type === 'advance') {
           totalPaid += amt;
+          balance -= amt;
+        } else if (tx.type === 'deduction') {
           balance -= amt;
         }
       });
@@ -693,7 +744,7 @@
       const totalPaidAll = txs.reduce((sum, tx) => {
         if (!tx) return sum;
         if (tx.type === 'purchase') return sum + (Number(tx.paidNow) || 0);
-        if (tx.type === 'payment') return sum + (Number(tx.amount) || 0);
+        if (tx.type === 'payment' || tx.type === 'advance') return sum + (Number(tx.amount) || 0);
         return sum;
       }, 0);
 
@@ -747,7 +798,7 @@
         if (st.balance > 0.01) {
           balanceBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700">مديونية: ${formatEGP(st.balance)}</span>`;
         } else if (st.balance < -0.01) {
-          balanceBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800">رصيد دائن: ${formatEGP(Math.abs(st.balance))}</span>`;
+          balanceBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800">رصيد لنا عند المورد: ${formatEGP(Math.abs(st.balance))}</span>`;
         }
 
         return `
@@ -766,7 +817,7 @@
             <td class="py-3 px-3">
               <div class="flex flex-wrap items-center justify-center gap-1.5">
                 <button type="button" onclick="openSupplierPaymentModal('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold transition">
-                  💵 سداد دفعة
+                  💵 حركة مالية
                 </button>
                 <button type="button" onclick="openSupplierStatementModal('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-extrabold transition">
                   📜 كشف حساب
@@ -839,6 +890,9 @@
         (state.supplierTransactions || []).forEach(tx => {
           if (String(tx.supplierId) === String(existing.id)) tx.supplierName = name;
         });
+        (state.supplierPurchases || []).forEach(purchase => {
+          if (String(purchase.supplierId) === String(existing.id)) purchase.supplierName = name;
+        });
         logAudit('تعديل مورد', `تحديث بيانات المورد "${name}"${category ? ` (${category})` : ''}`);
         showToast(`تم تحديث بيانات المورد "${name}"`);
       } else {
@@ -880,6 +934,238 @@
       });
     }
 
+    function openSupplierPurchaseModal() {
+      const suppliers = Array.isArray(state.suppliers) ? state.suppliers : [];
+      const inventory = Array.isArray(state.inventory) ? state.inventory : [];
+      if (!suppliers.length) {
+        showToast('أضف مورداً أولاً لتسجيل فاتورة شراء', 'error');
+        return;
+      }
+      if (!inventory.length) {
+        showToast('أضف خامة واحدة على الأقل إلى المخزن أولاً', 'error');
+        return;
+      }
+      const supplierSelect = document.getElementById('sup-purchase-supplier');
+      supplierSelect.innerHTML = suppliers.map(s =>
+        `<option value="${escapeHtml(String(s.id))}">${escapeHtml(s.name)}</option>`
+      ).join('');
+      document.getElementById('sup-purchase-date').value = getTodayDateInputValue();
+      document.getElementById('sup-purchase-payment-type').value = 'credit';
+      document.getElementById('sup-purchase-paid').value = '';
+      document.getElementById('sup-purchase-source').value = 'main_safe';
+      document.getElementById('sup-purchase-note').value = '';
+      document.getElementById('sup-purchase-items').innerHTML = '';
+      addSupplierPurchaseRow();
+      onSupplierPurchasePaymentTypeChange();
+      openModal('modal-supplier-purchase');
+    }
+
+    function addSupplierPurchaseRow() {
+      const container = document.getElementById('sup-purchase-items');
+      if (!container) return;
+      const options = ['<option value="">-- اختر خامة --</option>']
+        .concat((state.inventory || []).map(item =>
+          `<option value="${escapeHtml(String(item.id))}">${escapeHtml(item.name)} (${escapeHtml(item.unit)})</option>`
+        )).join('');
+      const row = document.createElement('div');
+      row.className = 'supplier-purchase-row grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50';
+      row.innerHTML = `
+        <div class="sm:col-span-4">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">الخامة</label>
+          <select class="sup-purchase-item w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold" onchange="onSupplierPurchaseItemChange(this)" required>${options}</select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">الكمية</label>
+          <input type="number" class="sup-purchase-qty w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-bold" min="0.001" step="any" value="1" oninput="updateSupplierPurchaseTotals()" required />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">سعر الوحدة</label>
+          <input type="number" class="sup-purchase-cost w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-bold" min="0" step="any" value="0" oninput="updateSupplierPurchaseTotals()" required />
+        </div>
+        <div class="sm:col-span-3 flex flex-col justify-end">
+          <span class="text-[11px] font-bold text-slate-500">الإجمالي</span>
+          <span class="sup-purchase-line-total text-sm font-black text-slate-800">0.00 ج.م</span>
+        </div>
+        <div class="sm:col-span-1 flex items-end justify-end">
+          <button type="button" onclick="removeSupplierPurchaseRow(this)" class="px-2.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold" aria-label="حذف الصنف">✕</button>
+        </div>
+      `;
+      container.appendChild(row);
+      updateSupplierPurchaseTotals();
+    }
+
+    function removeSupplierPurchaseRow(button) {
+      const rows = document.querySelectorAll('#sup-purchase-items .supplier-purchase-row');
+      if (rows.length <= 1) {
+        showToast('يجب أن تحتوي الفاتورة على خامة واحدة على الأقل', 'error');
+        return;
+      }
+      button.closest('.supplier-purchase-row').remove();
+      updateSupplierPurchaseTotals();
+    }
+
+    function onSupplierPurchaseItemChange(select) {
+      const item = (state.inventory || []).find(i => String(i.id) === String(select.value));
+      const row = select.closest('.supplier-purchase-row');
+      if (item && row) row.querySelector('.sup-purchase-cost').value = Number(item.unitCost) || 0;
+      updateSupplierPurchaseTotals();
+    }
+
+    function updateSupplierPurchaseTotals() {
+      let total = 0;
+      document.querySelectorAll('#sup-purchase-items .supplier-purchase-row').forEach(row => {
+        const quantity = Number(row.querySelector('.sup-purchase-qty').value) || 0;
+        const unitCost = Number(row.querySelector('.sup-purchase-cost').value) || 0;
+        const lineTotal = quantity * unitCost;
+        total += lineTotal;
+        row.querySelector('.sup-purchase-line-total').textContent = formatEGP(lineTotal);
+      });
+      document.getElementById('sup-purchase-total').textContent = formatEGP(total);
+      return total;
+    }
+
+    function onSupplierPurchasePaymentTypeChange() {
+      const type = document.getElementById('sup-purchase-payment-type')?.value || 'credit';
+      const paidWrap = document.getElementById('sup-purchase-paid-wrap');
+      const sourceWrap = document.getElementById('sup-purchase-source-wrap');
+      const paidInput = document.getElementById('sup-purchase-paid');
+      const hasPayment = type !== 'credit';
+      if (paidWrap) paidWrap.classList.toggle('hidden', type !== 'partial');
+      if (sourceWrap) sourceWrap.classList.toggle('hidden', !hasPayment);
+      if (paidInput) {
+        paidInput.required = type === 'partial';
+        if (type !== 'partial') paidInput.value = '';
+      }
+    }
+
+    function submitSupplierPurchase(event) {
+      event.preventDefault();
+      const supplierId = document.getElementById('sup-purchase-supplier').value;
+      const supplier = (state.suppliers || []).find(s => String(s.id) === String(supplierId));
+      const invoiceDate = String(document.getElementById('sup-purchase-date').value || '').trim();
+      const paymentType = document.getElementById('sup-purchase-payment-type').value;
+      const source = document.getElementById('sup-purchase-source').value === 'shift_drawer' ? 'shift_drawer' : 'main_safe';
+      const note = String(document.getElementById('sup-purchase-note').value || '').trim();
+      if (!supplier) return showToast('اختر مورداً صحيحاً', 'error');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(invoiceDate)) return showToast('اختر تاريخاً صحيحاً للفاتورة', 'error');
+
+      const lines = [];
+      let total = 0;
+      let invalidLine = false;
+      document.querySelectorAll('#sup-purchase-items .supplier-purchase-row').forEach(row => {
+        const itemId = row.querySelector('.sup-purchase-item').value;
+        const item = (state.inventory || []).find(i => String(i.id) === String(itemId));
+        const quantity = Number(row.querySelector('.sup-purchase-qty').value);
+        const unitCost = Number(row.querySelector('.sup-purchase-cost').value);
+        if (!item || !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(unitCost) || unitCost < 0 || !Number.isFinite(quantity * unitCost)) {
+          invalidLine = true;
+          return;
+        }
+        const lineTotal = quantity * unitCost;
+        total += lineTotal;
+        lines.push({
+          itemId: String(item.id),
+          itemName: item.name,
+          unit: item.unit,
+          quantity,
+          unitCost,
+          lineTotal
+        });
+      });
+      if (invalidLine || !lines.length) return showToast('تحقق من اختيار الخامة وإدخال كمية وسعر صحيحين لكل صنف', 'error');
+      if (!Number.isFinite(total) || total <= 0) return showToast('يجب أن يكون إجمالي الفاتورة أكبر من صفر', 'error');
+
+      let paidNow = 0;
+      if (paymentType === 'paid') {
+        paidNow = total;
+      } else if (paymentType === 'partial') {
+        paidNow = Number(document.getElementById('sup-purchase-paid').value);
+        if (!Number.isFinite(paidNow) || paidNow <= 0 || paidNow >= total) {
+          return showToast('في الدفع الجزئي يجب أن يكون المبلغ أكبر من صفر وأقل من إجمالي الفاتورة', 'error');
+        }
+      } else if (paymentType !== 'credit') {
+        return showToast('اختر نوع دفع صحيحاً', 'error');
+      }
+      if (!validateSupplierPaymentSource(source, paidNow)) return;
+
+      const now = Date.now();
+      const [year, month, day] = invoiceDate.split('-').map(Number);
+      const timestamp = new Date(year, month - 1, day, 12, 0, 0, 0).getTime();
+      const actor = state.currentUser ? state.currentUser.name : 'النظام';
+      const purchaseId = 'sp_' + now + '_' + Math.random().toString(36).slice(2, 6);
+      const transaction = {
+        id: 'stx_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        purchaseId,
+        invoiceDate,
+        timestamp,
+        supplierId: supplier.id,
+        supplierName: supplier.name,
+        type: 'purchase',
+        amount: total,
+        paidNow,
+        paymentSource: source,
+        paymentMethod: paymentType === 'credit' ? 'آجل' : paymentType === 'paid' ? 'مدفوع بالكامل' : 'دفع جزئي',
+        user: actor,
+        note: [note, lines.map(line => `${line.itemName} × ${formatInvQty(line.quantity)} ${line.unit}`).join('، ')].filter(Boolean).join(' — ')
+      };
+
+      lines.forEach(line => {
+        const item = state.inventory.find(i => String(i.id) === line.itemId);
+        item.stock = (Number(item.stock) || 0) + line.quantity;
+        item.unitCost = line.unitCost;
+        item.updatedAt = now;
+        const invLogId = 'invlog_' + now + '_' + Math.random().toString(36).slice(2, 6);
+        const invLog = {
+          id: invLogId,
+          refId: invLogId,
+          reason: 'restock',
+          timestamp: now,
+          itemId: item.id,
+          itemName: item.name,
+          unit: item.unit,
+          type: 'purchase',
+          qtyDelta: line.quantity,
+          newStock: item.stock,
+          unitCost: line.unitCost,
+          totalValue: line.lineTotal,
+          user: actor,
+          note: `فاتورة شراء ${supplier.name}${note ? ' — ' + note : ''}`
+        };
+        state.inventoryLogs.unshift(invLog);
+        if (typeof insertInventoryLogRow === 'function') insertInventoryLogRow(invLog);
+      });
+      syncMenuCostsFromRecipes();
+
+      if (!Array.isArray(state.supplierTransactions)) state.supplierTransactions = [];
+      if (!Array.isArray(state.supplierPurchases)) state.supplierPurchases = [];
+      state.supplierTransactions.unshift(transaction);
+      state.supplierPurchases.unshift({
+        id: purchaseId,
+        timestamp,
+        invoiceDate,
+        supplierId: supplier.id,
+        supplierName: supplier.name,
+        note,
+        items: lines,
+        total,
+        paidNow,
+        paymentType,
+        paymentSource: source,
+        user: actor
+      });
+      if (paidNow > 0) {
+        recordSupplierDrawerExpense(transaction, `مدفوعات موردين — ${supplier.name} (فاتورة شراء)`);
+      }
+
+      logAudit('فاتورة شراء مورد', `فاتورة بقيمة ${formatEGP(total)} من "${supplier.name}" (${lines.length} صنف، ${transaction.paymentMethod})${note ? ' — ' + note : ''}`);
+      saveState();
+      closeModal('modal-supplier-purchase');
+      renderInventory();
+      renderSuppliers();
+      if (typeof renderAdminReports === 'function') renderAdminReports();
+      showToast(`تم حفظ فاتورة الشراء للمورد "${supplier.name}" وإضافة الخامات للمخزن`);
+    }
+
     function openSupplierPaymentModal(id) {
       const s = (state.suppliers || []).find(x => String(x.id) === String(id));
       if (!s) return;
@@ -888,17 +1174,36 @@
 
       document.getElementById('sup-pay-modal-name').textContent = s.name;
       document.getElementById('sup-pay-current-debt').textContent = stats.balance > 0.01
-        ? formatEGP(stats.balance)
-        : (stats.balance < -0.01 ? `رصيد دائن: ${formatEGP(Math.abs(stats.balance))}` : '0.00 ج.م (خالص)');
+        ? `مديونية: ${formatEGP(stats.balance)}`
+        : (stats.balance < -0.01 ? `رصيد لنا عند المورد: ${formatEGP(Math.abs(stats.balance))}` : '0.00 ج.م (خالص)');
       document.getElementById('sup-pay-amount').value = '';
       document.getElementById('sup-pay-method').value = 'كاش';
+      document.getElementById('sup-pay-source').value = 'main_safe';
+      document.getElementById('sup-pay-type').value = 'payment';
       document.getElementById('sup-pay-note').value = '';
 
       const fillBtn = document.getElementById('sup-pay-fill-full-btn');
       if (fillBtn) fillBtn.classList.toggle('hidden', stats.balance <= 0.01);
-
+      onSupplierTransactionTypeChange();
       openModal('modal-supplier-payment');
       setTimeout(() => document.getElementById('sup-pay-amount')?.focus(), 80);
+    }
+
+    function onSupplierTransactionTypeChange() {
+      const type = document.getElementById('sup-pay-type')?.value || 'payment';
+      const isDeduction = type === 'deduction';
+      const methodWrap = document.getElementById('sup-pay-method-wrap');
+      const sourceWrap = document.getElementById('sup-pay-source-wrap');
+      const note = document.getElementById('sup-pay-note');
+      const noteLabel = document.getElementById('sup-pay-note-label');
+      const amountLabel = document.getElementById('sup-pay-amount-label');
+      const fillBtn = document.getElementById('sup-pay-fill-full-btn');
+      if (methodWrap) methodWrap.classList.toggle('hidden', isDeduction);
+      if (sourceWrap) sourceWrap.classList.toggle('hidden', isDeduction);
+      if (note) note.required = isDeduction;
+      if (noteLabel) noteLabel.textContent = isDeduction ? 'سبب الخصم / المرتجع (مطلوب)' : 'ملاحظة / رقم إيصال (اختياري)';
+      if (amountLabel) amountLabel.textContent = isDeduction ? 'قيمة الخصم (ج.م) *' : 'المبلغ (ج.م) *';
+      if (fillBtn) fillBtn.classList.toggle('hidden', isDeduction || getSupplierStats(state.pendingSupplierPaymentId).balance <= 0.01);
     }
 
     function fillFullSupplierDebt() {
@@ -915,37 +1220,54 @@
       const s = (state.suppliers || []).find(x => String(x.id) === String(state.pendingSupplierPaymentId));
       if (!s) return;
 
-      const amount = Number(document.getElementById('sup-pay-amount').value) || 0;
+      const amount = Number(document.getElementById('sup-pay-amount').value);
+      const type = document.getElementById('sup-pay-type').value;
       const paymentMethod = document.getElementById('sup-pay-method').value || 'كاش';
+      const paymentSource = document.getElementById('sup-pay-source').value === 'shift_drawer' ? 'shift_drawer' : 'main_safe';
       const note = String(document.getElementById('sup-pay-note').value || '').trim();
-
-      if (amount <= 0) {
-        showToast('يرجى إدخال مبلغ سداد أكبر من صفر', 'error');
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast('يرجى إدخال مبلغ أكبر من صفر', 'error');
         return;
       }
+      if (!['payment', 'advance', 'deduction'].includes(type)) {
+        showToast('اختر نوع حركة مالية صحيحاً', 'error');
+        return;
+      }
+      if (type === 'deduction' && !note) {
+        showToast('يرجى كتابة سبب الخصم أو المرتجع', 'error');
+        return;
+      }
+      if (type !== 'deduction' && !validateSupplierPaymentSource(paymentSource, amount)) return;
 
       const actor = state.currentUser ? state.currentUser.name : 'النظام';
       const now = Date.now();
       if (!Array.isArray(state.supplierTransactions)) state.supplierTransactions = [];
-      state.supplierTransactions.unshift({
+      const transaction = {
         id: 'stx_' + now + '_' + Math.random().toString(36).slice(2, 6),
         timestamp: now,
         supplierId: s.id,
         supplierName: s.name,
-        type: 'payment',
+        type,
         amount,
         paidNow: amount,
-        paymentMethod,
+        paymentSource: type === 'deduction' ? 'main_safe' : paymentSource,
+        paymentMethod: type === 'deduction' ? 'خصم / مرتجع' : paymentMethod,
         invLogId: '',
         user: actor,
         note
-      });
+      };
+      state.supplierTransactions.unshift(transaction);
+      if (type !== 'deduction') {
+        recordSupplierDrawerExpense(transaction, `مدفوعات موردين — ${s.name}`);
+      }
 
-      logAudit('سداد لمورد', `سداد مبلغ ${formatEGP(amount)} للمورد "${s.name}" (${paymentMethod})${note ? ' — ' + note : ''}`);
+      const actionLabel = type === 'payment' ? 'سداد دفعة' : type === 'advance' ? 'عربون / دفعة مقدمة' : 'خصم / مرتجع بضاعة تالفة';
+      logAudit(`حركة مالية لمورد (${actionLabel})`, `${formatEGP(amount)} للمورد "${s.name}"${type !== 'deduction' ? ` (${paymentMethod} — ${paymentSource === 'shift_drawer' ? 'درج الوردية' : 'الخزنة الرئيسية'})` : ''}${note ? ' — ' + note : ''}`);
       saveState();
       closeModal('modal-supplier-payment');
       renderSuppliers();
-      showToast(`تم تسجيل سداد ${formatEGP(amount)} للمورد "${s.name}"`);
+      if (typeof renderAdminReports === 'function') renderAdminReports();
+      showToast(`تم تسجيل ${actionLabel} بقيمة ${formatEGP(amount)} للمورد "${s.name}"`);
     }
 
     function openSupplierStatementModal(id) {
@@ -992,7 +1314,7 @@
         tbody.innerHTML = txs.map(tx => {
           const isPurchase = tx.type === 'purchase';
           const amt = Number(tx.amount) || 0;
-          const paid = isPurchase ? (Number(tx.paidNow) || 0) : amt;
+          const paid = isPurchase ? (Number(tx.paidNow) || 0) : (tx.type === 'deduction' ? 0 : amt);
           if (isPurchase) {
             runningBalance += (amt - paid);
           } else {
@@ -1000,23 +1322,29 @@
           }
 
           const typeBadge = isPurchase
-            ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900">توريد / شراء</span>'
-            : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">سداد دفعة</span>';
+            ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900">فاتورة شراء</span>'
+            : tx.type === 'payment'
+              ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">سداد دفعة من الحساب</span>'
+              : tx.type === 'advance'
+                ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-800">عربون / دفعة مقدمة</span>'
+                : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800">خصم / مرتجع تالف</span>';
 
           const balText = runningBalance > 0.01
             ? `<span class="font-extrabold text-rose-600">${formatEGP(runningBalance)}</span>`
             : runningBalance < -0.01
-              ? `<span class="font-extrabold text-blue-700">دائن ${formatEGP(Math.abs(runningBalance))}</span>`
+              ? `<span class="font-extrabold text-blue-700">رصيد لنا ${formatEGP(Math.abs(runningBalance))}</span>`
               : `<span class="font-extrabold text-emerald-700">0.00 ج.م</span>`;
+          const paymentSourceLabel = tx.paymentSource === 'shift_drawer' ? 'درج الوردية' : 'الخزنة الرئيسية';
+          const paymentLabel = [tx.paymentMethod || '—', paid > 0 ? paymentSourceLabel : ''].filter(Boolean).join(' — ');
 
           return `
             <tr class="hover:bg-slate-50/70">
               <td class="py-2.5 px-3 font-semibold text-slate-600 whitespace-nowrap">${formatDateTime(tx.timestamp)}</td>
               <td class="py-2.5 px-3 whitespace-nowrap">${typeBadge}</td>
-              <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${isPurchase ? formatEGP(amt) : '—'}</td>
-              <td class="py-2.5 px-3 font-extrabold text-emerald-700 whitespace-nowrap">${formatEGP(paid)}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${isPurchase || tx.type === 'deduction' ? formatEGP(amt) : '—'}</td>
+              <td class="py-2.5 px-3 font-extrabold text-emerald-700 whitespace-nowrap">${paid > 0 ? formatEGP(paid) : '—'}</td>
               <td class="py-2.5 px-3 whitespace-nowrap">${balText}</td>
-              <td class="py-2.5 px-3 font-bold text-slate-700 whitespace-nowrap">${escapeHtml(tx.paymentMethod || '—')}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-700 whitespace-nowrap">${escapeHtml(paymentLabel)}</td>
               <td class="py-2.5 px-3 font-semibold text-slate-600 whitespace-nowrap">${escapeHtml(tx.user || '—')}</td>
               <td class="py-2.5 px-3 text-slate-600">${escapeHtml(tx.note || '—')}</td>
             </tr>

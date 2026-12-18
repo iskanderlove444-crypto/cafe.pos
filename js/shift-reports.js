@@ -60,8 +60,8 @@
         : state.currentShift.expenses.map(ex => `
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
             <div>
-              <p class="text-sm font-bold text-slate-800">${ex.desc}</p>
-              <p class="text-[11px] text-slate-400">${ex.user} - ${formatDateTime(ex.timestamp)}</p>
+              <p class="text-sm font-bold text-slate-800">${escapeHtml(ex.desc || '')}</p>
+              <p class="text-[11px] text-slate-400">${ex.category ? `${escapeHtml(ex.category)} · ` : ''}${escapeHtml(ex.user)} - ${formatDateTime(ex.timestamp)}</p>
             </div>
             <span class="font-black text-sm text-rose-600">-${ex.amount} ج.م</span>
           </div>
@@ -151,6 +151,7 @@
         cashSales: stats.cashSales,
         digitalSales: stats.digitalSales,
         totalExpenses: stats.totalExpenses,
+        expenses: state.currentShift.expenses.slice(),
         expectedCash: stats.expectedCash,
         actualCash: actual,
         diff
@@ -177,7 +178,7 @@
           <div class="flex justify-between"><span>مبيعات الكاش:</span><span>${formatEGP(closedRecord.cashSales)}</span></div>
           <div class="flex justify-between"><span>فيزا / إنستا باي:</span><span>${formatEGP(closedRecord.digitalSales)}</span></div>
           <div class="border-t border-dashed border-slate-400 my-1.5 pt-1.5 flex justify-between"><span>العهدة الافتتاحية:</span><span>${formatEGP(closedRecord.openingCash)}</span></div>
-          <div class="flex justify-between"><span>المصروفات النثرية:</span><span>-${formatEGP(closedRecord.totalExpenses)}</span></div>
+          <div class="flex justify-between"><span>مصروفات الدرج (تشمل مدفوعات الموردين):</span><span>-${formatEGP(closedRecord.totalExpenses)}</span></div>
           <div class="flex justify-between font-black pt-1 border-t border-slate-400"><span>المتوقع بالدرج:</span><span>${formatEGP(closedRecord.expectedCash)}</span></div>
           <div class="flex justify-between font-black"><span>الفعلي المعدود:</span><span>${formatEGP(closedRecord.actualCash)}</span></div>
           <div class="flex justify-between text-sm font-black pt-1 border-t-2 border-slate-800">
@@ -430,9 +431,31 @@
         instapay += bd.instapay;
       });
 
-      const closedExp = filteredShifts.reduce((s, sh) => s + (Number(sh.totalExpenses) || 0), 0);
+      const closedExp = state.closedShifts.reduce((sum, sh) => {
+        if (Array.isArray(sh.expenses)) {
+          return sum + sh.expenses
+            .filter(expense => isWithinReportBounds(Number(expense.timestamp) || 0, bounds))
+            .reduce((shiftSum, expense) => shiftSum + (Number(expense.amount) || 0), 0);
+        }
+        return isWithinReportBounds(Number(sh.closedAt) || 0, bounds)
+          ? sum + (Number(sh.totalExpenses) || 0)
+          : sum;
+      }, 0);
       const activeExp = filteredActiveExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const totalExp = closedExp + activeExp;
+      const filteredSupplierTransactions = (Array.isArray(state.supplierTransactions) ? state.supplierTransactions : [])
+        .filter(tx => tx && isWithinReportBounds(Number(tx.timestamp) || 0, bounds));
+      const supplierPaymentsTotal = filteredSupplierTransactions.reduce((sum, tx) => {
+        if (tx.type === 'purchase') return sum + (Number(tx.paidNow) || 0);
+        if (tx.type === 'payment' || tx.type === 'advance') return sum + (Number(tx.amount) || 0);
+        return sum;
+      }, 0);
+      const safeSupplierPayments = filteredSupplierTransactions.reduce((sum, tx) => {
+        if (tx.paymentSource === 'shift_drawer') return sum;
+        if (tx.type === 'purchase') return sum + (Number(tx.paidNow) || 0);
+        if (tx.type === 'payment' || tx.type === 'advance') return sum + (Number(tx.amount) || 0);
+        return sum;
+      }, 0);
+      const totalExp = closedExp + activeExp + safeSupplierPayments;
       const filteredFixedExpenses = (Array.isArray(state.fixedExpenses) ? state.fixedExpenses : [])
         .filter(e => isWithinReportBounds(e.timestamp, bounds))
         .sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
@@ -441,7 +464,9 @@
 
       return {
         filteredOrders, paidOrders, compOrders, filteredShifts, filteredAudit, filteredFixedExpenses,
-        totalSales, paidCOGS, compCOGS, compOriginalValue, cash, visa, instapay, totalExp, fixedExpTotal, netProfit
+        filteredSupplierTransactions,
+        totalSales, paidCOGS, compCOGS, compOriginalValue, cash, visa, instapay, totalExp,
+        supplierPaymentsTotal, fixedExpTotal, netProfit
       };
     }
 
@@ -468,6 +493,8 @@
       document.getElementById('rep-visa').textContent = formatEGP(data.visa);
       document.getElementById('rep-instapay').textContent = formatEGP(data.instapay);
       document.getElementById('rep-expenses').textContent = formatEGP(data.totalExp);
+      const supplierPaymentsEl = document.getElementById('rep-supplier-payments');
+      if (supplierPaymentsEl) supplierPaymentsEl.textContent = formatEGP(data.supplierPaymentsTotal);
       const fixedExpEl = document.getElementById('rep-fixed-expenses');
       if (fixedExpEl) fixedExpEl.textContent = formatEGP(data.fixedExpTotal);
       document.getElementById('rep-comps-cost').textContent = formatEGP(data.compCOGS);
@@ -615,12 +642,32 @@
       });
 
       rows.push([]);
+      rows.push(['مدفوعات الموردين', 'التاريخ', 'المورد', 'نوع الحركة', 'المبلغ', 'مصدر السداد', 'ملاحظات']);
+      data.filteredSupplierTransactions.forEach(tx => {
+        const amount = tx.type === 'purchase'
+          ? (Number(tx.paidNow) || 0)
+          : (tx.type === 'payment' || tx.type === 'advance' ? (Number(tx.amount) || 0) : 0);
+        if (amount <= 0) return;
+        const typeLabel = tx.type === 'purchase' ? 'مدفوعات موردين' : tx.type === 'advance' ? 'عربون / دفعة مقدمة' : 'سداد دفعة';
+        rows.push([
+          '',
+          formatDateTime(tx.timestamp),
+          tx.supplierName || '',
+          typeLabel,
+          amount.toFixed(2),
+          tx.paymentSource === 'shift_drawer' ? 'درج الوردية' : 'الخزنة الرئيسية',
+          tx.note || ''
+        ]);
+      });
+
+      rows.push([]);
       rows.push(['إجمالي المبيعات', data.totalSales.toFixed(2)]);
       rows.push(['الكاش', data.cash.toFixed(2)]);
       rows.push(['الفيزا', data.visa.toFixed(2)]);
       rows.push(['إنستا باي', data.instapay.toFixed(2)]);
       rows.push(['تكلفة الضيافة', data.compCOGS.toFixed(2)]);
       rows.push(['المصروفات', data.totalExp.toFixed(2)]);
+      rows.push(['مدفوعات الموردين (ضمن المصروفات)', data.supplierPaymentsTotal.toFixed(2)]);
       rows.push(['صافي الربح', data.netProfit.toFixed(2)]);
 
       const csvContent = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\r\n');
@@ -665,7 +712,7 @@
         'excel-opt-inventory-stock': isInventory,
         'excel-opt-inventory-logs': isInventory,
         'excel-opt-stocktakes': isInventory,
-        'excel-opt-suppliers': isInventory
+        'excel-opt-suppliers': true
       };
       Object.entries(defaults).forEach(([id, checked]) => {
         const el = document.getElementById(id);
@@ -919,6 +966,7 @@
             ['تكلفة البضاعة المباعة', Number(data.paidCOGS) || 0, false],
             [`تكلفة الضيافة (${data.compOrders.length} طلب)`, Number(data.compCOGS) || 0, false],
             ['إجمالي المصروفات', Number(data.totalExp) || 0, false],
+            ['مدفوعات الموردين (ضمن إجمالي المصروفات)', Number(data.supplierPaymentsTotal) || 0, false],
             ['المصروفات الثابتة', Number(data.fixedExpTotal) || 0, false],
             ['صافي الربح', Number(data.netProfit) || 0, true]
           ];
@@ -1512,7 +1560,7 @@
           txTitleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
           txTitleCell.alignment = { horizontal: 'center', vertical: 'middle' };
 
-          const txHeaders = ['التاريخ والوقت', 'المورد', 'النوع', 'إجمالي الفاتورة', 'المدفوع', 'طريقة الدفع', 'المسؤول', 'ملاحظات'];
+          const txHeaders = ['التاريخ والوقت', 'المورد', 'النوع', 'قيمة الفاتورة / الخصم', 'المدفوع نقداً', 'طريقة الدفع / المصدر', 'المسؤول', 'ملاحظات'];
           const txHeaderRow = ws6.addRow(txHeaders);
           txHeaderRow.height = 25;
           for (let c = 1; c <= 8; c++) {
@@ -1538,10 +1586,22 @@
             }
           } else {
             filteredSupTxs.forEach((tx, idx) => {
-              const isPayment = tx.type === 'payment';
-              const typeLabel = isPayment ? 'سداد دفعة' : 'توريد';
-              const invoiceTotal = isPayment ? 0 : (Number(tx.amount) || 0);
-              const paidVal = isPayment ? (Number(tx.amount) || 0) : (Number(tx.paidNow) || 0);
+              const isPurchase = tx.type === 'purchase';
+              const isDeduction = tx.type === 'deduction';
+              const isCashOutflow = !isPurchase && !isDeduction;
+              const typeLabel = isPurchase
+                ? 'فاتورة شراء'
+                : tx.type === 'advance'
+                  ? 'عربون / دفعة مقدمة'
+                  : isDeduction
+                    ? 'خصم / مرتجع تالف'
+                    : 'سداد دفعة من الحساب';
+              const invoiceTotal = isPurchase || isDeduction ? (Number(tx.amount) || 0) : 0;
+              const paidVal = isPurchase
+                ? (Number(tx.paidNow) || 0)
+                : (isCashOutflow ? (Number(tx.amount) || 0) : 0);
+              const paymentSource = tx.paymentSource === 'shift_drawer' ? 'درج الوردية' : 'الخزنة الرئيسية';
+              const paymentMethod = [tx.paymentMethod || '—', paidVal > 0 ? paymentSource : ''].filter(Boolean).join(' — ');
 
               const row = ws6.addRow([
                 formatDateTime(tx.timestamp),
@@ -1549,14 +1609,14 @@
                 typeLabel,
                 invoiceTotal,
                 paidVal,
-                tx.paymentMethod || '—',
+                paymentMethod,
                 tx.user || 'النظام',
                 tx.note || ''
               ]);
               row.height = 22;
 
-              const fillArgb = isPayment ? 'FFECFDF5' : (idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF');
-              const fontArgb = isPayment ? 'FF065F46' : 'FF0F172A';
+              const fillArgb = isCashOutflow ? 'FFECFDF5' : isDeduction ? 'FFFEF2F2' : (idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF');
+              const fontArgb = isCashOutflow ? 'FF065F46' : isDeduction ? 'FF991B1B' : 'FF0F172A';
 
               for (let c = 1; c <= 8; c++) {
                 const cell = row.getCell(c);
