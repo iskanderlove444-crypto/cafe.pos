@@ -1,13 +1,14 @@
     // ==================== NAVIGATION ====================
     function switchTab(tabName) {
-      const adminTabs = ['menu', 'inventory', 'reports', 'users', 'settings'];
-      if (adminTabs.includes(tabName) && state.currentUser.role !== 'admin') {
+      const adminTabs = ['menu', 'inventory', 'reports', 'accounting', 'users', 'settings'];
+      if (adminTabs.includes(tabName) && (!state.currentUser || state.currentUser.role !== 'admin')) {
         showToast('هذه الصفحة متاحة للأدمن فقط', 'error');
         return;
       }
 
-      ['pos', 'tables', 'shift', 'menu', 'inventory', 'reports', 'users', 'settings'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.add('hidden');
+      ['pos', 'tables', 'shift', 'menu', 'inventory', 'reports', 'accounting', 'users', 'settings'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        if (view) view.classList.add('hidden');
         const btn = document.getElementById(`tab-${t}`);
         if (btn) {
           btn.classList.remove('bg-amber-500', 'text-slate-950');
@@ -28,6 +29,7 @@
       if (tabName === 'menu') renderMenuManagement();
       if (tabName === 'inventory') renderInventory();
       if (tabName === 'reports') renderAdminReports();
+      if (tabName === 'accounting') renderAccountingView();
       if (tabName === 'users') renderUsersManagement();
       if (tabName === 'settings') renderSettingsForm();
     }

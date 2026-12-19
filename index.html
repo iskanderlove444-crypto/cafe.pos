@@ -385,8 +385,12 @@
             <span class="text-base leading-none">📦</span><span>المخزن</span>
             <span id="inventory-low-stock-badge" class="hidden mr-auto bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
           </button>
+          <span class="admin-only px-2 py-1 text-[10px] font-extrabold text-slate-400 whitespace-nowrap">الحسابات والتقارير</span>
           <button onclick="switchTab('reports')" id="tab-reports" class="nav-tab admin-only whitespace-nowrap lg:w-full px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2.5 bg-slate-800 text-slate-200 hover:bg-slate-700">
             <span class="text-base leading-none">📊</span><span>التقارير والمراقبة</span>
+          </button>
+          <button onclick="switchTab('accounting')" id="tab-accounting" class="nav-tab admin-only whitespace-nowrap lg:w-full px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2.5 bg-slate-800 text-slate-200 hover:bg-slate-700">
+            <span class="text-base leading-none">🏦</span><span>الحسابات والخزينة</span>
           </button>
           <button onclick="switchTab('users')" id="tab-users" class="nav-tab admin-only whitespace-nowrap lg:w-full px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2.5 bg-slate-800 text-slate-200 hover:bg-slate-700">
             <span class="text-base leading-none">👥</span><span>العمال والمستخدمين</span>
@@ -1252,6 +1256,88 @@
             </table>
           </div>
         </div>
+      </section>
+
+      <section id="view-accounting" class="hidden space-y-5">
+        <div class="accounting-panel bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-black text-slate-900">الحسابات والخزينة</h2>
+              <p class="text-xs text-slate-500 mt-1">ملخص السيولة، الأرباح، وحركات الصناديق</p>
+            </div>
+            <div class="flex flex-wrap items-end gap-2">
+              <label class="text-xs font-bold text-slate-600 flex flex-col gap-1">
+                الفترة
+                <select id="accounting-period" onchange="setAccountingPeriod(this.value)" class="accounting-input rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
+                  <option value="today">اليوم</option>
+                  <option value="month">هذا الشهر</option>
+                  <option value="last-month">الشهر الماضي</option>
+                  <option value="all" selected>الكل</option>
+                  <option value="custom">فترة مخصصة</option>
+                </select>
+              </label>
+              <div id="accounting-custom-dates" class="hidden items-end gap-2">
+                <label class="text-xs font-bold text-slate-600 flex flex-col gap-1">من<input id="accounting-date-from" type="date" onchange="setAccountingCustomDates()" class="accounting-input rounded-xl border border-slate-300 px-2 py-2 text-xs bg-white" /></label>
+                <label class="text-xs font-bold text-slate-600 flex flex-col gap-1">إلى<input id="accounting-date-to" type="date" onchange="setAccountingCustomDates()" class="accounting-input rounded-xl border border-slate-300 px-2 py-2 text-xs bg-white" /></label>
+              </div>
+              <label class="text-xs font-bold text-slate-600 flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2">
+                عمولة الفيزا %
+                <input id="accounting-visa-fee" type="number" min="0" max="100" step="0.01" onchange="saveAccountingVisaFee(this.value)" class="accounting-input w-16 bg-transparent text-center font-black outline-none" />
+              </label>
+              <button type="button" onclick="openAccountingBalancesModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">الأرصدة الافتتاحية</button>
+              <button type="button" onclick="openTreasuryTransactionModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">+ حركة خزينة</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          <article class="accounting-panel bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-bold text-slate-500">الخزنة الرئيسية (كاش)</p><p id="accounting-cash-balance" class="text-xl font-black text-slate-900 mt-2">0 ج.م</p>
+          </article>
+          <article class="accounting-panel bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-bold text-slate-500">البنك / الفيزا</p><p id="accounting-bank-balance" class="text-xl font-black text-slate-900 mt-2">0 ج.م</p>
+          </article>
+          <article class="accounting-panel bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-bold text-slate-500">محفظة إنستاباي</p><p id="accounting-instapay-balance" class="text-xl font-black text-slate-900 mt-2">0 ج.م</p>
+          </article>
+          <article class="accounting-panel bg-emerald-50 rounded-2xl border border-emerald-200 p-4 shadow-sm">
+            <p class="text-xs font-bold text-emerald-800">إجمالي السيولة المتاحة</p><p id="accounting-total-balance" class="text-xl font-black text-emerald-950 mt-2">0 ج.م</p>
+          </article>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <article class="accounting-panel bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <h3 class="font-black text-slate-900">قائمة الدخل وصافي الربح</h3>
+            <p class="text-[11px] text-slate-500 mt-1">تكلفة المبيعات حسب تكلفة الوصفات المسجلة؛ مشتريات المخزون لا تُحمّل كمصروف تشغيلي.</p>
+            <div id="accounting-profit-lines" class="mt-4 space-y-2"></div>
+          </article>
+          <article class="accounting-panel bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <h3 class="font-black text-slate-900">الفرق بين صافي الربح والكاش الفعلي</h3>
+            <div id="accounting-cash-bridge" class="mt-4 space-y-2"></div>
+          </article>
+        </div>
+
+        <article class="accounting-panel bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200">
+            <div><h3 class="font-black text-slate-900">سجل حركات الخزينة</h3><p id="accounting-ledger-count" class="text-[11px] text-slate-500 mt-1">0 حركة</p></div>
+            <div class="flex flex-wrap gap-2">
+              <select id="accounting-ledger-type" onchange="renderAccountingLedger()" class="accounting-input rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
+                <option value="all">الكل</option><option value="in">وارد</option><option value="out">منصرف</option><option value="draw">مسحوبات شركاء</option><option value="transfer">تحويلات</option>
+              </select>
+              <select id="accounting-ledger-account" onchange="renderAccountingLedger()" class="accounting-input rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
+                <option value="all">كل الحسابات</option><option value="cash">الخزنة</option><option value="bank">البنك</option><option value="instapay">إنستاباي</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto accounting-scroll">
+            <table class="w-full text-right min-w-[850px]">
+              <thead class="bg-slate-50 text-slate-600 text-xs"><tr>
+                <th class="p-3">التاريخ</th><th class="p-3">النوع</th><th class="p-3">الحساب</th><th class="p-3">البيان / الشريك</th><th class="p-3">المبلغ</th><th class="p-3">المستخدم</th><th class="p-3 text-center">إجراء</th>
+              </tr></thead>
+              <tbody id="accounting-ledger-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </article>
       </section>
 
       <!-- ==================== TAB 6: WORKERS & USERS MANAGEMENT (ADMIN ONLY) ==================== -->
@@ -2958,6 +3044,32 @@
   <!-- ==================== TOAST CONTAINER ==================== -->
   <div id="toast-container" class="fixed bottom-5 left-5 z-[80] flex flex-col gap-2 no-print"></div>
 
+  <div id="modal-treasury-transaction" class="fixed inset-0 bg-slate-900/60 z-[72] hidden items-center justify-center p-4 no-print">
+    <div class="accounting-panel bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between"><h3 class="font-black">حركة خزينة جديدة</h3><button type="button" onclick="closeModal('modal-treasury-transaction')" class="text-xl leading-none" aria-label="إغلاق">×</button></div>
+      <form onsubmit="saveTreasuryTransaction(event)" class="p-5 space-y-4">
+        <label class="text-xs font-bold text-slate-600 block">نوع الحركة
+          <select id="treasury-type" onchange="renderTreasuryTransactionFields()" class="accounting-input mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white">
+            <option value="deposit">إيداع / رأس مال</option><option value="owner_draw">مسحوبات مالك / شركاء</option><option value="transfer">تحويل بين الصناديق</option><option value="expense">مصروف مباشر</option>
+          </select>
+        </label>
+        <div id="treasury-transaction-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('modal-treasury-transaction')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">حفظ الحركة</button></div>
+      </form>
+    </div>
+  </div>
+  <div id="modal-accounting-balances" class="fixed inset-0 bg-slate-900/60 z-[72] hidden items-center justify-center p-4 no-print">
+    <div class="accounting-panel bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between"><h3 class="font-black">الأرصدة الافتتاحية</h3><button type="button" onclick="closeModal('modal-accounting-balances')" class="text-xl leading-none" aria-label="إغلاق">×</button></div>
+      <form onsubmit="saveAccountingOpeningBalances(event)" class="p-5 space-y-3">
+        <label class="text-xs font-bold text-slate-600 block">الخزنة الرئيسية (كاش)<input id="opening-cash" type="number" min="0" step="0.01" class="accounting-input mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white" /></label>
+        <label class="text-xs font-bold text-slate-600 block">البنك / الفيزا<input id="opening-bank" type="number" min="0" step="0.01" class="accounting-input mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white" /></label>
+        <label class="text-xs font-bold text-slate-600 block">محفظة إنستاباي<input id="opening-instapay" type="number" min="0" step="0.01" class="accounting-input mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white" /></label>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('modal-accounting-balances')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">حفظ الأرصدة</button></div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
   <script src="./js/core.js"></script>
   <script src="./js/auth.js"></script>
@@ -2966,6 +3078,7 @@
   <script src="js/users-hr.js"></script>
   <script src="js/inventory.js"></script>
   <script src="js/settings.js"></script>
+  <script src="js/accounting.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

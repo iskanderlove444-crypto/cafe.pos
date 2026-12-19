@@ -571,6 +571,43 @@ body.theme-dark {
   color-scheme: dark;
 }
 
+.accounting-panel {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.accounting-input {
+  color: #1e293b;
+}
+
+.accounting-input:focus {
+  outline: 2px solid rgba(16, 185, 129, 0.35);
+  border-color: #059669;
+}
+
+.accounting-scroll {
+  scrollbar-gutter: stable;
+}
+
+.theme-dark .accounting-panel {
+  border-color: #334155;
+  background-color: #111827;
+  color: #e2e8f0;
+}
+
+.theme-dark .accounting-input {
+  color: #e2e8f0;
+  background-color: #162033;
+  border-color: #475569;
+}
+
+.theme-dark #view-accounting [class~="bg-emerald-50"] {
+  background-color: #12352b !important;
+}
+
+.theme-dark #view-accounting [class~="text-emerald-950"] {
+  color: #d1fae5 !important;
+}
+
 #app-shell.theme-dark .bg-white,
 body.theme-dark [id^="modal-"] .bg-white {
   background-color: #111827 !important;

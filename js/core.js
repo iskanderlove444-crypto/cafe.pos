@@ -122,6 +122,59 @@
     const STORAGE_KEY = 'cafe_pos_pro_v3';
     const REMEMBERED_PHONE_KEY = 'cafe_remembered_phone';
     const SESSION_UID_KEY = 'cafe_pos_session_uid';
+    const ACCOUNTING_DEFAULTS = {
+      visaFeePercent: 0,
+      openingBalances: { cash: 0, bank: 0, instapay: 0 }
+    };
+    const TREASURY_ACCOUNTS = ['cash', 'bank', 'instapay'];
+
+    function normalizeAccountingSettings(raw) {
+      const settings = raw && typeof raw === 'object' ? raw : {};
+      const openingBalances = settings.openingBalances && typeof settings.openingBalances === 'object'
+        ? settings.openingBalances
+        : {};
+      const visaFeePercent = Number(settings.visaFeePercent);
+      const cleanBalance = value => {
+        const amount = Number(value);
+        return Number.isFinite(amount) ? Math.max(0, amount) : 0;
+      };
+      return {
+        visaFeePercent: Number.isFinite(visaFeePercent) ? Math.min(100, Math.max(0, visaFeePercent)) : 0,
+        openingBalances: {
+          cash: cleanBalance(openingBalances.cash),
+          bank: cleanBalance(openingBalances.bank),
+          instapay: cleanBalance(openingBalances.instapay)
+        }
+      };
+    }
+
+    function normalizeTreasuryTransaction(tx) {
+      if (!tx || typeof tx !== 'object') return null;
+      const types = ['deposit', 'owner_draw', 'transfer', 'expense'];
+      const type = types.includes(tx.type) ? tx.type : '';
+      const account = TREASURY_ACCOUNTS.includes(tx.account) ? tx.account : '';
+      const toAccount = TREASURY_ACCOUNTS.includes(tx.toAccount) ? tx.toAccount : '';
+      const amount = Number(tx.amount);
+      const date = String(tx.date || '').trim();
+      const dateParts = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date.split('-').map(Number) : [];
+      const parsedDate = dateParts.length === 3 ? new Date(dateParts[0], dateParts[1] - 1, dateParts[2]) : null;
+      if (!type || !account || !Number.isFinite(amount) || amount <= 0 ||
+        !parsedDate || parsedDate.getFullYear() !== dateParts[0] ||
+        parsedDate.getMonth() !== dateParts[1] - 1 || parsedDate.getDate() !== dateParts[2]) return null;
+      if (type === 'transfer' && (!toAccount || toAccount === account)) return null;
+      return {
+        id: String(tx.id || ('treasury_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))),
+        date,
+        type,
+        account,
+        toAccount: type === 'transfer' ? toAccount : '',
+        amount,
+        category: String(tx.category || '').trim(),
+        partnerName: String(tx.partnerName || '').trim(),
+        note: String(tx.note || '').trim(),
+        createdBy: String(tx.createdBy || 'النظام').trim()
+      };
+    }
 
     // ==================== STATE ====================
     let state = {
@@ -146,6 +199,8 @@
       fixedExpenses: [],
       attendanceLogs: [],
       staffTransactions: [],
+      accountingSettings: normalizeAccountingSettings(ACCOUNTING_DEFAULTS),
+      treasuryTransactions: [],
       hrSettings: { ...DEFAULT_HR_SETTINGS },
       orderCounter: 1001,
 
@@ -446,6 +501,8 @@
           state.fixedExpenses = Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses.map(normalizeFixedExpenseRecord).filter(Boolean) : [];
           state.attendanceLogs = Array.isArray(parsed.attendanceLogs) ? parsed.attendanceLogs.map(normalizeAttendanceRecord).filter(Boolean) : [];
           state.staffTransactions = Array.isArray(parsed.staffTransactions) ? parsed.staffTransactions.map(normalizeStaffTransactionRecord).filter(Boolean) : [];
+          state.accountingSettings = normalizeAccountingSettings(parsed.accountingSettings);
+          state.treasuryTransactions = Array.isArray(parsed.treasuryTransactions) ? parsed.treasuryTransactions.map(normalizeTreasuryTransaction).filter(Boolean) : [];
           state.hrSettings = normalizeHrSettings(parsed.hrSettings);
           state.orderCounter = parsed.orderCounter || 1001;
         } else {
@@ -464,6 +521,8 @@
           state.fixedExpenses = [];
           state.attendanceLogs = [];
           state.staffTransactions = [];
+          state.accountingSettings = normalizeAccountingSettings(null);
+          state.treasuryTransactions = [];
           state.hrSettings = normalizeHrSettings(null);
         }
       } catch (e) {
@@ -483,6 +542,8 @@
         state.fixedExpenses = [];
         state.attendanceLogs = [];
         state.staffTransactions = [];
+        state.accountingSettings = normalizeAccountingSettings(null);
+        state.treasuryTransactions = [];
         state.hrSettings = normalizeHrSettings(null);
       }
       ensureOrderSlot(state.activeTarget);
@@ -570,6 +631,9 @@
         fixedExpenses: state.fixedExpenses,
         attendanceLogs: state.attendanceLogs,
         staffTransactions: state.staffTransactions,
+        accountingSettings: normalizeAccountingSettings(state.accountingSettings),
+        treasuryTransactions: (Array.isArray(state.treasuryTransactions) ? state.treasuryTransactions : [])
+          .map(normalizeTreasuryTransaction).filter(Boolean),
         hrSettings: normalizeHrSettings(state.hrSettings),
         orderCounter: state.orderCounter,
         _lastClientId: CLIENT_SESSION_ID
@@ -599,6 +663,8 @@
       state.fixedExpenses = Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses.map(normalizeFixedExpenseRecord).filter(Boolean) : [];
       state.attendanceLogs = Array.isArray(parsed.attendanceLogs) ? parsed.attendanceLogs.map(normalizeAttendanceRecord).filter(Boolean) : [];
       state.staffTransactions = Array.isArray(parsed.staffTransactions) ? parsed.staffTransactions.map(normalizeStaffTransactionRecord).filter(Boolean) : [];
+      state.accountingSettings = normalizeAccountingSettings(parsed.accountingSettings);
+      state.treasuryTransactions = Array.isArray(parsed.treasuryTransactions) ? parsed.treasuryTransactions.map(normalizeTreasuryTransaction).filter(Boolean) : [];
       state.hrSettings = normalizeHrSettings(parsed.hrSettings);
       state.orderCounter = parsed.orderCounter || 1001;
       ensureOrderSlot(state.activeTarget);
@@ -620,7 +686,7 @@
         if (refreshedUser) {
           state.currentUser = refreshedUser;
           applyRoleUI();
-          const tabs = ['pos', 'tables', 'shift', 'menu', 'inventory', 'reports', 'users', 'settings'];
+          const tabs = ['pos', 'tables', 'shift', 'menu', 'inventory', 'reports', 'accounting', 'users', 'settings'];
           const visibleTab = tabs.find(t => {
             const el = document.getElementById(`view-${t}`);
             return el && !el.classList.contains('hidden');
@@ -631,6 +697,7 @@
           else if (visibleTab === 'menu') renderMenuManagement();
           else if (visibleTab === 'inventory') renderInventory();
           else if (visibleTab === 'reports') renderAdminReports();
+          else if (visibleTab === 'accounting') renderAccountingView();
           else if (visibleTab === 'users') renderUsersManagement();
           else if (visibleTab === 'settings') renderSettingsForm();
         } else {
