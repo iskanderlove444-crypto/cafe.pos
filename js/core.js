@@ -124,7 +124,8 @@
     const SESSION_UID_KEY = 'cafe_pos_session_uid';
     const ACCOUNTING_DEFAULTS = {
       visaFeePercent: 0,
-      openingBalances: { cash: 0, bank: 0, instapay: 0 }
+      openingBalances: { cash: 0, bank: 0, instapay: 0 },
+      defaultDrawerFloat: 0
     };
     const TREASURY_ACCOUNTS = ['cash', 'bank', 'instapay'];
 
@@ -134,6 +135,7 @@
         ? settings.openingBalances
         : {};
       const visaFeePercent = Number(settings.visaFeePercent);
+      const defaultDrawerFloat = Number(settings.defaultDrawerFloat);
       const cleanBalance = value => {
         const amount = Number(value);
         return Number.isFinite(amount) ? Math.max(0, amount) : 0;
@@ -144,7 +146,8 @@
           cash: cleanBalance(openingBalances.cash),
           bank: cleanBalance(openingBalances.bank),
           instapay: cleanBalance(openingBalances.instapay)
-        }
+        },
+        defaultDrawerFloat: cleanBalance(defaultDrawerFloat)
       };
     }
 
@@ -176,6 +179,27 @@
       };
     }
 
+    function normalizeRecurringBill(bill) {
+      if (!bill || typeof bill !== 'object') return null;
+      const name = String(bill.name || '').trim();
+      const amount = Number(bill.amount);
+      const dueDay = Math.floor(Number(bill.dueDay));
+      const defaultAccount = TREASURY_ACCOUNTS.includes(bill.defaultAccount) ? bill.defaultAccount : '';
+      if (!name || !Number.isFinite(amount) || amount <= 0 ||
+        !Number.isFinite(dueDay) || dueDay < 1 || dueDay > 31 || !defaultAccount) return null;
+      const paidMonths = Array.isArray(bill.paidMonths)
+        ? Array.from(new Set(bill.paidMonths.filter(month => /^\d{4}-(0[1-9]|1[0-2])$/.test(String(month)))))
+        : [];
+      return {
+        id: String(bill.id || ('bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))),
+        name,
+        amount,
+        dueDay,
+        defaultAccount,
+        paidMonths
+      };
+    }
+
     // ==================== STATE ====================
     let state = {
       users: [],
@@ -201,6 +225,7 @@
       staffTransactions: [],
       accountingSettings: normalizeAccountingSettings(ACCOUNTING_DEFAULTS),
       treasuryTransactions: [],
+      recurringBills: [],
       hrSettings: { ...DEFAULT_HR_SETTINGS },
       orderCounter: 1001,
 
@@ -503,6 +528,7 @@
           state.staffTransactions = Array.isArray(parsed.staffTransactions) ? parsed.staffTransactions.map(normalizeStaffTransactionRecord).filter(Boolean) : [];
           state.accountingSettings = normalizeAccountingSettings(parsed.accountingSettings);
           state.treasuryTransactions = Array.isArray(parsed.treasuryTransactions) ? parsed.treasuryTransactions.map(normalizeTreasuryTransaction).filter(Boolean) : [];
+          state.recurringBills = Array.isArray(parsed.recurringBills) ? parsed.recurringBills.map(normalizeRecurringBill).filter(Boolean) : [];
           state.hrSettings = normalizeHrSettings(parsed.hrSettings);
           state.orderCounter = parsed.orderCounter || 1001;
         } else {
@@ -523,6 +549,7 @@
           state.staffTransactions = [];
           state.accountingSettings = normalizeAccountingSettings(null);
           state.treasuryTransactions = [];
+          state.recurringBills = [];
           state.hrSettings = normalizeHrSettings(null);
         }
       } catch (e) {
@@ -544,6 +571,7 @@
         state.staffTransactions = [];
         state.accountingSettings = normalizeAccountingSettings(null);
         state.treasuryTransactions = [];
+        state.recurringBills = [];
         state.hrSettings = normalizeHrSettings(null);
       }
       ensureOrderSlot(state.activeTarget);
@@ -634,6 +662,8 @@
         accountingSettings: normalizeAccountingSettings(state.accountingSettings),
         treasuryTransactions: (Array.isArray(state.treasuryTransactions) ? state.treasuryTransactions : [])
           .map(normalizeTreasuryTransaction).filter(Boolean),
+        recurringBills: (Array.isArray(state.recurringBills) ? state.recurringBills : [])
+          .map(normalizeRecurringBill).filter(Boolean),
         hrSettings: normalizeHrSettings(state.hrSettings),
         orderCounter: state.orderCounter,
         _lastClientId: CLIENT_SESSION_ID
@@ -665,6 +695,7 @@
       state.staffTransactions = Array.isArray(parsed.staffTransactions) ? parsed.staffTransactions.map(normalizeStaffTransactionRecord).filter(Boolean) : [];
       state.accountingSettings = normalizeAccountingSettings(parsed.accountingSettings);
       state.treasuryTransactions = Array.isArray(parsed.treasuryTransactions) ? parsed.treasuryTransactions.map(normalizeTreasuryTransaction).filter(Boolean) : [];
+      state.recurringBills = Array.isArray(parsed.recurringBills) ? parsed.recurringBills.map(normalizeRecurringBill).filter(Boolean) : [];
       state.hrSettings = normalizeHrSettings(parsed.hrSettings);
       state.orderCounter = parsed.orderCounter || 1001;
       ensureOrderSlot(state.activeTarget);
@@ -1140,7 +1171,10 @@
         totalExpenses: Number(summary.totalExpenses) || 0,
         expectedCash: Number(row.expected_cash) || 0,
         actualCash: Number(row.closing_cash) || 0,
-        diff: Number(row.cash_diff) || 0
+        diff: Number(row.cash_diff) || 0,
+        nextShiftFloat: Number(summary.nextShiftFloat) || 0,
+        handoverToSafe: Number(summary.handoverToSafe) || 0,
+        cashVariance: Number(summary.cashVariance ?? row.cash_diff) || 0
       };
       if (Array.isArray(summary.expenses)) closedRecord.expenses = summary.expenses;
 
@@ -1296,6 +1330,9 @@
             digitalSales: Number(shiftObj.digitalSales) || 0,
             totalExpenses: Number(shiftObj.totalExpenses) || 0,
             expenses: Array.isArray(shiftObj.expenses) ? shiftObj.expenses : [],
+            nextShiftFloat: Number(shiftObj.nextShiftFloat) || 0,
+            handoverToSafe: Number(shiftObj.handoverToSafe) || 0,
+            cashVariance: Number(shiftObj.cashVariance ?? shiftObj.diff) || 0,
             openedAtMs,
             closedAtMs
           },

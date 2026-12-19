@@ -1284,8 +1284,13 @@
                 عمولة الفيزا %
                 <input id="accounting-visa-fee" type="number" min="0" max="100" step="0.01" onchange="saveAccountingVisaFee(this.value)" class="accounting-input w-16 bg-transparent text-center font-black outline-none" />
               </label>
+              <label class="text-xs font-bold text-slate-600 flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2">
+                فكّة ثابتة للوردية
+                <input id="accounting-default-drawer-float" type="number" min="0" step="0.01" onchange="saveDefaultDrawerFloat(this.value)" class="accounting-input w-20 bg-transparent text-center font-black outline-none" />
+              </label>
               <button type="button" onclick="openAccountingBalancesModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">الأرصدة الافتتاحية</button>
               <button type="button" onclick="openTreasuryTransactionModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">+ حركة خزينة</button>
+              <button type="button" onclick="exportAccountingExcel()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold transition">تصدير تقرير الحسابات Excel</button>
             </div>
           </div>
         </div>
@@ -1302,6 +1307,30 @@
           </article>
           <article class="accounting-panel bg-emerald-50 rounded-2xl border border-emerald-200 p-4 shadow-sm">
             <p class="text-xs font-bold text-emerald-800">إجمالي السيولة المتاحة</p><p id="accounting-total-balance" class="text-xl font-black text-emerald-950 mt-2">0 ج.م</p>
+          </article>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <article class="accounting-panel bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <h3 class="font-black text-slate-900">الذمم والالتزامات</h3>
+            <div id="accounting-obligations" class="mt-3 space-y-2"></div>
+          </article>
+          <article class="accounting-panel bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm xl:col-span-2">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div><h3 class="font-black text-slate-900">المصروفات الثابتة الشهرية</h3><p class="text-[11px] text-slate-500 mt-1">سجّل الفواتير المتكررة وادفعها مرة واحدة لكل شهر.</p></div>
+            </div>
+            <form onsubmit="addRecurringBill(event)" class="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2">
+              <input id="recurring-bill-name" type="text" maxlength="80" required placeholder="اسم المصروف (مثل الإيجار)" class="accounting-input rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white" />
+              <input id="recurring-bill-amount" type="number" min="0.01" step="0.01" required placeholder="المبلغ الشهري" class="accounting-input rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white" />
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-600">يوم الاستحقاق
+                <input id="recurring-bill-due-day" type="number" min="1" max="31" step="1" value="1" required class="accounting-input w-16 rounded-xl border border-slate-300 px-2 py-2 text-xs bg-white" />
+              </label>
+              <select id="recurring-bill-account" class="accounting-input rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
+                <option value="cash">الخزنة (كاش)</option><option value="bank">البنك</option><option value="instapay">إنستاباي</option>
+              </select>
+              <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">إضافة مصروف ثابت</button>
+            </form>
+            <div id="recurring-bills-list" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </article>
         </div>
 
@@ -2218,7 +2247,16 @@
 
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1.5">أدخل المبلغ الفعلي المعدود في الدرج (ج.م):</label>
-        <input type="number" id="close-shift-actual-input" oninput="previewShiftDiff()" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-xl font-black text-slate-900 outline-none focus:border-amber-500" />
+        <input type="number" id="close-shift-actual-input" min="0" step="0.01" oninput="previewShiftDiff()" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-xl font-black text-slate-900 outline-none focus:border-amber-500" />
+      </div>
+
+      <div>
+        <label for="close-shift-next-float-input" class="block text-xs font-bold text-slate-600 mb-1.5">فكّة ثابتة للوردية التالية:</label>
+        <input type="number" id="close-shift-next-float-input" min="0" step="0.01" oninput="previewShiftDiff()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 outline-none focus:border-emerald-500" />
+      </div>
+      <div class="flex justify-between gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-bold">
+        <span class="text-emerald-900">المبلغ المورّد للخزنة الرئيسية</span>
+        <span id="close-shift-handover" class="font-black text-emerald-800">0 ج.م</span>
       </div>
 
       <div id="close-shift-diff-box" class="p-3 rounded-xl text-center text-sm font-extrabold bg-slate-100 text-slate-700">

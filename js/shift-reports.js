@@ -110,15 +110,22 @@
 
     function openCloseShiftModal() {
       const stats = getActiveShiftStats();
+      if (!stats) return;
       document.getElementById('close-shift-expected').textContent = formatEGP(stats.expectedCash);
       document.getElementById('close-shift-actual-input').value = stats.expectedCash.toFixed(2);
+      document.getElementById('close-shift-next-float-input').value =
+        String(Number(state.accountingSettings && state.accountingSettings.defaultDrawerFloat) || 0);
       previewShiftDiff();
       openModal('modal-close-shift');
     }
 
     function previewShiftDiff() {
       const stats = getActiveShiftStats();
+      if (!stats) return;
       const actual = Number(document.getElementById('close-shift-actual-input').value) || 0;
+      const nextShiftFloat = Number(document.getElementById('close-shift-next-float-input').value) || 0;
+      document.getElementById('close-shift-handover').textContent =
+        formatEGP(Math.max(0, actual - nextShiftFloat));
       const diff = actual - stats.expectedCash;
       const box = document.getElementById('close-shift-diff-box');
       if (Math.abs(diff) < 0.01) {
@@ -134,9 +141,19 @@
     }
 
     function finalizeCloseShift() {
+      if (!state.currentShift) return;
       const stats = getActiveShiftStats();
-      const actual = Number(document.getElementById('close-shift-actual-input').value) || 0;
+      const actualInput = document.getElementById('close-shift-actual-input');
+      const floatInput = document.getElementById('close-shift-next-float-input');
+      const actual = Number(actualInput.value);
+      const nextShiftFloat = Number(floatInput.value);
+      if (!actualInput.value.trim() || !floatInput.value.trim() ||
+        !Number.isFinite(actual) || actual < 0 || !Number.isFinite(nextShiftFloat) || nextShiftFloat < 0) {
+        showToast('أدخل المبلغ الفعلي والفكّة التالية بشكل صحيح', 'error');
+        return;
+      }
       const diff = actual - stats.expectedCash;
+      const handoverToSafe = Math.max(0, actual - nextShiftFloat);
 
       const closedRecord = {
         id: state.currentShift.id,
@@ -154,7 +171,10 @@
         expenses: state.currentShift.expenses.slice(),
         expectedCash: stats.expectedCash,
         actualCash: actual,
-        diff
+        diff,
+        nextShiftFloat,
+        handoverToSafe,
+        cashVariance: diff
       };
 
       state.closedShifts.unshift(closedRecord);
@@ -165,6 +185,8 @@
       closeModal('modal-close-shift');
       updateShiftHeaderIndicator();
       renderShiftView();
+      const accountingView = document.getElementById('view-accounting');
+      if (accountingView && !accountingView.classList.contains('hidden')) renderAccountingView();
 
       const html = `
         <div class="text-center border-b-2 border-dashed border-slate-800 pb-2.5 mb-2.5">
@@ -181,6 +203,8 @@
           <div class="flex justify-between"><span>مصروفات الدرج (تشمل مدفوعات الموردين):</span><span>-${formatEGP(closedRecord.totalExpenses)}</span></div>
           <div class="flex justify-between font-black pt-1 border-t border-slate-400"><span>المتوقع بالدرج:</span><span>${formatEGP(closedRecord.expectedCash)}</span></div>
           <div class="flex justify-between font-black"><span>الفعلي المعدود:</span><span>${formatEGP(closedRecord.actualCash)}</span></div>
+          <div class="flex justify-between"><span>فكّة الوردية التالية:</span><span>${formatEGP(closedRecord.nextShiftFloat)}</span></div>
+          <div class="flex justify-between"><span>المبلغ المورّد للخزنة الرئيسية:</span><span>${formatEGP(closedRecord.handoverToSafe)}</span></div>
           <div class="flex justify-between text-sm font-black pt-1 border-t-2 border-slate-800">
             <span>العجز / الزيادة:</span>
             <span>${diff >= 0 ? '+' : ''}${formatEGP(diff)}</span>
