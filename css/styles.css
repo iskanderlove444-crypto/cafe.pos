@@ -1463,3 +1463,348 @@ body.theme-dark [id^="modal-"] {
     display: none !important;
   }
 }
+
+/* ==================== REFINED SKEUOMORPHIC TACTILE LAYER ==================== */
+
+body.theme-light,
+#app-shell.theme-light {
+  background-color: #eef2f1;
+}
+
+body.theme-dark,
+#app-shell.theme-dark {
+  background-color: #0b1120;
+}
+
+/* Embossed surfaces */
+#app-shell.theme-light .bg-white,
+body.theme-light [id^="modal-"] .bg-white,
+#app-shell.theme-light article,
+body.theme-light [id^="modal-"] article {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f8f7 100%) !important;
+  border-color: rgba(203, 213, 225, 0.72) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    -5px -5px 12px rgba(255, 255, 255, 0.85),
+    6px 8px 18px rgba(15, 23, 42, 0.08) !important;
+}
+
+#app-shell.theme-dark .bg-white,
+body.theme-dark [id^="modal-"] .bg-white,
+#app-shell.theme-dark article,
+body.theme-dark [id^="modal-"] article {
+  background: linear-gradient(180deg, #162033 0%, #0f172a 100%) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Recessed wells */
+#app-shell.theme-light input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#app-shell.theme-light select,
+#app-shell.theme-light textarea,
+body.theme-light [id^="modal-"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.theme-light [id^="modal-"] select,
+body.theme-light [id^="modal-"] textarea,
+#login-screen.lamp-on .login-dark-input {
+  box-shadow:
+    inset 2px 2px 5px rgba(15, 23, 42, 0.10),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.85) !important;
+}
+
+#app-shell.theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#app-shell.theme-dark select,
+#app-shell.theme-dark textarea,
+body.theme-dark [id^="modal-"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.theme-dark [id^="modal-"] select,
+body.theme-dark [id^="modal-"] textarea,
+#login-screen:not(.lamp-on) .login-dark-input {
+  box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.50) !important;
+}
+
+#app-shell.theme-light input:focus,
+#app-shell.theme-light select:focus,
+#app-shell.theme-light textarea:focus,
+body.theme-light [id^="modal-"] input:focus,
+body.theme-light [id^="modal-"] select:focus,
+body.theme-light [id^="modal-"] textarea:focus,
+#login-screen.lamp-on .login-dark-input:focus {
+  border-color: #10b981 !important;
+  box-shadow:
+    inset 1px 1px 3px rgba(15, 23, 42, 0.08),
+    0 0 0 3px rgba(16, 185, 129, 0.24) !important;
+}
+
+#app-shell.theme-dark input:focus,
+#app-shell.theme-dark select:focus,
+#app-shell.theme-dark textarea:focus,
+body.theme-dark [id^="modal-"] input:focus,
+body.theme-dark [id^="modal-"] select:focus,
+body.theme-dark [id^="modal-"] textarea:focus,
+#login-screen:not(.lamp-on) .login-dark-input:focus {
+  border-color: #10b981 !important;
+  box-shadow:
+    inset 2px 2px 6px rgba(0, 0, 0, 0.50),
+    0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+}
+
+/* Tactile buttons across the app and modals */
+#app-shell button,
+body [id^="modal-"] button,
+#login-screen .login-submit-btn,
+#login-screen #btn-toggle-legacy-migration,
+#login-screen #login-panel-migration button {
+  transform: translateY(0);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+#app-shell button:not(:disabled),
+body [id^="modal-"] button:not(:disabled),
+#login-screen .login-submit-btn,
+#login-screen #btn-toggle-legacy-migration {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 10px rgba(15, 23, 42, 0.16);
+}
+
+#app-shell button:not(:disabled):hover,
+body [id^="modal-"] button:not(:disabled):hover,
+#login-screen .login-submit-btn:hover,
+#login-screen #btn-toggle-legacy-migration:hover {
+  transform: translateY(-1px);
+}
+
+#app-shell button:not(:disabled):active,
+body [id^="modal-"] button:not(:disabled):active,
+#login-screen .login-submit-btn:active,
+#login-screen #btn-toggle-legacy-migration:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 2px 2px 5px rgba(15, 23, 42, 0.28),
+    inset -1px -1px 2px rgba(255, 255, 255, 0.12),
+    0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+#app-shell #btn-quick-pay-cash {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
+  border-color: #047857 !important;
+}
+
+#app-shell #btn-quick-pay-visa {
+  background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%) !important;
+  border-color: #4338ca !important;
+}
+
+#app-shell #btn-quick-pay-instapay {
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%) !important;
+  border-color: #d97706 !important;
+  color: #0f172a !important;
+}
+
+#app-shell button[class~="bg-rose-600"],
+#app-shell button[class~="bg-red-600"],
+body [id^="modal-"] button[class~="bg-rose-600"],
+body [id^="modal-"] button[class~="bg-red-600"] {
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%) !important;
+  border-color: #be123c !important;
+  color: #ffffff !important;
+}
+
+#app-shell.theme-light .pos-secondary-checkout-btn,
+#app-shell.theme-light button[class~="bg-slate-800"],
+#app-shell.theme-light button[class~="bg-slate-700"],
+body.theme-light [id^="modal-"] button[class~="bg-slate-800"],
+body.theme-light [id^="modal-"] button[class~="bg-slate-700"] {
+  background: linear-gradient(180deg, #334155 0%, #1e293b 100%) !important;
+  border-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+#app-shell.theme-dark .pos-secondary-checkout-btn,
+#app-shell.theme-dark button[class~="bg-slate-700"],
+#app-shell.theme-dark button[class~="bg-slate-800"],
+body.theme-dark [id^="modal-"] button[class~="bg-slate-700"],
+body.theme-dark [id^="modal-"] button[class~="bg-slate-800"] {
+  background: linear-gradient(180deg, #334155 0%, #1e293b 100%) !important;
+  border-color: #475569 !important;
+  color: #f8fafc !important;
+}
+
+/* Raised sidebar tabs and category pills */
+#app-sidebar .nav-tab {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+#app-sidebar .nav-tab.bg-amber-500 {
+  border-color: rgba(110, 231, 183, 0.32) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 4px 10px rgba(5, 150, 105, 0.28) !important;
+  transform: translateY(-1px);
+}
+
+#app-sidebar .nav-tab:active {
+  transform: translateY(1px);
+  box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.26);
+}
+
+#app-shell #category-pills button {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+#app-shell.theme-light #category-pills button {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    0 3px 8px rgba(15, 23, 42, 0.10);
+}
+
+#app-shell.theme-dark #category-pills button {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 10px rgba(0, 0, 0, 0.34);
+}
+
+#app-shell #category-pills button.bg-amber-600 {
+  transform: translateY(-1px);
+  border: 1px solid rgba(110, 231, 183, 0.34);
+}
+
+#app-shell #category-pills button:active {
+  transform: translateY(1px);
+  box-shadow: inset 2px 2px 5px rgba(15, 23, 42, 0.24);
+}
+
+/* POS and table-card tactile feedback */
+#app-shell.theme-light .pos-product-card,
+#app-shell.theme-light [role="button"][class~="rounded-2xl"],
+body.theme-light [id^="modal-"] [role="button"][class~="rounded-2xl"] {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f8f7 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    3px 5px 12px rgba(15, 23, 42, 0.08) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+#app-shell.theme-dark .pos-product-card,
+#app-shell.theme-dark [role="button"][class~="rounded-2xl"],
+body.theme-dark [id^="modal-"] [role="button"][class~="rounded-2xl"] {
+  background: linear-gradient(180deg, #162033 0%, #0f172a 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 18px rgba(0, 0, 0, 0.40) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+#app-shell .pos-product-card:hover:not(.cursor-not-allowed),
+#app-shell [role="button"][class~="rounded-2xl"]:hover {
+  transform: translateY(-1px);
+}
+
+#app-shell .pos-product-card:active:not(.cursor-not-allowed),
+#app-shell [role="button"][class~="rounded-2xl"]:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 2px 2px 5px rgba(15, 23, 42, 0.20),
+    0 2px 5px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Beveled checkboxes, switches, pills, and KPI badges */
+#app-shell input[type="checkbox"],
+body [id^="modal-"] input[type="checkbox"],
+#login-screen input[type="checkbox"] {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    0 1px 3px rgba(15, 23, 42, 0.18);
+  accent-color: #059669;
+}
+
+#app-shell [role="switch"],
+body [id^="modal-"] [role="switch"] {
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.16),
+    0 2px 5px rgba(15, 23, 42, 0.12);
+}
+
+#app-shell [class~="rounded-full"],
+body [id^="modal-"] [class~="rounded-full"] {
+  text-shadow: none;
+}
+
+#app-shell.theme-light [class~="rounded-full"][class~="border"],
+body.theme-light [id^="modal-"] [class~="rounded-full"][class~="border"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 2px 5px rgba(15, 23, 42, 0.10);
+}
+
+#app-shell.theme-dark [class~="rounded-full"][class~="border"],
+body.theme-dark [id^="modal-"] [class~="rounded-full"][class~="border"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 3px 7px rgba(0, 0, 0, 0.32);
+}
+
+#app-shell.theme-light [class~="rounded-xl"][class~="shadow-sm"],
+#app-shell.theme-dark [class~="rounded-xl"][class~="shadow-sm"] {
+  border-color: var(--border-color);
+}
+
+/* Login card and controls */
+#login-screen .login-card {
+  border-radius: 1.5rem;
+}
+
+#login-screen.lamp-on .login-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f8f7 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    -5px -5px 12px rgba(255, 255, 255, 0.75),
+    8px 12px 28px rgba(15, 23, 42, 0.16),
+    0 0 40px -14px rgba(16, 185, 129, 0.12);
+}
+
+#login-screen:not(.lamp-on) .login-card {
+  background: linear-gradient(180deg, #162033 0%, #0f172a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px rgba(0, 0, 0, 0.58);
+}
+
+#login-screen .login-submit-btn {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  border: 1px solid #047857;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 7px 16px rgba(5, 150, 105, 0.28);
+}
+
+#login-screen .login-submit-btn:active {
+  box-shadow:
+    inset 2px 3px 7px rgba(6, 95, 70, 0.42),
+    0 2px 5px rgba(5, 150, 105, 0.20);
+}
+
+#login-screen .login-brand-badge {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 8px 18px rgba(5, 150, 105, 0.32);
+}
+
+/* Print stays strict monochrome and unembossed. */
+@media print {
+  #print-area,
+  #print-area * {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    text-shadow: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
