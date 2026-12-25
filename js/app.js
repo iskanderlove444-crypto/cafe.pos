@@ -47,6 +47,38 @@
       return applyAppTheme(currentTheme === 'dark' ? 'light' : 'dark');
     }
 
+    function applySidebarCollapsed(collapsed) {
+      const appShell = document.getElementById('app-shell');
+      const toggle = document.getElementById('btn-sidebar-toggle');
+      if (appShell) appShell.classList.toggle('sidebar-collapsed', collapsed);
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', String(!collapsed));
+        toggle.setAttribute('aria-label', collapsed ? 'توسيع القائمة الجانبية' : 'طي القائمة الجانبية');
+        toggle.title = collapsed ? 'توسيع القائمة الجانبية' : 'طي القائمة الجانبية';
+      }
+    }
+
+    function toggleSidebar() {
+      const appShell = document.getElementById('app-shell');
+      const collapsed = !(appShell && appShell.classList.contains('sidebar-collapsed'));
+      applySidebarCollapsed(collapsed);
+      try {
+        localStorage.setItem('cafe_sidebar_collapsed', String(collapsed));
+      } catch (error) {
+        console.error('Unable to save the sidebar collapsed state.', error);
+      }
+    }
+
+    function initSidebarCollapse() {
+      let collapsed = false;
+      try {
+        collapsed = localStorage.getItem('cafe_sidebar_collapsed') === 'true';
+      } catch (error) {
+        console.error('Unable to read the sidebar collapsed state.', error);
+      }
+      applySidebarCollapsed(collapsed);
+    }
+
     function toggleLoginLamp(forceOn, skipCordAnim) {
       const screen = document.getElementById('login-screen');
       const isCurrentlyOn = screen
@@ -67,6 +99,7 @@
 
     window.applyAppTheme = applyAppTheme;
     window.toggleAppTheme = toggleAppTheme;
+    window.toggleSidebar = toggleSidebar;
     window.toggleLoginLamp = toggleLoginLamp;
 
     (function initLoginLampFocusEffect() {
@@ -89,6 +122,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       applyAppTheme(getSavedAppTheme());
+      initSidebarCollapse();
 
       loadState();
       populateTableSelect();
